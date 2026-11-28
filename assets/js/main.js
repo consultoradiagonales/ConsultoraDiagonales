@@ -1988,7 +1988,6 @@ async function fetchHtmlForViewer(url, sourceHint = "") {
       const response = await fetch(candidate, {
         credentials: "omit",
         cache: "no-store",
-        headers: { Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8" },
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
