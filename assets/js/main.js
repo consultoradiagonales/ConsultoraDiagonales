@@ -1980,18 +1980,43 @@ function getHtmlViewerTitle(link) {
 }
 
 async function fetchHtmlForViewer(url, sourceHint = "") {
-  const response = await fetch(url, { credentials: "omit" });
-  if (!response.ok) {
-    const body = await response.json().catch(() => null);
-    const error = new Error(body?.error || `HTTP ${response.status}`);
-    error.status = response.status;
-    error.body = body;
-    throw error;
+  const candidates = [...new Set([url, sourceHint].filter(Boolean))];
+  let lastError = null;
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate, {
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8" },
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        const error = new Error(body?.error || `HTTP ${response.status}`);
+        error.status = response.status;
+        error.body = body;
+        throw error;
+      }
+
+      const html = await response.text();
+      const finalUrl = response.url || candidate;
+      const isEmptyViewerShell = /data-report-state/i.test(html)
+        && /No encontramos el informe solicitado/i.test(html)
+        && !new URL(finalUrl, window.location.href).searchParams.get("report");
+      const isHtml = /<!doctype\s+html|<html[\s>]|<body[\s>]/i.test(html);
+      if (!isHtml || isEmptyViewerShell) throw new Error("La respuesta no contiene el informe publicado.");
+
+      return {
+        html,
+        sourceUrl: sourceHint || finalUrl || candidate,
+      };
+    } catch (error) {
+      if (isRegistrationRequiredError(error)) throw error;
+      lastError = error;
+    }
   }
-  return {
-    html: await response.text(),
-    sourceUrl: sourceHint || response.url || url,
-  };
+
+  throw lastError || new Error("No se pudo abrir el informe.");
 }
 
 function isRegistrationRequiredError(error) {
