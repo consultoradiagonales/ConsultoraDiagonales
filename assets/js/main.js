@@ -1425,6 +1425,7 @@ function buildReportAccessLink(report, target = "pdf") {
   const access = new URL("/functions/v1/report-access", SUPABASE_URL);
   access.searchParams.set("report", report.id);
   access.searchParams.set("target", target);
+  if (target === "html") access.searchParams.set("embed", "1");
   if (hasPdfAccess()) access.searchParams.set("visitor_id", getAccessVisitorId());
   return access.href;
 }
