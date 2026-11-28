@@ -9,7 +9,7 @@
 
   function publishedFileNotes() {
     if (!fileNotesPromise) {
-      fileNotesPromise = fetch('/assets/data/editorial-notes.json?v=20261101')
+      fileNotesPromise = fetch('/assets/data/editorial-notes.json?v=20261128-paso')
         .then((response) => response.ok ? response.json() : [])
         .then((items) => {
           fileNotes = Array.isArray(items) ? items.filter((item) => ['featured', 'archived'].includes(item.estado)) : [];
@@ -84,6 +84,7 @@
   }
 
   function reportUrl(item) {
+    if (item?.source_file && item.report_url) return safeHttpsUrl(item.report_url);
     if (!item?.radiografia_id) return "";
     const url = new URL("../radiografias/informe.html", window.location.href);
     url.searchParams.set("report", item.radiografia_id);
@@ -196,13 +197,13 @@
   }
 
   function appendBoldText(target, value) {
-    const pattern = /\*\*([^*\n]+)\*\*/g;
+    const pattern = /\*\*([^*\n]+)\*\*|==([^=\n]+)==/g;
     let cursor = 0;
     for (const match of String(value || '').matchAll(pattern)) {
       target.append(document.createTextNode(value.slice(cursor, match.index)));
-      const strong = document.createElement('strong');
-      strong.textContent = match[1];
-      target.append(strong);
+      const emphasis = document.createElement(match[1] ? 'strong' : 'mark');
+      emphasis.textContent = match[1] || match[2];
+      target.append(emphasis);
       cursor = match.index + match[0].length;
     }
     target.append(document.createTextNode(value.slice(cursor)));
@@ -588,10 +589,12 @@
       complete.className = "news-complete-report";
       complete.dataset.reportUnlock = "";
       const text = document.createElement("p");
-      text.textContent = "Accedé a la radiografía, su PDF y todos sus gráficos.";
+      text.textContent = item.report_url
+        ? "Consultá la radiografía completa de Consultora Diagonales."
+        : "Accedé a la radiografía, su PDF y todos sus gráficos.";
       const link = document.createElement("a");
       link.href = report;
-      link.textContent = "INFORME COMPLETO";
+      link.textContent = item.report_url ? "Consultar la radiografía en el repositorio" : "INFORME COMPLETO";
       complete.append(text, link);
       article.append(complete);
     }
@@ -689,6 +692,7 @@
     const featured = document.querySelector("[data-featured-news]");
     const archive = document.querySelector("[data-news-archive]");
     const article = document.querySelector("[data-news-article]");
+    if (window.location.protocol === "file:" && (featured || archive || article)?.querySelector("article")) return;
     try {
       if (featured) renderFeatured(await featuredNews(), featured);
       if (archive) renderArchive(await archivedNews(), archive);
