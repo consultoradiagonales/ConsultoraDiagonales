@@ -2001,8 +2001,8 @@ async function fetchHtmlForViewer(url, sourceHint = "") {
       const html = await response.text();
       const finalUrl = response.url || candidate;
       const isEmptyViewerShell = /data-report-state/i.test(html)
-        && /No encontramos el informe solicitado/i.test(html)
-        && !new URL(finalUrl, window.location.href).searchParams.get("report");
+        && /data-report-frame/i.test(html)
+        && /No encontramos el informe solicitado/i.test(html);
       const isHtml = /<!doctype\s+html|<html[\s>]|<body[\s>]/i.test(html);
       if (!isHtml || isEmptyViewerShell) throw new Error("La respuesta no contiene el informe publicado.");
 
