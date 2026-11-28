@@ -115,6 +115,22 @@ Deno.serve(async (req) => {
     }
 
     if (isPrivateReport(report) && !(await hasRegisteredAccess(supabase, visitorId))) {
+      const acceptsHtml = String(req.headers.get("accept") || "").includes("text/html");
+      const directNavigation = String(req.headers.get("sec-fetch-mode") || "").toLowerCase() === "navigate";
+      if (acceptsHtml || directNavigation) {
+        const returnTo = new URL("https://consultoradiagonales.com.ar/repositorio/index.html");
+        returnTo.searchParams.set("report", reportId);
+        returnTo.searchParams.set("private_target", target);
+        const registration = new URL("https://consultoradiagonales.com.ar/registro/");
+        registration.searchParams.set("next", returnTo.href);
+        registration.searchParams.set("report", reportId);
+        registration.searchParams.set("target", target);
+        if (report.titulo) registration.searchParams.set("pdf", String(report.titulo));
+        return new Response(null, {
+          status: 302,
+          headers: { ...corsHeaders, Location: registration.href },
+        });
+      }
       return Response.json({ error: "registration_required" }, { status: 403, headers: corsHeaders });
     }
 
