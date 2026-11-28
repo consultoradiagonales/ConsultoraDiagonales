@@ -207,6 +207,23 @@
           </section>
         </form>
 
+        <form class="admin-form is-hidden lg:col-span-2" data-admin-social id="instagram-inicio">
+          <div>
+            <p class="eyebrow">Instagram en Inicio</p>
+            <h2 class="admin-helper-title">Reemplazar el reel o carrusel destacado</h2>
+            <p class="admin-helper-copy">Pegá el enlace público de una publicación, reel o video de Instagram. Al guardar, reemplaza el contenido destacado en la página de inicio.</p>
+          </div>
+          <label>
+            <span>Enlace de Instagram</span>
+            <input name="instagram_url" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/.../" required data-admin-social-url />
+          </label>
+          <div class="admin-form-actions">
+            <button class="primary-link justify-center" type="submit">Publicar en el inicio</button>
+            <a class="secondary-link justify-center" href="../index.html#instagram-title" target="_blank" rel="noopener noreferrer">Ver en Inicio</a>
+          </div>
+          <p class="form-status" data-admin-social-status role="status"></p>
+        </form>
+
         <section class="admin-dashboard is-hidden lg:col-span-2" data-admin-dashboard>
           <div class="admin-dashboard-header">
             <div>
@@ -346,6 +363,7 @@
     <script src="../assets/js/main.js?v=20261102-mobile"></script>
     <script src="../assets/js/news-publications.js?v=20261102-mobile"></script>
     <script src="../assets/js/news-admin.js?v=20261019-published-edit"></script>
+    <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>
   <script src="../assets/js/mobile-ui.js?v=20261102" defer></script>
 </body>
 </html>

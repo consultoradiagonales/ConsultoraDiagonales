@@ -419,6 +419,9 @@ verify_jwt = true
 [functions.news-access]
 verify_jwt = false
 
+[functions.home-social]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327
