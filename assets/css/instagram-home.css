@@ -12,3 +12,15 @@
   .home-instagram-copy h2 { font-size: 20pt; }
   .home-instagram-player { justify-self: center; }
 }
+
+/* Native vertical video in an Instagram-style card. */
+.home-instagram-player{max-width:390px;color:#17212b;border:1px solid #dce4e8;border-radius:16px}
+.reel-profile{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:8px}
+.reel-profile>a{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.reel-profile img{border:1px solid #dde6eb;border-radius:50%;flex:none;object-fit:contain;background:#fff}
+.reel-profile strong{font-size:12pt;line-height:1.3;overflow-wrap:anywhere}.reel-profile small{display:block;font-size:12pt;line-height:1.4;color:#52616c}
+.reel-video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;background:#061522}
+.reel-caption{padding:14px 16px 18px;font-size:12pt;line-height:1.5}.reel-caption p{margin:8px 0}.reel-likes{font-weight:750}
+.reel-actions{display:flex;align-items:center;gap:8px}.reel-actions a{display:grid;place-items:center;min-width:44px;min-height:44px;color:#17212b}.reel-actions svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.reel-actions a:first-child svg{fill:#ec385b;stroke:#ec385b}
+.reel-follow{display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px;margin-top:16px;padding:10px 12px;background:#007ba5;color:#fff;border-radius:8px;font-size:12pt;font-weight:700;text-decoration:none}.reel-follow:hover{background:#005d7d}.home-instagram-player a:focus-visible{outline:3px solid #00b6dc;outline-offset:3px}
+@media(max-width:420px){.reel-profile{padding:12px}.reel-profile small{font-size:12pt}.reel-profile img{width:36px;height:36px}.reel-caption{padding:12px}}

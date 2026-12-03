@@ -1,0 +1,7 @@
+/* Shared identity for every page, including embedded reports. */
+.site-header .brand,.site-header.is-scrolled .brand{height:76px;min-width:140px}
+.site-header .brand img.brand-full{display:block!important;width:auto;height:68px;max-height:68px;max-width:160px;object-fit:contain;background:#fff;border-radius:6px;filter:none}
+.site-header .brand img.brand-mark{display:none!important}
+.mobile-menu::before{height:72px;width:112px;background:#fff url('/assets/img/logo-completo.png?v=20261203') center/contain no-repeat;border-radius:6px;filter:none}
+img.brand-logo,img[alt="Consultora Diagonales"],img[alt="Isotipo Consultora Diagonales"]{object-fit:contain;background-color:#fff;border-radius:6px}
+@media(max-width:640px){.site-header .brand,.site-header.is-scrolled .brand{min-width:0}.site-header .brand img.brand-full{height:68px;max-height:68px;max-width:130px}}

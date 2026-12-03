@@ -7,10 +7,24 @@
     const imageReplacements = { 'LOGO consultora.png': 'logo-completo.png', 'drCdm1JPm_720x0__1.jpg': 'drCdm1JPm_720x0__1.jpg' };
     doc.querySelectorAll('img[src]').forEach(img => {
       const value = img.getAttribute('src');
+      if (/^(?:Isotipo )?Consultora Diagonales$/i.test(img.alt.trim()) || /(?:logo-completo|isotipo|LOGO(?:%20| )consultora)\.png(?:\?|$)/i.test(value)) {
+        img.src = `${assetsOrigin}/assets/img/logo-completo.png?v=20261203`;
+        img.removeAttribute('srcset');
+        return;
+      }
       if (/^(data:|blob:|https?:)/i.test(value)) return;
       const replacement = imageReplacements[decodeURIComponent(value).replace(/^\.\//, '')];
       if (replacement) img.src = `${assetsOrigin}/assets/img/${replacement}`;
     });
+    doc.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(node => node.remove());
+    const brandStyle = doc.createElement('link');
+    brandStyle.rel = 'stylesheet';
+    brandStyle.href = `${assetsOrigin}/assets/css/brand-2026.css?v=20261203`;
+    doc.head.append(brandStyle);
+    const brandIcon = doc.createElement('link');
+    brandIcon.rel = 'icon';
+    brandIcon.href = `${assetsOrigin}/assets/img/logo-32.png?v=20261203`;
+    doc.head.append(brandIcon);
     if (!doc.querySelector('meta[name="viewport"]')) {
       const viewport = doc.createElement('meta');
       viewport.name = 'viewport';
