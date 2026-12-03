@@ -2075,7 +2075,7 @@ function sanitizeHtmlReportForViewer(html, sourceUrl) {
     return tag.replace(/\s+srcset=(["'])[^"']*\1/gi, '').replace(/src=(["'])[^"']*\1/i, `src="${siteAssets}logo-completo.png?v=20261203"`);
   });
   output = output.replace(/<link\b[^>]*rel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi, '');
-  output = output.replace(/<\/head>/i, `<link rel="icon" href="${siteAssets}logo-32.png?v=20261203"><link rel="stylesheet" href="${new URL('/assets/css/brand-2026.css?v=20261203', window.location.origin).href}"></head>`);
+  output = output.replace(/<\/head>/i, `<link rel="icon" href="${siteAssets}logo-32.png?v=20261203"><link rel="stylesheet" href="${new URL('/assets/css/brand-2026.css?v=20261203-transparent', window.location.origin).href}"></head>`);
 
   output = output.replace(
     /src=(["'])(?:\.\/)?(?:LOGO%20consultora|LOGO consultora)\.png\1/gi,

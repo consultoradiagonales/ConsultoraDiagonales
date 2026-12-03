@@ -19,7 +19,7 @@
     doc.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(node => node.remove());
     const brandStyle = doc.createElement('link');
     brandStyle.rel = 'stylesheet';
-    brandStyle.href = `${assetsOrigin}/assets/css/brand-2026.css?v=20261203`;
+    brandStyle.href = `${assetsOrigin}/assets/css/brand-2026.css?v=20261203-transparent`;
     doc.head.append(brandStyle);
     const brandIcon = doc.createElement('link');
     brandIcon.rel = 'icon';
