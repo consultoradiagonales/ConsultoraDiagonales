@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://consultoradiagonales.com.ar/</loc>
@@ -36,12 +36,77 @@
     <loc>https://consultoradiagonales.com.ar/privacidad/</loc>
     <priority>0.5</priority>
   </url>
-  <url><loc>https://consultoradiagonales.com.ar/perspectivas/milei-bullrich-tregua-olivos-elecciones-2027.html</loc><lastmod>2026-11-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://consultoradiagonales.com.ar/perspectivas/milei-bullrich-encuesta-elecciones-2027.html</loc><lastmod>2026-11-14</lastmod><priority>0.8</priority></url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/perspectivas/milei-bullrich-tregua-olivos-elecciones-2027.html</loc>
+    <lastmod>2026-11-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/perspectivas/milei-bullrich-encuesta-elecciones-2027.html</loc>
+    <lastmod>2026-11-14</lastmod>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://consultoradiagonales.com.ar/perspectivas/milei-bullrich-votos-senado-paso-elecciones-2027.html</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/milei-vs-bullrich-la-disputa-por-el-poder-detras-de-las-encuestas-2027-5e3ab81d/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-mapa-de-poder-2027-9020ee59/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radigrafia-ucr-bonaerense-ruptura-y-control-partidario-62c01956/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-de-cara-al-2027-e81c94e3/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-del-tablero-electoral-caba-2027-9921b0c9/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-la-plata-2027-2ac42548/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/agenda-de-coyuntura-inicio-de-semana-27-julio-100fa9a5/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radigrafia-presidencial-postmundial-2027-d9ac25df/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-1-seccion-electoral-escobar-campana-y-las-heras-2e54bd35/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-observatorio-de-humor-social-a-nivel-pais-18eda02f/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-rumbo-al-2027-el-pj-discute-la-interna-c5ec0031/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radigrafias-de-los-candidatos-para-el-2027-d73361b6/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-asuncion-de-santilli-salida-de-adorni-e09c210e/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/cronica-de-una-salida-anunciada-09053ebc/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/la-salida-de-adorni-del-gobierno-reordena-a-milei-y-abre-el-juego-santilli-7391756f/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-pj-presidencial-2027-40e70a58/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/radiografia-dia-de-la-bandera-5068b0c6/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/informe-sobre-deuda-del-ioma-con-los-prestadores-2026-d5cb7962/</loc>
+  </url>
+  <url>
+    <loc>https://consultoradiagonales.com.ar/radiografias/auditoria-hospitales-nacionales-75f0c9ad/</loc>
   </url>
 </urlset>

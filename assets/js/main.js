@@ -23,9 +23,22 @@ const TRACKING_ENGAGEMENT_PING_MS = 30 * 1000;
 const PRIVATE_REPORT_REGISTRATION_KEY = "cd:private_report_after_registration";
 const PRIVATE_REPORT_REGISTRATION_TARGET_KEY = "cd:private_report_after_registration_target";
 const LEGACY_PRIVATE_MARKER = "[[CD_PRIVATE]]";
-// Completar únicamente con publicaciones cuya privacidad y estado se hayan verificado.
-// Las claves son ID de Supabase; cada valor contiene rutas verificadas { html, pdf }.
-const PUBLIC_REPORT_PAGES = Object.freeze({});
+// El mapa se genera a partir de fuentes comprobadas y se valida nuevamente al listar.
+const PUBLIC_REPORT_PAGES = window.CD_PUBLIC_REPORT_PAGES || Object.freeze({});
+// Fuentes identificadas como confidenciales, pendientes de revisión editorial.
+const RESTRICTED_REPORT_IDS = new Set([
+  "07cade09-406c-4a10-8d25-5084c92e1735",
+  "834c68b2-b312-42e1-91eb-8d3a76fba4c5",
+  "fa7ff5ca-959f-4330-a94b-3836eb6303da",
+  "3f0121f8-b0db-4371-b833-cffe76058521",
+  "4609048b-a8f5-40cb-8f77-cf51e6096bc9",
+  "739b5882-a7a0-4a2c-aa0c-97d14f26f9dc",
+  "76524ab5-975a-4f57-9341-4d7d65ecfdb4",
+  "dda4317f-39e2-49e4-a4ca-69bf5ed01363",
+  "cf1aabf5-8b5b-4189-b9bd-3d8b4b3fab0a",
+  "aac97a51-c4bf-4834-96dc-39ac7fd4403b",
+  "0bc2cba2-8195-4869-a75a-744b2ad0509c",
+]);
 const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 let adminReports = [];
@@ -192,7 +205,7 @@ async function initHomeReportSample() {
 
     const place = cleanLegacyPrivateMarker(report.localidad || report.provincia || "Territorio");
     const access = isPrivateReport(report) ? "Acceso con registro" : "Acceso público";
-    const detailUrl = `radiografias/informe.html?report=${encodeURIComponent(report.id)}&title=${encodeURIComponent(report.titulo || "Radiografía territorial")}`;
+    const detailUrl = (isConfirmedPublicReport(report) && PUBLIC_REPORT_PAGES[report.id]?.html) || `radiografias/informe.html?report=${encodeURIComponent(report.id)}&title=${encodeURIComponent(report.titulo || "Radiografía territorial")}`;
     container.setAttribute("aria-busy", "false");
     container.innerHTML = `<article class="featured-report__card"><div class="featured-report__meta"><span>${escapeHtml(place)}</span><time datetime="${escapeAttribute(String(report.fecha || ""))}">${escapeHtml(formatDate(report.fecha))}</time></div><h3>${escapeHtml(report.titulo || "Radiografía territorial")}</h3><p>${access}. Consultá la ficha para ver los formatos disponibles.</p><a class="primary-link" href="${escapeAttribute(detailUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Ver radiografía (se abre en una pestaña nueva)">Ver radiografía</a></article>`;
   } catch (error) {
@@ -1184,6 +1197,7 @@ async function verifyWhatsappCode(phone, code) {
 
 async function loadReports() {
   const container = document.querySelector("[data-reports]");
+  const staticCatalog = document.querySelector("[data-static-reports]");
   const count = document.querySelector("[data-count]");
   if (!container) return;
   container.setAttribute("aria-busy", "true");
@@ -1211,8 +1225,16 @@ async function loadReports() {
     }
 
     renderReports(reports, container, count);
+    if (staticCatalog) {
+      staticCatalog.hidden = true;
+      container.hidden = false;
+    }
   } catch (error) {
-    if (count) count.textContent = "Catálogo no disponible";
+    if (count) count.textContent = staticCatalog ? "Publicaciones disponibles" : "Catálogo no disponible";
+    if (staticCatalog) {
+      staticCatalog.hidden = false;
+      container.hidden = true;
+    }
     container.innerHTML = `<div class="empty-state"><p>No pudimos cargar las radiografías en este momento.</p><button class="secondary-link" type="button" data-reports-retry>Reintentar</button></div>`;
     container.querySelector("[data-reports-retry]")?.addEventListener("click", () => loadReports());
   } finally {
@@ -1370,7 +1392,8 @@ function isPrivateReport(report) {
 
 function isPubliclyListedReport(report) {
   const state = String(report?.publication_state || "").toLowerCase();
-  return state === "public";
+  if (state !== "public" || RESTRICTED_REPORT_IDS.has(String(report?.id || ""))) return false;
+  return isPrivateReport(report) || (isConfirmedPublicReport(report) && Boolean(PUBLIC_REPORT_PAGES[report.id]?.html));
 }
 
 function isConfirmedPublicReport(report) {

@@ -1,0 +1,175 @@
+/* Catálogo de radiografías · Manual de Marca Consultora Diagonales */
+body[data-page="repo"] {
+  --catalog-navy: #0a1628;
+  --catalog-teal: #0d6068;
+  --catalog-accent: #1bbfcc;
+  --catalog-mist: #eaf7f9;
+  --catalog-text: #3d4f63;
+  --catalog-line: #e2e8ee;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body[data-page="repo"] .subpage { background: #fff; color: var(--catalog-navy); }
+body[data-page="repo"] [hidden] { display: none !important; }
+body[data-page="repo"] .repository-shell { width: min(100% - 3rem, 1100px); margin-inline: auto; }
+body[data-page="repo"] .repository-hero {
+  isolation: isolate;
+  border-bottom: 1px solid #d0eef2;
+  background: var(--catalog-mist);
+}
+body[data-page="repo"] .repository-hero::after {
+  top: -9rem;
+  right: -10rem;
+  width: 36rem;
+  height: 36rem;
+  border: 1px solid rgba(13, 96, 104, .14);
+  box-shadow: 0 0 0 5rem var(--catalog-mist), 0 0 0 calc(5rem + 1px) rgba(13, 96, 104, .09);
+  transform: none;
+}
+body[data-page="repo"] .repository-hero .repository-intro {
+  min-height: 0;
+  display: block;
+  padding: 10rem 0 4.5rem;
+}
+body[data-page="repo"] .repository-hero .eyebrow,
+body[data-page="repo"] .catalog-eyebrow {
+  color: var(--catalog-teal);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+body[data-page="repo"] .repository-hero .page-title {
+  max-width: 25ch;
+  margin: .9rem 0 0;
+  color: var(--catalog-navy) !important;
+  font-size: 24pt;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+body[data-page="repo"] .repository-hero .page-lede {
+  max-width: 68ch;
+  margin: 1.1rem 0 0;
+  color: var(--catalog-text);
+  font-size: 12pt;
+  line-height: 1.65;
+}
+body[data-page="repo"] .repository-catalog { padding-block: 4.5rem 6rem; }
+body[data-page="repo"] .repo-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0;
+  border-bottom: 1px solid var(--catalog-line);
+  padding: 0 0 1.5rem;
+  text-transform: none;
+}
+body[data-page="repo"] .catalog-eyebrow { margin: 0 0 .6rem; }
+body[data-page="repo"] .repo-toolbar h2 {
+  margin: 0;
+  color: var(--catalog-navy);
+  font-size: 20pt;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+body[data-page="repo"] .catalog-description {
+  max-width: 68ch;
+  margin: .8rem 0 0;
+  color: var(--catalog-text);
+  font-size: 12pt;
+  font-weight: 400;
+  line-height: 1.65;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-page="repo"] .repo-toolbar [data-count] {
+  flex: none;
+  color: var(--catalog-teal);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+body[data-page="repo"] .latest-list { gap: 0; border-bottom: 1px solid var(--catalog-line); }
+body[data-page="repo"] .repo-list-item {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) 18rem;
+  align-items: start;
+  gap: 1.5rem;
+  border: 0;
+  border-top: 1px solid var(--catalog-line);
+  border-radius: 0;
+  padding: 1.75rem 0;
+  background: #fff;
+  box-shadow: none;
+  transform: none;
+}
+body[data-page="repo"] .repo-list-item:first-child { border-top: 0; }
+body[data-page="repo"] .repo-list-item:hover { background: var(--catalog-mist); transform: none; }
+body[data-page="repo"] .repo-list-item time {
+  color: var(--catalog-teal);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: .06em;
+}
+body[data-page="repo"] .repo-list-copy { display: grid; gap: .5rem; }
+body[data-page="repo"] .repo-list-copy strong {
+  max-width: 50ch;
+  color: var(--catalog-navy);
+  font: 700 16pt/1.25 Inter, "Segoe UI", Arial, sans-serif;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+body[data-page="repo"] .repo-list-copy small {
+  color: var(--catalog-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+body[data-page="repo"] .repo-list-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+body[data-page="repo"] .repo-list-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid var(--catalog-teal);
+  border-radius: 999px;
+  padding: .55rem .9rem;
+  color: var(--catalog-teal);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  text-decoration: none;
+  transform: none;
+}
+body[data-page="repo"] .repo-list-actions a:hover { border-color: var(--catalog-navy); color: #fff; background: var(--catalog-navy); transform: none; }
+body[data-page="repo"] .repo-list-actions a:focus-visible { outline: 3px solid var(--catalog-accent); outline-offset: 3px; }
+body[data-page="repo"] .repo-list-actions a[data-repository-report="pdf"][aria-label^="Abrir PDF:"] { font-size: 0; }
+body[data-page="repo"] .repo-list-actions a[data-repository-report="pdf"][aria-label^="Abrir PDF:"]::before { content: "Abrir PDF"; font-size: 12px; }
+body[data-page="repo"] .repo-list-actions .radiografia-share-link { width: 44px; min-width: 44px; padding: .5rem; }
+body[data-page="repo"] .empty-state { border-color: var(--catalog-line); color: var(--catalog-text); background: var(--catalog-mist); font-size: 12pt; line-height: 1.65; }
+
+@media (max-width: 900px) {
+  body[data-page="repo"] .repo-list-item { grid-template-columns: 8rem minmax(0, 1fr); }
+  body[data-page="repo"] .repo-list-actions { grid-column: 2; justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  body[data-page="repo"] .repository-hero .repository-intro { padding: 8.5rem 0 3.5rem; }
+  body[data-page="repo"] .repository-catalog { padding-block: 3rem 4.5rem; }
+  body[data-page="repo"] .repo-toolbar { align-items: flex-start; flex-direction: column; }
+  body[data-page="repo"] .repo-list-item { grid-template-columns: 1fr; gap: .7rem; }
+  body[data-page="repo"] .repo-list-actions { grid-column: 1; }
+  body[data-page="repo"] .repo-list-copy strong { font-size: 16pt; }
+}

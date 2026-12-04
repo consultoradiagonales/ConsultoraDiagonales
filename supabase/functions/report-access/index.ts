@@ -4,6 +4,22 @@ const allowedOrigins = new Set([
   "https://consultoradiagonales.github.io",
 ]);
 
+// Fuentes con avisos de reserva o confidencialidad; revisión editorial pendiente.
+// Mantener sincronizada esta lista con RESTRICTED_REPORT_IDS de assets/js/main.js.
+const restrictedReportIds = new Set([
+  "07cade09-406c-4a10-8d25-5084c92e1735",
+  "834c68b2-b312-42e1-91eb-8d3a76fba4c5",
+  "fa7ff5ca-959f-4330-a94b-3836eb6303da",
+  "3f0121f8-b0db-4371-b833-cffe76058521",
+  "4609048b-a8f5-40cb-8f77-cf51e6096bc9",
+  "739b5882-a7a0-4a2c-aa0c-97d14f26f9dc",
+  "76524ab5-975a-4f57-9341-4d7d65ecfdb4",
+  "dda4317f-39e2-49e4-a4ca-69bf5ed01363",
+  "cf1aabf5-8b5b-4189-b9bd-3d8b4b3fab0a",
+  "aac97a51-c4bf-4834-96dc-39ac7fd4403b",
+  "0bc2cba2-8195-4869-a75a-744b2ad0509c",
+]);
+
 function getCorsHeaders(req: Request) {
   const origin = req.headers.get("origin") || "";
   return {
@@ -109,6 +125,12 @@ Deno.serve(async (req) => {
 
     if (reportError) throw reportError;
     if (!report) return Response.json({ error: "radiografia no encontrada" }, { status: 404, headers: corsHeaders });
+
+    // Consultar el UUID normalizado por la base también cubre representaciones
+    // alternativas del parámetro de entrada y evita exponer HTML o PDF.
+    if (restrictedReportIds.has(String(report.id || "").toLowerCase())) {
+      return Response.json({ error: "radiografia no disponible" }, { status: 404, headers: corsHeaders });
+    }
 
     if (String(report.publication_state || "").toLowerCase() === "draft") {
       return Response.json({ error: "radiografia no disponible" }, { status: 404, headers: corsHeaders });
