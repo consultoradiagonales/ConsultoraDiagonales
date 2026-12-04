@@ -3,7 +3,7 @@ const SUPABASE_ANON_KEY = window.CD_SUPABASE?.anonKey || "TU_SUPABASE_ANON_KEY";
 const page = document.body.dataset.page;
 const isConfigured = !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU_SUPABASE");
 const supabaseClient = isConfigured && window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  ? (window.CDPrivateAuth?.client || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY))
   : null;
 const CONTACT_STORAGE_KEY = "cd:contact";
 const PHONE_VERIFIED_KEY = "cd:phone_verified";
@@ -1260,8 +1260,8 @@ function renderReports(reports, container, count) {
       const place = escapeHtml(cleanLegacyPrivateMarker(report.localidad || report.provincia || ""));
       const graphsUrl = getReportGraphsUrl(report);
       const needsGuard = !isConfirmedPublicReport(report);
-      const needsRegistration = needsGuard && !hasPdfAccess();
-      const accessLabel = needsGuard ? "Acceso con registro" : "Acceso público";
+      const needsRegistration = needsGuard;
+      const accessLabel = needsGuard ? "Acceso con correo verificado" : "Acceso público";
       const publicPage = isConfirmedPublicReport(report) ? PUBLIC_REPORT_PAGES[report.id] : "";
       const reportHref = escapeAttribute(publicPage?.html || getRepositoryResourceHref(report, "html", graphsUrl));
       const pdfHref = escapeAttribute(publicPage?.pdf || getRepositoryResourceHref(report, "pdf", report.pdf_url));
@@ -1410,7 +1410,7 @@ function hasPdfAccess() {
 
 function getReportResourceHref(report, target = "pdf", url = "") {
   if (!url) return "#";
-  if (isPrivateReport(report) && !hasPdfAccess()) return buildRegistrationLink(report, target);
+  if (!isConfirmedPublicReport(report)) return buildAuthenticatedReportLink(report, target);
   if (target === 'html' && !report.html_url) return url;
   return buildReportAccessLink(report, target);
 }
@@ -1418,8 +1418,16 @@ function getReportResourceHref(report, target = "pdf", url = "") {
 function getRepositoryResourceHref(report, target, url) {
   if (!url) return "#";
   const confirmedPublic = isConfirmedPublicReport(report);
-  if (!confirmedPublic && !hasPdfAccess()) return buildRegistrationLink(report, target);
+  if (!confirmedPublic) return buildAuthenticatedReportLink(report, target);
   return buildReportAccessLink(report, target, false);
+}
+
+function buildAuthenticatedReportLink(report, target = "pdf") {
+  if (!report?.id || !["html", "pdf"].includes(target)) return "#";
+  const url = new URL("/radiografias/acceso.html", window.location.origin);
+  url.searchParams.set("report", report.id);
+  url.searchParams.set("target", target);
+  return url.href;
 }
 
 function getPdfDownloadHref(report) {
@@ -1444,7 +1452,6 @@ function buildReportAccessLink(report, target = "pdf", embed = true) {
   access.searchParams.set("report", report.id);
   access.searchParams.set("target", target);
   if (target === "html" && embed) access.searchParams.set("embed", "1");
-  if (hasPdfAccess()) access.searchParams.set("visitor_id", getAccessVisitorId());
   return access.href;
 }
 
@@ -1460,17 +1467,16 @@ function rememberPrivateReport(report, target = "pdf") {
 }
 
 function openPendingPrivateReport(reports) {
-  if (!hasPdfAccess()) return;
   const params = new URLSearchParams(window.location.search);
   const pendingId = sessionStorage.getItem(PRIVATE_REPORT_REGISTRATION_KEY) || params.get("report");
   if (!pendingId) return;
   const report = reports.find((item) => item.id === pendingId);
-  if (!report) return;
+  if (!report || isConfirmedPublicReport(report)) return;
   const pendingTarget = params.get("private_target") || params.get("target") || sessionStorage.getItem(PRIVATE_REPORT_REGISTRATION_TARGET_KEY) || "pdf";
   if (!['html', 'pdf'].includes(pendingTarget)) return;
   sessionStorage.removeItem(PRIVATE_REPORT_REGISTRATION_KEY);
   sessionStorage.removeItem(PRIVATE_REPORT_REGISTRATION_TARGET_KEY);
-  window.location.assign(buildReportAccessLink(report, pendingTarget, false));
+  window.location.assign(buildAuthenticatedReportLink(report, pendingTarget));
 }
 
 function bindRepositoryLinks(container, reports) {
@@ -1479,9 +1485,6 @@ function bindRepositoryLinks(container, reports) {
       const report = reports[Number(link.dataset.reportIndex)];
       if (!report) return;
       const target = link.dataset.repositoryReport;
-      if (!isConfirmedPublicReport(report) && !hasPdfAccess()) {
-        rememberPrivateReport(report, target);
-      }
       logReportInterest(report, target === "pdf" ? "pdf_download" : "report_open", link.href).catch(() => {});
     });
   });

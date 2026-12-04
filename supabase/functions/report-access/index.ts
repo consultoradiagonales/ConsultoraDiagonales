@@ -27,6 +27,7 @@ function getCorsHeaders(req: Request) {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
     "Vary": "Origin",
   };
 }
@@ -69,20 +70,15 @@ function pickStoragePath(report: Record<string, unknown>, target: string) {
   return "";
 }
 
-async function hasRegisteredAccess(supabase: any, visitorId: string) {
-  if (!visitorId) return false;
-  const { data, error } = await supabase
-    .from("contactos")
-    .select("visitor_id, phone, phone_validation_status, consent_terms")
-    .eq("visitor_id", visitorId)
-    .not("phone", "is", null)
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throw error;
-  if (!data?.phone) return false;
-  const status = String(data.phone_validation_status || "").toLowerCase();
-  return Boolean(data.consent_terms) && ["phone_verified", "gmail_verified", "gmail_pending", "pending"].includes(status);
+async function hasVerifiedEmail(supabase: any, req: Request) {
+  // visitor_id y los campos de contactos son modificables por el cliente y no
+  // acreditan identidad. Auth verifica la firma, vigencia y usuario en servidor.
+  const match = /^Bearer\s+(\S+)$/i.exec(req.headers.get("authorization") || "");
+  if (!match) return false;
+  const { data, error } = await supabase.auth.getUser(match[1]);
+  if (error || !data?.user) return false;
+  const user = data.user;
+  return Boolean(user.email && user.email_confirmed_at && user.is_anonymous !== true);
 }
 
 Deno.serve(async (req) => {
@@ -98,7 +94,7 @@ Deno.serve(async (req) => {
     const reportId = String(url.searchParams.get("report") || url.searchParams.get("id") || "").trim();
     const target = String(url.searchParams.get("target") || "pdf").trim().toLowerCase();
     const embed = String(url.searchParams.get("embed") || "").trim() === "1";
-    const visitorId = String(url.searchParams.get("visitor_id") || "").trim();
+    const jsonResponse = String(url.searchParams.get("format") || "").trim().toLowerCase() === "json";
     if (!reportId || !["pdf", "html"].includes(target)) {
       return Response.json({ error: "report y target son requeridos" }, { status: 400, headers: corsHeaders });
     }
@@ -132,11 +128,12 @@ Deno.serve(async (req) => {
       return Response.json({ error: "radiografia no disponible" }, { status: 404, headers: corsHeaders });
     }
 
-    if (String(report.publication_state || "").toLowerCase() === "draft") {
+    const publicationState = String(report.publication_state || "").toLowerCase();
+    if (publicationState === "draft") {
       return Response.json({ error: "radiografia no disponible" }, { status: 404, headers: corsHeaders });
     }
 
-    if (isPrivateReport(report) && !(await hasRegisteredAccess(supabase, visitorId))) {
+    if ((isPrivateReport(report) || publicationState !== "public") && !(await hasVerifiedEmail(supabase, req))) {
       const acceptsHtml = String(req.headers.get("accept") || "").includes("text/html");
       const directNavigation = String(req.headers.get("sec-fetch-mode") || "").toLowerCase() === "navigate";
       if (acceptsHtml || directNavigation) {
@@ -184,7 +181,7 @@ Deno.serve(async (req) => {
           ...corsHeaders,
           "Content-Type": "text/plain; charset=utf-8",
           "Content-Disposition": "inline",
-          "Cache-Control": "private, max-age=60",
+          "Cache-Control": "no-store",
         },
       });
     }
@@ -194,6 +191,9 @@ Deno.serve(async (req) => {
       .createSignedUrl(storagePath, 600);
 
     if (signedError) throw signedError;
+    if (jsonResponse) {
+      return Response.json({ url: signed.signedUrl, expires_in: 600 }, { status: 200, headers: corsHeaders });
+    }
     // Response.redirect() no deja adjuntar cabeceras CORS y rompe los fetch del sitio.
     return new Response(null, {
       status: 302,
