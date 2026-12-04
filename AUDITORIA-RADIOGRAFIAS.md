@@ -14,7 +14,7 @@ Se generaron páginas estáticas para 19 registros. Once quedaron excluidos porq
 | `cf1aabf5-8b5b-4189-b9bd-3d8b4b3fab0a` | false | public | — | No | Marca de reserva, confidencialidad o borrador; revisión pendiente |
 | `62c01956-bb8e-421f-8f59-e3ecd53c4cbe` | false | public | /radiografias/radigrafia-ucr-bonaerense-ruptura-y-control-partidario-62c01956/ | Sí | Fuente pública sin marcas de clasificación detectadas |
 | `e81c94e3-29b3-43cc-93cf-71eb857c085e` | false | public | /radiografias/radiografia-de-cara-al-2027-e81c94e3/ | Sí | Fuente pública sin marcas de clasificación detectadas |
-| `9921b0c9-7d01-4a4d-b0f4-5e7e79c6f004` | false | public | /radiografias/radiografia-del-tablero-electoral-caba-2027-9921b0c9/ | Sí | Fuente pública sin marcas de clasificación detectadas |
+| `9921b0c9-7d01-4a4d-b0f4-5e7e79c6f004` | false | public | /radiografias/radiografia-del-tablero-electoral-caba-2027-9921b0c9/ | Sí | Publicación confirmada por el usuario |
 | `834c68b2-b312-42e1-91eb-8d3a76fba4c5` | false | public | — | No | Marca de reserva, confidencialidad o borrador; revisión pendiente |
 | `2ac42548-2fb2-4bb1-94d9-5e04580f91a0` | false | public | /radiografias/radiografia-la-plata-2027-2ac42548/ | Sí | Fuente pública sin marcas de clasificación detectadas |
 | `100fa9a5-7bbb-427c-b65a-99e67a3144f3` | false | public | /radiografias/agenda-de-coyuntura-inicio-de-semana-27-julio-100fa9a5/ | Sí | Fuente pública sin marcas de clasificación detectadas |
@@ -39,11 +39,12 @@ Se generaron páginas estáticas para 19 registros. Once quedaron excluidos porq
 
 ## Protección y pendientes
 
+- **Acceso privado pendiente de corrección:** el mecanismo preexistente acepta estados `pending` y `gmail_pending` y usa un `visitor_id` provisto por el cliente; el flujo de teléfono marca el número como verificado sin demostrar su posesión. No se ha comprobado una validación efectiva de correo. El bloqueo preventivo de esta rama no subsana esa debilidad para otras radiografías privadas. No tratar el flujo actual como una garantía de confidencialidad hasta implementar y probar una verificación segura en servidor.
 - El catálogo y la función `report-access` de esta rama bloquean los 11 identificadores observados con señales contradictorias. El cambio de la función requiere despliegue separado; el sitio y la función actualmente publicados no cambian con este commit.
 - Los cuatro HTML heredados sin correspondencia verificable se sustituyeron por avisos `noindex`; el PDF heredado asociado a una publicación no visible se retiró del árbol público. Las copias originales quedaron fuera del repositorio, en la carpeta local `resguardo-radiografias-no-publicadas`. Los archivos continúan en el historial Git anterior.
 - El bucket puede emitir enlaces temporales. Cualquier vínculo firmado ya emitido puede seguir vigente hasta su vencimiento. Una versión estática publicada permanece pública aunque Supabase cambie de estado; para reclasificar se requiere retirar la copia del sitio y actualizar manifiesto y sitemap.
 - Antes de publicar, volver a consultar los estados y revisar los 11 registros contradictorios. Revisar también avisos que pudieran estar solo en imágenes dentro de los PDF; no se aplicó reconocimiento óptico.
-- La página 9921b0c9 corresponde a un registro público; sus dos referencias a un «borrador» describen fuentes de gráficos, sin afirmar que el documento completo sea reservado. Una revisión automática rechazó retirar ese archivo por insuficiencia de evidencia. Revisar editorialmente antes de publicar.
+- La publicación de la radiografía del tablero electoral CABA 2027 (`9921b0c9`) fue confirmada por el usuario. Las dos referencias a un «borrador» describen fuentes de gráficos; la página permanece en el catálogo y el sitemap.
 
 ## Actualización local
 
