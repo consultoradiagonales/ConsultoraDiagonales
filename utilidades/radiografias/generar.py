@@ -46,6 +46,10 @@ INTERACTIVE_LOCAL_SOURCES = {
     "e09c210e-4db2-49e5-9ccb-d8c78cbc4a1d": "beebef26fc78d692cb8460421e080ae2c0c6de00987faf58afa555abd75a35ad",
     "40e70a58-249e-436f-bd96-cf667745fd10": "e08c78de402145abc8d7efee344391c59c2e8b388ba2d618fd3613556cc58a66",
 }
+ARTICLE_ORIGINAL_IDS = {
+    "09053ebc-fe31-42b4-9fe8-e313324b3af7",
+    "7391756f-b92c-48f2-b8a2-ec3772bd3ee9",
+}
 CONFIDENTIAL = re.compile(r"\bconfidencial(?:es|idad)?\b|\b(?:documento|informe|informaci[oó]n|uso)\s*:?\s+(?:estrictamente\s+)?(?:reservad[oa]s?|intern[oa]s?|restringid[oa]s?|clasificad[oa]s?)\b|\bversi[oó]n\s*:\s*borrador\s+para\s+correcci[oó]n\b", re.I)
 EXCLUDED_IDS = {
     "07cade09-406c-4a10-8d25-5084c92e1735",  # fuente reservada
@@ -251,7 +255,8 @@ def render(record: dict, slug: str, blocks: list[str], texts: list[str], pdf: bo
         actions.append(f'<a href="/radiografias/{esc(slug)}/informe.pdf">Descargar PDF: {esc(title)}</a>')
     if record.get("html_url"):
         graph_href = f"/radiografias/{slug}/original.html" if local_original else f"/radiografias/ver.html?report={record['id']}"
-        actions.append(f'<a href="{esc(graph_href)}" target="_blank" rel="noopener noreferrer">Abrir gráficos originales en otra pestaña</a>')
+        label = "Ver informe original en otra pestaña" if record["id"] in ARTICLE_ORIGINAL_IDS else "Abrir gráficos originales en otra pestaña"
+        actions.append(f'<a href="{esc(graph_href)}" target="_blank" rel="noopener noreferrer">{label}</a>')
     return f'''<!doctype html>
 <html lang="es-AR">
 <head>
