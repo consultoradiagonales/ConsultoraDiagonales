@@ -194,7 +194,7 @@ async function initHomeReportSample() {
     const access = isPrivateReport(report) ? "Acceso con registro" : "Acceso público";
     const detailUrl = `radiografias/informe.html?report=${encodeURIComponent(report.id)}&title=${encodeURIComponent(report.titulo || "Radiografía territorial")}`;
     container.setAttribute("aria-busy", "false");
-    container.innerHTML = `<article class="featured-report__card"><div class="featured-report__meta"><span>${escapeHtml(place)}</span><time datetime="${escapeAttribute(String(report.fecha || ""))}">${escapeHtml(formatDate(report.fecha))}</time></div><h3>${escapeHtml(report.titulo || "Radiografía territorial")}</h3><p>${access}. Consultá la ficha para ver los formatos disponibles.</p><a class="primary-link" href="${escapeAttribute(detailUrl)}">Ver radiografía</a></article>`;
+    container.innerHTML = `<article class="featured-report__card"><div class="featured-report__meta"><span>${escapeHtml(place)}</span><time datetime="${escapeAttribute(String(report.fecha || ""))}">${escapeHtml(formatDate(report.fecha))}</time></div><h3>${escapeHtml(report.titulo || "Radiografía territorial")}</h3><p>${access}. Consultá la ficha para ver los formatos disponibles.</p><a class="primary-link" href="${escapeAttribute(detailUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Ver radiografía (se abre en una pestaña nueva)">Ver radiografía</a></article>`;
   } catch (error) {
     console.warn("No se pudo cargar la muestra de radiografía", error);
     fallback();
@@ -1254,8 +1254,8 @@ function renderReports(reports, container, count) {
             <time datetime="${escapeAttribute(report.fecha || "")}">${date}</time>
             <span class="repo-list-copy"><strong>${title}${privacyBadge}</strong><small>${reportInfo}</small></span>
             <div class="repo-list-actions">
-              ${publicPage?.html || graphsUrl ? `<a href="${reportHref}" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
-              ${report.pdf_url ? `<a href="${pdfHref}" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
+              ${publicPage?.html || graphsUrl ? `<a href="${reportHref}" target="_blank" rel="noopener noreferrer" aria-label="Ver radiografía: ${title} (se abre en una pestaña nueva)" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
+              ${report.pdf_url ? `<a href="${pdfHref}" target="_blank" rel="noopener noreferrer" aria-label="${pdfLabel} (se abre en una pestaña nueva)" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
             </div>
           </article>
         `;
@@ -1272,8 +1272,8 @@ function renderReports(reports, container, count) {
             ${privacyBadge}
           </div>
           <div class="report-actions">
-            ${publicPage?.html || graphsUrl ? `<a class="download-link graph-link" href="${reportHref}" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
-            ${report.pdf_url ? `<a class="request-link" href="${pdfHref}" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
+            ${publicPage?.html || graphsUrl ? `<a class="download-link graph-link" href="${reportHref}" target="_blank" rel="noopener noreferrer" aria-label="Ver radiografía: ${title} (se abre en una pestaña nueva)" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
+            ${report.pdf_url ? `<a class="request-link" href="${pdfHref}" target="_blank" rel="noopener noreferrer" aria-label="${pdfLabel} (se abre en una pestaña nueva)" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
           </div>
         </article>
       `;
