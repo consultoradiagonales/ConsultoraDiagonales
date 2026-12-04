@@ -7,8 +7,8 @@ const { stripTypeScriptTypes } = require('node:module');
 
 const sourcePath = path.join(__dirname, '..', 'supabase', 'functions', 'report-access', 'index.ts');
 const source = fs.readFileSync(sourcePath, 'utf8').replace(
-  'await import("https://esm.sh/@supabase/supabase-js@2")',
-  '({ createClient: globalThis.mockCreateClient })',
+  'import { createClient } from "https://esm.sh/@supabase/supabase-js@2";',
+  'const createClient = globalThis.mockCreateClient;',
 );
 assert(!source.includes('await import('), 'la prueba no debe acceder a la red');
 

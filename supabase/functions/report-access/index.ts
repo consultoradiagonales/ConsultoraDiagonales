@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const allowedOrigins = new Set([
   "https://consultoradiagonales.com.ar",
   "https://www.consultoradiagonales.com.ar",
@@ -107,7 +109,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") || "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "",
