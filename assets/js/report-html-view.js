@@ -4,6 +4,12 @@
 
   function prepareMarkup(markup, sourceUrl) {
     const doc = new DOMParser().parseFromString(String(markup || ''), 'text/html');
+    // Las vistas heredadas pueden representar contenido restringido.
+    doc.querySelectorAll('meta[name="robots" i]').forEach(node => node.remove());
+    const robots = doc.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex, nofollow';
+    doc.head.append(robots);
     const imageReplacements = { 'LOGO consultora.png': 'logo-completo.png', 'drCdm1JPm_720x0__1.jpg': 'drCdm1JPm_720x0__1.jpg' };
     doc.querySelectorAll('img[src]').forEach(img => {
       const value = img.getAttribute('src');
@@ -59,7 +65,29 @@
     url.searchParams.set("report", reportId);
     url.searchParams.set("target", target);
     if (embed) url.searchParams.set("embed", "1");
+    const visitorId = validatedVisitorId();
+    if (visitorId) url.searchParams.set("visitor_id", visitorId);
     return url.href;
+  }
+
+  function validatedVisitorId() {
+    try {
+      const contact = JSON.parse(localStorage.getItem("cd:contact") || "{}");
+      const gmailValidated = Boolean(contact.visitor_id) && localStorage.getItem("cd:gmail_verified") === contact.visitor_id;
+      const phoneValidated = Boolean(contact.phone) && localStorage.getItem("cd:phone_verified") === contact.phone;
+      const statusValidated = ["phone_verified", "gmail_verified"].includes(String(contact.phone_validation_status || ""));
+      if (!contact.phone || !(gmailValidated || phoneValidated || statusValidated)) return "";
+      let visitorId = contact.visitor_id || localStorage.getItem("cd:visitor_id");
+      if (!visitorId) {
+        visitorId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `visitor-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem("cd:visitor_id", visitorId);
+      }
+      return visitorId;
+    } catch (_) {
+      return "";
+    }
   }
 
   async function htmlBlobUrl(source, sourceHint = '') {

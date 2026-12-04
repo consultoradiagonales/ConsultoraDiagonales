@@ -9,12 +9,7 @@
   }
 
   function accessUrl(report, target) {
-    const config = window.CD_SUPABASE || {};
-    if (!config.url || !report) return "#";
-    const url = new URL("/functions/v1/report-access", config.url);
-    url.searchParams.set("report", report);
-    url.searchParams.set("target", target);
-    return url.href;
+    return window.CDReportHtml?.accessUrl(report, target) || "#";
   }
 
   function viewerUrl(report, title) {

@@ -1,5 +1,4 @@
 (function () {
-  const REGISTRATION_PATH = "/registro/";
   const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
   const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
   const speechState = { chunks: [], index: 0, button: null, reading: false };
@@ -8,29 +7,6 @@
   let pdfDocument;
   let pageObserver;
   let speechOperation = 0;
-
-  document.addEventListener(
-    "click",
-    (event) => {
-      if (event.target.closest(".radiografia-share-link")) return;
-
-      const link = event.target.closest("[data-pdf-download]");
-      if (!link) return;
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-      const url = new URL(link.href, window.location.href);
-      if (url.pathname.includes(REGISTRATION_PATH)) return;
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      openPdfViewer(url.href, getPdfTitle(link));
-      if (typeof getReportFromLink === "function" && typeof logPdfDownload === "function") {
-        const report = getReportFromLink(link);
-        if (report) logPdfDownload(report).catch(() => {});
-      }
-    },
-    true,
-  );
 
   function openPdfViewer(pdfUrl, title) {
     restoreFocus = document.activeElement;
@@ -91,12 +67,6 @@
     document.body.classList.add("pdf-viewer-open");
     viewer.querySelector('[data-pdf-viewer-close]').focus();
     if (isMobileViewport()) renderMobilePdf(viewer, pdfUrl, renderSession);
-  }
-
-  function getPdfTitle(link) {
-    const cardTitle = link.closest(".report-card")?.querySelector("h2")?.textContent?.trim();
-    const listTitle = link.closest(".latest-report-row, .repo-list-item")?.querySelector("span")?.textContent?.trim();
-    return cardTitle || listTitle || "Radiografia";
   }
 
   function closePdfViewer() {

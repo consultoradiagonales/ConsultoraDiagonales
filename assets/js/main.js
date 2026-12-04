@@ -23,6 +23,9 @@ const TRACKING_ENGAGEMENT_PING_MS = 30 * 1000;
 const PRIVATE_REPORT_REGISTRATION_KEY = "cd:private_report_after_registration";
 const PRIVATE_REPORT_REGISTRATION_TARGET_KEY = "cd:private_report_after_registration_target";
 const LEGACY_PRIVATE_MARKER = "[[CD_PRIVATE]]";
+// Completar únicamente con publicaciones cuya privacidad y estado se hayan verificado.
+// Las claves son ID de Supabase; cada valor contiene rutas verificadas { html, pdf }.
+const PUBLIC_REPORT_PAGES = Object.freeze({});
 const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
 const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
 let adminReports = [];
@@ -179,15 +182,6 @@ async function initHomeReportSample() {
       .order("fecha", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(8);
-
-    if (isMissingColumnError(error, "is_private") || isMissingColumnError(error, "publication_state")) {
-      ({ data, error } = await supabaseClient
-        .from("radiografias")
-        .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, created_at")
-        .order("fecha", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(8));
-    }
 
     if (error) throw error;
     const report = (data || []).map(normalizeReportRecord).find(isPubliclyListedReport);
@@ -1205,14 +1199,6 @@ async function loadReports() {
         .order("fecha", { ascending: false })
         .order("created_at", { ascending: false });
 
-      if (isMissingColumnError(error, "is_private") || isMissingColumnError(error, "publication_state")) {
-        ({ data, error } = await supabaseClient
-          .from("radiografias")
-          .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, created_at")
-          .order("fecha", { ascending: false })
-          .order("created_at", { ascending: false }));
-      }
-
       if (error) throw error;
       reports = (data || []).map(normalizeReportRecord).filter(isPubliclyListedReport);
     } else {
@@ -1251,15 +1237,15 @@ function renderReports(reports, container, count) {
       const title = escapeHtml(report.titulo || "Radiografía sin título");
       const place = escapeHtml(cleanLegacyPrivateMarker(report.localidad || report.provincia || ""));
       const graphsUrl = getReportGraphsUrl(report);
-      const isPrivate = isPrivateReport(report);
-      const accessLabel = isPrivate ? "Acceso con registro" : "Acceso público";
-      const needsRegistration = isPrivate && !hasPdfAccess();
-      const graphsHref = escapeAttribute(getReportResourceHref(report, "html", graphsUrl));
-      const pdfHref = escapeAttribute(getReportResourceHref(report, "pdf", report.pdf_url));
-      const privacyBadge = isPrivate ? '<em class="report-privacy-badge">Privado</em>' : "";
-      const pdfLabel = needsRegistration ? "Registrar datos y abrir PDF" : "Abrir PDF";
+      const needsGuard = !isConfirmedPublicReport(report);
+      const needsRegistration = needsGuard && !hasPdfAccess();
+      const accessLabel = needsGuard ? "Acceso con registro" : "Acceso público";
+      const publicPage = isConfirmedPublicReport(report) ? PUBLIC_REPORT_PAGES[report.id] : "";
+      const reportHref = escapeAttribute(publicPage?.html || getRepositoryResourceHref(report, "html", graphsUrl));
+      const pdfHref = escapeAttribute(publicPage?.pdf || getRepositoryResourceHref(report, "pdf", report.pdf_url));
+      const privacyBadge = isPrivateReport(report) ? '<em class="report-privacy-badge">Privado</em>' : "";
+      const pdfLabel = needsRegistration ? "Registrarse para acceder al PDF" : `Abrir PDF: ${title}`;
       const reportIndexAttribute = ` data-report-index="${index}"`;
-      const graphsAttribute = graphsUrl ? ` data-graphs-url="${graphsHref}"` : "";
 
       if (isCompactList) {
         const reportInfo = [place, accessLabel].filter(Boolean).join(" · ");
@@ -1268,8 +1254,8 @@ function renderReports(reports, container, count) {
             <time datetime="${escapeAttribute(report.fecha || "")}">${date}</time>
             <span class="repo-list-copy"><strong>${title}${privacyBadge}</strong><small>${reportInfo}</small></span>
             <div class="repo-list-actions">
-              ${graphsUrl ? `<a href="${graphsHref}" data-html-viewer-open data-report-open data-report-index="${index}" data-track="open_graph">Gráficos</a>` : ""}
-              ${report.pdf_url ? `<a href="${pdfHref}"${reportIndexAttribute}${graphsAttribute} data-pdf-download data-track="request_pdf">${pdfLabel}</a>` : ""}
+              ${publicPage?.html || graphsUrl ? `<a href="${reportHref}" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
+              ${report.pdf_url ? `<a href="${pdfHref}" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
             </div>
           </article>
         `;
@@ -1286,16 +1272,15 @@ function renderReports(reports, container, count) {
             ${privacyBadge}
           </div>
           <div class="report-actions">
-            ${graphsUrl ? `<a class="download-link graph-link" href="${graphsHref}" data-html-viewer-open data-report-open data-report-index="${index}" data-track="open_graph">Gráficos</a>` : ""}
-            ${report.pdf_url ? `<a class="request-link" href="${pdfHref}" data-pdf-download data-report-index="${index}" data-track="request_pdf">${pdfLabel}</a>` : ""}
+            ${publicPage?.html || graphsUrl ? `<a class="download-link graph-link" href="${reportHref}" data-repository-report="html"${reportIndexAttribute}>Ver radiografía</a>` : ""}
+            ${report.pdf_url ? `<a class="request-link" href="${pdfHref}" data-repository-report="pdf"${reportIndexAttribute}>${pdfLabel}</a>` : ""}
           </div>
         </article>
       `;
     })
     .join("");
 
-  bindPdfDownloadLinks(container, reports);
-  bindReportOpenLinks(container, reports);
+  bindRepositoryLinks(container, reports);
   openPendingPrivateReport(reports);
 }
 
@@ -1347,7 +1332,6 @@ function closeUrlViewer() {
 }
 
 function getReportGraphsUrl(report) {
-  if (!report.html_url && normalizeText(report.titulo || '').includes('dia de la bandera')) return new URL('/informes/radiografia-adorni-2026.html', window.location.origin).href;
   return report.html_url || "";
 }
 
@@ -1386,7 +1370,11 @@ function isPrivateReport(report) {
 
 function isPubliclyListedReport(report) {
   const state = String(report?.publication_state || "").toLowerCase();
-  return !state || state === "public";
+  return state === "public";
+}
+
+function isConfirmedPublicReport(report) {
+  return report?.is_private === false && String(report?.publication_state || "").toLowerCase() === "public";
 }
 
 function hasPdfAccess() {
@@ -1402,6 +1390,13 @@ function getReportResourceHref(report, target = "pdf", url = "") {
   if (isPrivateReport(report) && !hasPdfAccess()) return buildRegistrationLink(report, target);
   if (target === 'html' && !report.html_url) return url;
   return buildReportAccessLink(report, target);
+}
+
+function getRepositoryResourceHref(report, target, url) {
+  if (!url) return "#";
+  const confirmedPublic = isConfirmedPublicReport(report);
+  if (!confirmedPublic && !hasPdfAccess()) return buildRegistrationLink(report, target);
+  return buildReportAccessLink(report, target, false);
 }
 
 function getPdfDownloadHref(report) {
@@ -1420,12 +1415,12 @@ function buildRegistrationLink(report, accessTarget = "pdf") {
   return registration.href;
 }
 
-function buildReportAccessLink(report, target = "pdf") {
+function buildReportAccessLink(report, target = "pdf", embed = true) {
   if (!report?.id) return "#";
   const access = new URL("/functions/v1/report-access", SUPABASE_URL);
   access.searchParams.set("report", report.id);
   access.searchParams.set("target", target);
-  if (target === "html") access.searchParams.set("embed", "1");
+  if (target === "html" && embed) access.searchParams.set("embed", "1");
   if (hasPdfAccess()) access.searchParams.set("visitor_id", getAccessVisitorId());
   return access.href;
 }
@@ -1449,23 +1444,23 @@ function openPendingPrivateReport(reports) {
   const report = reports.find((item) => item.id === pendingId);
   if (!report) return;
   const pendingTarget = params.get("private_target") || params.get("target") || sessionStorage.getItem(PRIVATE_REPORT_REGISTRATION_TARGET_KEY) || "pdf";
+  if (!['html', 'pdf'].includes(pendingTarget)) return;
   sessionStorage.removeItem(PRIVATE_REPORT_REGISTRATION_KEY);
   sessionStorage.removeItem(PRIVATE_REPORT_REGISTRATION_TARGET_KEY);
+  window.location.assign(buildReportAccessLink(report, pendingTarget, false));
+}
 
-  if (pendingTarget === "html") {
-    const graphsUrl = getReportGraphsUrl(report);
-    if (graphsUrl) {
-      const accessUrl = buildReportAccessLink(report, "html");
-      logReportInterest(report, "report_open", accessUrl).catch(() => {}).finally(() => {
-        openHtmlReportViewer(accessUrl, report.titulo || "Graficos");
-      });
-      return;
-    }
-  }
-
-  if (!report.pdf_url) return;
-  logPdfDownload(report).catch(() => {}).finally(() => {
-    openPdfViewer(report);
+function bindRepositoryLinks(container, reports) {
+  container.querySelectorAll("[data-repository-report]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const report = reports[Number(link.dataset.reportIndex)];
+      if (!report) return;
+      const target = link.dataset.repositoryReport;
+      if (!isConfirmedPublicReport(report) && !hasPdfAccess()) {
+        rememberPrivateReport(report, target);
+      }
+      logReportInterest(report, target === "pdf" ? "pdf_download" : "report_open", link.href).catch(() => {});
+    });
   });
 }
 
