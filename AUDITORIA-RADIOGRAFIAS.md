@@ -4,6 +4,8 @@ Corte de la consulta pública: 4 de diciembre de 2026. Los 30 registros observad
 
 Se generaron páginas estáticas para 19 registros. Once quedaron excluidos porque al menos una fuente contiene una marca de confidencialidad, reserva, uso interno o borrador, o una advertencia ambigua. La consulta pública no permite revisar registros privados o no listados.
 
+Los 16 informes con HTML de origen disponen también de una versión interactiva local, separada de la página indexable y marcada `noindex`. Sus bibliotecas de gráficos se sirven desde el sitio y las versiones interactivas bloquean conexiones de scripts a servicios externos. Los tres informes restantes se publicaron a partir de PDF.
+
 | ID | is_private | publication_state | URL nueva | Indexable | Motivo |
 |---|---|---|---|---|---|
 | `dda4317f-39e2-49e4-a4ca-69bf5ed01363` | false | public | — | No | Marca de reserva, confidencialidad o borrador; revisión pendiente |

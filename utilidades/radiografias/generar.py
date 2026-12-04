@@ -8,6 +8,7 @@ Requiere beautifulsoup4 y pypdf. Nunca usa credenciales ni consulta Supabase.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -25,6 +26,26 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = "https://consultoradiagonales.com.ar"
 MANIFEST = ROOT / "assets/data/radiografias-publicas.json"
+# Solo se copian versiones completas cuya clasificación y recursos se auditaron.
+# Cambiar un original exige revisarlo y actualizar su huella deliberadamente.
+INTERACTIVE_LOCAL_SOURCES = {
+    "5e3ab81d-ec76-4b60-a30d-e964b17894e8": "cd83dc6209052bf068811e5022e3b3a044aa6cd3c6eada9aed0ced9e94a95aea",
+    "e81c94e3-29b3-43cc-93cf-71eb857c085e": "6dd210b3432eaad4468b8890cea5af8f6bc3a289823cbbbd6128ce5fb6bbd54b",
+    "9921b0c9-7d01-4a4d-b0f4-5e7e79c6f004": "032f8af55a3e7f13ab939522dabcb2cb13cb2a0f07a3169682e4e529e25c0ab5",
+    "100fa9a5-7bbb-427c-b65a-99e67a3144f3": "a04abd6fcd4c6a6c5851a35ec784f273b3b7137604d259655cc9ee5daf278fa9",
+    "2e54bd35-39a1-430c-8d36-df707af16095": "cb95ebbdc7b7762620b5639d83ae486015c003f6cf71dd6ea8dcda0e57749a14",
+    "09053ebc-fe31-42b4-9fe8-e313324b3af7": "140259bb20db3afbb1b7dc5dda02cf9cd3ba588c40d026da48794fc6a0847f0e",
+    "7391756f-b92c-48f2-b8a2-ec3772bd3ee9": "6d97341d679596fb4b29ca199cb5dfc89078e8b611c06ea23a0c9a8d521d248c",
+    "9020ee59-a0e5-401c-8ac0-fbc811b7d476": "12e7602dc34f364b1f9ca5a662c9c1b6a5dab0b4e02382609fbaf1e682404809",
+    "62c01956-bb8e-421f-8f59-e3ecd53c4cbe": "13f5ea8bc4f02d8a2e7cc981b05da9964de0205ea46d0b68e75d27d61851e1a7",
+    "2ac42548-2fb2-4bb1-94d9-5e04580f91a0": "03daa9117f260030b9c950f7862ede7c349b32012e69bd07d7ea3dfac923c353",
+    "d9ac25df-44d6-41a3-bffb-21577a9b0fde": "2648c5d39c24a7baab0c78fc87b665ea295854a40c002c4d6cd78bd22f463585",
+    "18eda02f-e148-419b-bf77-4765ed354afd": "407f24df28585a7124ce2c7d3331484fa3cd1e670e3fd20bb8f5e0bf2d158030",
+    "c5ec0031-61c2-4913-b0c7-97f957475aaf": "7b066a2473ce0183899fd55f4754f00aaf2ff862c028f5789803dc937124c328",
+    "d73361b6-da2f-4fe8-89b6-4045da82e99b": "3ef30a4f6ace4ebff433d3de8b3e986f0a5d40740ed9a880a2051c27f03a1cc6",
+    "e09c210e-4db2-49e5-9ccb-d8c78cbc4a1d": "beebef26fc78d692cb8460421e080ae2c0c6de00987faf58afa555abd75a35ad",
+    "40e70a58-249e-436f-bd96-cf667745fd10": "e08c78de402145abc8d7efee344391c59c2e8b388ba2d618fd3613556cc58a66",
+}
 CONFIDENTIAL = re.compile(r"\bconfidencial(?:es|idad)?\b|\b(?:documento|informe|informaci[oó]n|uso)\s*:?\s+(?:estrictamente\s+)?(?:reservad[oa]s?|intern[oa]s?|restringid[oa]s?|clasificad[oa]s?)\b|\bversi[oó]n\s*:\s*borrador\s+para\s+correcci[oó]n\b", re.I)
 EXCLUDED_IDS = {
     "07cade09-406c-4a10-8d25-5084c92e1735",  # fuente reservada
@@ -64,6 +85,10 @@ def pdf_text(path: Path) -> str:
 
 def html_source(path: Path) -> tuple[BeautifulSoup, str]:
     soup = BeautifulSoup(path.read_bytes(), "html.parser")
+    # Los selectores interactivos pertenecen al original; no deben aparecer
+    # como instrucciones inertes en la versión estática de lectura.
+    for label in soup.select("label:has(select)"):
+        label.decompose()
     for tag in soup.select("script, style, noscript, svg, canvas, iframe, nav, footer, button, form, template"):
         tag.decompose()
     body = soup.body or soup
@@ -172,7 +197,49 @@ def description(title: str, texts: list[str]) -> str:
     return text
 
 
-def render(record: dict, slug: str, blocks: list[str], texts: list[str], pdf: bool) -> str:
+def approved_local_original(row: dict, source: Path, slug: str) -> str | None:
+    """Devuelve una copia aislada de un original público previamente auditado."""
+    report_id = str(row.get("id") or "")
+    expected_hash = INTERACTIVE_LOCAL_SOURCES.get(report_id)
+    if not expected_hash or row.get("is_private") is not False or row.get("publication_state") != "public" or report_id in EXCLUDED_IDS:
+        return None
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_hash:
+        return None
+    markup = raw.decode("utf-8")
+    if report_id == "100fa9a5-7bbb-427c-b65a-99e67a3144f3":
+        # La fuente alude a una imagen ausente y a fuentes externas; se mantiene
+        # la tipografía alternativa y un fondo local sin solicitudes remotas.
+        markup = re.sub(r'<link\b[^>]*href=["\']https://fonts\.(?:googleapis|gstatic)\.com[^"\']*["\'][^>]*>', '', markup, flags=re.I)
+        markup = markup.replace("url('Copilot_20260708_210641.png') center/cover no-repeat", "linear-gradient(135deg, #eaf7f9, #ffffff)")
+    for remote, local in {
+        "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js": "/assets/vendor/chartjs/chart.umd-4.4.1.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js": "/assets/vendor/chartjs/chart.umd-4.4.1.min.js",
+        "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js": "/assets/vendor/d3/d3-7.9.0.min.js",
+    }.items():
+        markup = markup.replace(remote, local)
+    if report_id == "d73361b6-da2f-4fe8-89b6-4045da82e99b":
+        markup = markup.replace('src="LOGO consultora.png"', 'src="/assets/img/logo-completo.png"')
+        markup = markup.replace('src="drCdm1JPm_720x0__1.jpg"', 'src="/assets/img/drCdm1JPm_720x0__1.jpg"')
+    if report_id == "09053ebc-fe31-42b4-9fe8-e313324b3af7":
+        markup = markup.replace("window.speechSynthesis.onvoiceschanged =", "if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged =")
+    markup = re.sub(r'<link\b(?=[^>]*\brel\s*=\s*["\']canonical["\'])[^>]*>', '', markup, flags=re.I)
+    markup = re.sub(r'<meta\b(?=[^>]*\bname\s*=\s*["\']robots["\'])[^>]*>', '', markup, flags=re.I)
+    soup = BeautifulSoup(markup, "html.parser")
+    if not soup.head or soup.select_one('meta[name="robots" i], base, iframe, object, embed'):
+        return None
+    for script in soup.select('script[src]'):
+        path = script.get('src', '')
+        if not path.startswith('/assets/vendor/') or not (ROOT / path.lstrip('/')).is_file():
+            return None
+    policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    tags = ('<meta name="robots" content="noindex, follow">'
+            f'<link rel="canonical" href="{esc(DOMAIN + "/radiografias/" + slug + "/")}">'
+            f'<meta http-equiv="Content-Security-Policy" content="{esc(policy)}">')
+    return re.sub(r"(?i)(<head(?:\s[^>]*)?>)", lambda match: match.group(1) + tags, markup, count=1)
+
+
+def render(record: dict, slug: str, blocks: list[str], texts: list[str], pdf: bool, local_original: bool = False) -> str:
     title = record["titulo"]
     canonical = f"{DOMAIN}/radiografias/{slug}/"
     desc = description(title, texts)
@@ -183,7 +250,8 @@ def render(record: dict, slug: str, blocks: list[str], texts: list[str], pdf: bo
     if pdf:
         actions.append(f'<a href="/radiografias/{esc(slug)}/informe.pdf">Descargar PDF: {esc(title)}</a>')
     if record.get("html_url"):
-        actions.append(f'<a href="/radiografias/ver.html?report={esc(record["id"])}" target="_blank" rel="noopener noreferrer">Abrir gráficos originales en otra pestaña</a>')
+        graph_href = f"/radiografias/{slug}/original.html" if local_original else f"/radiografias/ver.html?report={record['id']}"
+        actions.append(f'<a href="{esc(graph_href)}" target="_blank" rel="noopener noreferrer">Abrir gráficos originales en otra pestaña</a>')
     return f'''<!doctype html>
 <html lang="es-AR">
 <head>
@@ -255,13 +323,17 @@ def main() -> int:
             out_dir = ROOT / "radiografias" / slug
             page = out_dir / "index.html"
             pdf_out = out_dir / "informe.pdf"
-            if page.exists() or pdf_out.exists():
+            original_out = out_dir / "original.html"
+            if page.exists() or pdf_out.exists() or original_out.exists():
                 raise ValueError("el destino ya existe; no se sobrescribe")
+            original = approved_local_original(row, html_path, slug) if row.get("html_url") else None
             out_dir.mkdir(parents=True, exist_ok=True)
-            page.write_text(render(row, slug, blocks, texts, bool(row.get("pdf_url"))), encoding="utf-8")
+            page.write_text(render(row, slug, blocks, texts, bool(row.get("pdf_url")), original is not None), encoding="utf-8")
+            if original is not None:
+                original_out.write_bytes(original.encode("utf-8"))
             if row.get("pdf_url"):
                 shutil.copyfile(pdf_path, pdf_out)
-            published.append({"id": rid, "titulo": row["titulo"], "fecha": row.get("fecha"), "territorio": row.get("localidad") or row.get("provincia") or "", "is_private": False, "publication_state": "public", "html": f"/radiografias/{slug}/", "pdf": f"/radiografias/{slug}/informe.pdf" if row.get("pdf_url") else None})
+            published.append({"id": rid, "titulo": row["titulo"], "fecha": row.get("fecha"), "territorio": row.get("localidad") or row.get("provincia") or "", "is_private": False, "publication_state": "public", "html": f"/radiografias/{slug}/", "pdf": f"/radiografias/{slug}/informe.pdf" if row.get("pdf_url") else None, "original": f"/radiografias/{slug}/original.html" if original is not None else None})
         except Exception as error:
             skipped.append({"id": rid, "titulo": row.get("titulo"), "motivo": str(error)})
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)

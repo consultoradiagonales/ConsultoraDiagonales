@@ -23,16 +23,20 @@ def main():
     for row in rows:
         if row.get('is_private') is not False or row.get('publication_state') != 'public':
             raise ValueError('El manifiesto contiene una pieza no pública')
-        href, pdf = row['html'], row.get('pdf')
+        href, pdf, original = row['html'], row.get('pdf'), row.get('original')
         if not href.startswith('/radiografias/') or not href.endswith('/') or '..' in href:
             raise ValueError('Ruta de radiografía inválida')
         if pdf and (not pdf.startswith(href) or not pdf.endswith('.pdf') or '..' in pdf):
             raise ValueError('Ruta de PDF inválida')
+        if original and original != href + 'original.html':
+            raise ValueError('Ruta de original inválida')
         if not (ROOT / href.lstrip('/') / 'index.html').is_file():
             raise ValueError('Falta HTML: ' + href)
         if pdf and not (ROOT / pdf.lstrip('/')).is_file():
             raise ValueError('Falta PDF: ' + pdf)
-        mapping[row['id']] = {'html': href, 'pdf': pdf}
+        if original and not (ROOT / original.lstrip('/')).is_file():
+            raise ValueError('Falta original: ' + original)
+        mapping[row['id']] = {'html': href, 'pdf': pdf, 'original': original}
         title = escape(row['titulo'])
         date = escape(row.get('fecha'))
         place = escape(row.get('territorio'))

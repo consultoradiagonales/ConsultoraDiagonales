@@ -34,6 +34,7 @@
       <div class="report-view__state" data-report-state>Cargando el informe completo.</div>
     </div>
     <script src="../assets/js/supabase-config.js?v=20261020-report-view"></script>
+    <script src="../assets/js/radiografias-publicas.js?v=20261204-originales"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
     <script>
       (async function () {
@@ -43,8 +44,10 @@
         const state = document.querySelector("[data-report-state]");
         const title = document.querySelector("[data-report-title]");
         const pdfLink = document.querySelector("[data-report-pdf]");
+        const publicReport = (window.CD_PUBLIC_REPORT_PAGES || {})[reportId];
         if (suppliedTitle) { title.textContent = suppliedTitle; document.title = `${suppliedTitle} | Consultora Diagonales`; }
         if (!reportId) { state.textContent = "No encontramos el informe solicitado."; return; }
+        if (publicReport?.original) { window.location.replace(publicReport.original); return; }
         const config = window.CD_SUPABASE || {};
         try {
           const url = new URL("/rest/v1/radiografias", config.url);
@@ -55,7 +58,7 @@
           const report = Array.isArray(rows) ? rows[0] : null;
           if (!response.ok || !report) throw new Error("Informe no disponible");
           if (report.titulo) { title.textContent = report.titulo; document.title = `${report.titulo} | Consultora Diagonales`; }
-          const pdfHref = window.CDReportHtml.accessUrl(reportId, "pdf");
+          const pdfHref = publicReport?.pdf || window.CDReportHtml.accessUrl(reportId, "pdf");
           if (report.pdf_url) { pdfLink.href = pdfHref; pdfLink.hidden = false; }
           if (!report.html_url) {
             state.innerHTML = "<p>Este informe está disponible en PDF. Los gráficos interactivos todavía no fueron cargados.</p>";
@@ -73,6 +76,16 @@
             registration.searchParams.set("report", reportId);
             registration.searchParams.set("target", "html");
             window.location.assign(registration.href);
+            return;
+          }
+          if (publicReport?.html) {
+            state.textContent = "No se pudieron cargar los gráficos originales. Podés consultar la radiografía completa y sus datos en la versión de lectura.";
+            const link = document.createElement("a");
+            link.href = publicReport.html;
+            link.textContent = "Ver radiografía";
+            link.style.cssText = "display:block;margin-top:1rem;color:#8de9f6";
+            state.appendChild(link);
+            if (publicReport.pdf) { pdfLink.href = publicReport.pdf; pdfLink.hidden = false; }
             return;
           }
           state.textContent = "No se pudo abrir el informe en este momento. Recargá la página para volver a intentarlo o volvé al repositorio.";

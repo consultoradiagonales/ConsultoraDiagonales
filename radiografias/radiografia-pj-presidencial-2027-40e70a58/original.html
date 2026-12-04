@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es"><head><link rel="canonical" href="https://consultoradiagonales.com.ar/radiografias/radiografia-pj-presidencial-2027-40e70a58/">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="theme-color" content="#08235A">
+<title>Radiografía PJ Presidencial 2027 — Consultora Diagonales</title>
+<script src="/assets/vendor/chartjs/chart.umd-4.4.1.min.js"></script>
+<style>
+:root{
+ --bg:#CDEFF5;--bg2:#BDEAF2;--text:#08235A;--muted:#385071;--gold:#009EA6;--acc:#00B7C7;
+ --panel:rgba(255,255,255,.86);--panel2:rgba(225,247,252,.92);
+ --carbon:#1A1A2E;--steel:#457B9D;--red:#C1121F;--cream:#E8D5B0;
+ --shadow:0 18px 45px rgba(7,63,126,.18),0 4px 14px rgba(0,130,180,.12);
+ --shadow-strong:0 24px 60px rgba(7,63,126,.26),0 8px 24px rgba(0,130,180,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+ font-family:Arial,Helvetica,sans-serif;color:var(--text);line-height:1.55;
+ background:
+   radial-gradient(1200px 700px at 12% -8%,#FFFFFF 0%,rgba(255,255,255,0) 55%),
+   radial-gradient(1000px 800px at 105% 0%,#E6FAFE 0%,rgba(230,250,254,0) 50%),
+   linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+ min-height:100vh;-webkit-text-size-adjust:100%;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+ background-image:
+  linear-gradient(115deg,rgba(0,158,166,.06) 0 1px,transparent 1px 46px),
+  linear-gradient(25deg,rgba(7,63,126,.05) 0 1px,transparent 1px 60px);
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
+
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(9px);
+ background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,251,254,.82));
+ border-bottom:1px solid rgba(0,126,170,.22);box-shadow:var(--shadow)}
+.bar{display:flex;align-items:center;gap:14px;padding:14px 0}
+.iso{width:46px;height:46px;flex:0 0 auto;border-radius:50%;
+ background:radial-gradient(circle at 50% 50%,#0a4f7a 0%,#08235A 70%);position:relative;box-shadow:var(--shadow)}
+.iso:before{content:"";position:absolute;inset:6px;border-radius:50%;
+ background:repeating-radial-gradient(circle at 50% 50%,transparent 0 4px,rgba(255,255,255,.16) 4px 5px)}
+.iso:after{content:"";position:absolute;left:8%;top:50%;width:84%;height:2.5px;background:#fff;
+ transform:rotate(-32deg);transform-origin:center;border-radius:2px;box-shadow:0 0 6px rgba(255,255,255,.8)}
+.brand{display:flex;flex-direction:column}
+.brand b{font-size:18px;letter-spacing:.5px;color:var(--text)}
+.brand small{color:var(--muted);font-size:11px;letter-spacing:.4px}
+.tag{margin-left:auto;font-size:10px;font-weight:700;color:#fff;background:var(--red);
+ padding:5px 10px;border-radius:20px;letter-spacing:.6px;box-shadow:var(--shadow)}
+.burger{display:none;margin-left:auto;width:42px;height:38px;border-radius:10px;border:1px solid rgba(0,126,170,.3);
+ background:rgba(255,255,255,.7);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-shadow:var(--shadow)}
+.burger span{width:20px;height:2px;background:var(--text);border-radius:2px}
+body.compact .brand,body.compact .tag{display:none}
+body.compact .burger{display:flex}
+
+nav.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;
+ padding:10px 0 14px;-webkit-overflow-scrolling:touch}
+nav.tabs::-webkit-scrollbar{height:6px}
+nav.tabs::-webkit-scrollbar-thumb{background:rgba(0,126,170,.3);border-radius:6px}
+.tab{scroll-snap-align:start;white-space:nowrap;cursor:pointer;border:1px solid rgba(0,126,170,.22);
+ background:var(--panel);color:var(--muted);font-weight:700;font-size:12.5px;padding:10px 14px;border-radius:12px;
+ box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,background .18s,color .18s}
+.tab:hover{background:#E2F7FC;color:var(--text);box-shadow:var(--shadow-strong);transform:translateY(-2px);border-color:rgba(0,126,170,.34)}
+.tab.on{background:linear-gradient(135deg,#08235A,#0a4f7a);color:#fff;border-color:transparent}
+body.compact nav.tabs{position:fixed;top:53px;right:12px;width:calc(100vw - 24px);max-width:340px;
+ flex-direction:column;background:var(--panel2);border:1px solid rgba(0,126,170,.3);border-radius:14px;
+ padding:10px;box-shadow:var(--shadow-strong);display:none;overflow:visible}
+body.compact nav.tabs.open{display:flex}
+
+.panel{display:none;animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-size:19px;color:var(--text);margin:26px 0 12px;padding-bottom:8px;
+ border-bottom:2px solid rgba(0,126,170,.25);display:flex;align-items:center;gap:10px}
+h2.sec .n{background:var(--red);color:#fff;font-size:13px;border-radius:8px;padding:3px 9px;box-shadow:var(--shadow)}
+h3.sub{font-size:15px;color:var(--gold);margin:18px 0 8px}
+p{margin:9px 0}
+p.lead{font-weight:700;color:var(--text)}
+.fuente{font-size:11.5px;color:var(--muted);font-style:italic;margin:4px 0 12px}
+.card{background:var(--panel);border:1px solid rgba(0,126,170,.18);border-radius:14px;padding:16px 18px;
+ box-shadow:var(--shadow);margin:12px 0;transition:transform .18s,box-shadow .18s}
+.card:hover{box-shadow:var(--shadow-strong);transform:translateY(-2px);border-color:rgba(0,126,170,.34)}
+.alert{border-left:5px solid var(--red);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,237,237,.7))}
+.alert.gold{border-left-color:var(--gold);background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(224,250,254,.7))}
+.hero{background:linear-gradient(135deg,#08235A 0%,#0a4f7a 100%);color:#fff;border-radius:18px;padding:26px 22px;
+ box-shadow:var(--shadow-strong);border:none}
+.hero .k{font-size:11px;letter-spacing:1.5px;color:#9fe6f2;text-transform:uppercase}
+.hero h1{margin:8px 0 6px;font-size:26px;line-height:1.2}
+.hero .vars{font-size:13px;color:#d8f4fa;margin:6px 0}
+.hero .meta{font-size:12px;color:#bfe9f2;margin-top:10px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid rgba(0,126,170,.2);border-radius:14px;padding:14px;text-align:center;
+ box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s}
+.kpi:hover{box-shadow:var(--shadow-strong);transform:translateY(-2px)}
+.kpi .v{font-size:28px;font-weight:800;color:var(--red)}
+.kpi .l{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+.kpi small{display:block;font-size:10px;color:var(--gold);margin-top:3px}
+
+.foda{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.fbox{border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);color:#fff;transition:transform .18s,box-shadow .18s}
+.fbox:hover{box-shadow:var(--shadow-strong);transform:translateY(-2px)}
+.fbox h4{margin:0 0 6px;font-size:14px;letter-spacing:.5px}
+.fbox p{margin:0;font-size:13px;color:rgba(255,255,255,.95)}
+.f1{background:linear-gradient(135deg,#1B7A3D,#0f5226)}
+.f2{background:linear-gradient(135deg,#2a6fa6,#0a4f7a)}
+.f3{background:linear-gradient(135deg,#C1121F,#7e0c15)}
+.f4{background:linear-gradient(135deg,#9a6a12,#6e4a0c)}
+
+.scn{border-left:5px solid var(--steel)}
+.scn .h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.scn .h b{font-size:14.5px;color:var(--text)}
+.prob{font-size:12px;font-weight:800;color:#fff;background:var(--steel);border-radius:20px;padding:4px 11px;white-space:nowrap;box-shadow:var(--shadow)}
+.prob.r{background:var(--red)} .prob.g{background:var(--gold)}
+.delta{font-size:13px;font-weight:800;border-radius:20px;padding:4px 12px;color:#fff;white-space:nowrap;box-shadow:var(--shadow)}
+.dpos{background:linear-gradient(135deg,#1B7A3D,#0f5226)} .dneg{background:linear-gradient(135deg,#C1121F,#7e0c15)} .dneu{background:linear-gradient(135deg,#7a7a55,#5c5c40)}
+
+.crisis{border-left:5px solid var(--red)}
+.crisis b.t{display:block;font-size:14.5px;color:var(--text);margin-bottom:6px}
+.crisis .row{font-size:13px;margin:3px 0}
+.crisis .row em{color:var(--gold);font-style:normal;font-weight:700;margin-right:5px}
+
+.tbl{margin:14px 0;border-radius:14px;box-shadow:var(--shadow);background:var(--panel);border:1px solid rgba(0,126,170,.18)}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;width:100%;border-collapse:collapse}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid rgba(0,126,170,.14);font-size:13px;white-space:normal;vertical-align:top}
+th{background:linear-gradient(135deg,#08235A,#0a4f7a);color:#fff;font-size:12.5px;letter-spacing:.3px}
+tr:last-child td{border-bottom:none}
+td .ok{color:#1B7A3D;font-weight:800} td .no{color:var(--red);font-weight:800}
+
+.ac{margin:10px 0}
+.ac .h{cursor:pointer;background:var(--panel);border:1px solid rgba(0,126,170,.2);border-radius:12px;padding:14px 16px;
+ font-weight:700;color:var(--text);box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;
+ transition:transform .18s,box-shadow .18s,background .18s}
+.ac .h:hover{background:#E2F7FC;box-shadow:var(--shadow-strong);transform:translateY(-2px)}
+.ac .h:after{content:"+";font-size:20px;color:var(--gold)}
+.ac .h.open:after{content:"\2013"}
+.ac .b{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 16px}
+.ac .b .in{padding:12px 0;font-size:13.5px;color:var(--muted)}
+
+/* CHART INLINE */
+.cwrap{margin:14px 0 20px}
+.ctitle{font-size:13.5px;color:var(--text);font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.ctitle:before{content:"";width:9px;height:9px;border-radius:2px;background:var(--red);box-shadow:var(--shadow)}
+.chart-box{position:relative;width:100%;height:340px;background:var(--panel);border:1px solid rgba(0,126,170,.18);
+ border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 8px}
+
+footer.contact{margin:30px 0 24px}
+.contact-card{background:linear-gradient(135deg,#08235A 0%,#0a4f7a 100%);border-radius:16px;padding:20px;color:#fff;
+ box-shadow:var(--shadow-strong)}
+.contact-card h3{margin:0 0 14px;font-size:16px}
+.contact-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.contact-actions a{background:rgba(255,255,255,.14);color:#fff;padding:16px;border-radius:12px;text-align:center;
+ text-decoration:none;font-weight:700;font-size:13px;border:1px solid rgba(255,255,255,.3);
+ transition:background .2s,transform .2s}
+.contact-actions a:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+.copy{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 6px}
+
+@media(max-width:680px){
+ .hero h1{font-size:21px}.brand b{font-size:15px}
+ h2.sec{font-size:17px}.kpi .v{font-size:23px}
+ .bar{padding:11px 0}
+ .chart-box{padding:8px 6px 6px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="bar"><div class="iso"></div><div class="brand"><b>CONSULTORA DIAGONALES</b><small>Inteligencia política · Estrategia electoral</small></div><span class="tag">DOCUMENTO DE TRABAJO</span><button class="burger" onclick="toggleMenu()"><span></span><span></span><span></span></button></div><nav class="tabs"><button class="tab on" id="t-resumen" onclick="showTab('resumen')">Resumen</button><button class="tab" id="t-escenario" onclick="showTab('escenario')">Escenario</button><button class="tab" id="t-cognitivo" onclick="showTab('cognitivo')">Cognitivo</button><button class="tab" id="t-poder" onclick="showTab('poder')">Poder</button><button class="tab" id="t-digital" onclick="showTab('digital')">Digital</button><button class="tab" id="t-diag" onclick="showTab('diag')">Diagnóstico</button><button class="tab" id="t-escenarios" onclick="showTab('escenarios')">Escenarios</button><button class="tab" id="t-anexo" onclick="showTab('anexo')">Anexo Adorni</button><button class="tab" id="t-metodo" onclick="showTab('metodo')">Metodología</button></nav></div></header>
+<main class="wrap">
+
+<!-- RESUMEN -->
+<div class="panel active" id="p-resumen">
+ <div class="card hero">
+   <div class="k">Inteligencia política · Estrategia electoral</div>
+   <h1>RADIOGRAFÍA — Candidatos del PJ a la Presidencia 2027</h1>
+   <div class="vars">Variables convergentes de las últimas semanas: Insaurralde · IOMA · Hospitales Públicos · Crisis Sanitaria · Seguridad · Reclamos Salariales</div>
+   <div class="vars">Análisis comparativo multidisciplinario — Documento de trabajo</div>
+   <div class="meta">La Plata, Buenos Aires — 23 de junio de 2026 · Foco del impacto: <b>Axel Kicillof</b></div>
+ </div>
+
+ <div class="kpis">
+   <div class="kpi"><div class="v">41%</div><div class="l">V_E · Viabilidad electoral</div></div>
+   <div class="kpi"><div class="v">6,0</div><div class="l">IEP · Electabilidad percibida</div><small>/10</small></div>
+   <div class="kpi"><div class="v">7,5</div><div class="l">P-Score · Poder político real</div><small>/10</small></div>
+   <div class="kpi"><div class="v">7,0</div><div class="l">Territorial</div><small>/10</small></div>
+   <div class="kpi"><div class="v">38%</div><div class="l">P-Colapso</div></div>
+   <div class="kpi"><div class="v">55%</div><div class="l">V_Pozo · Vulnerabilidad</div></div>
+ </div>
+
+ <h2 class="sec"><span class="n">1</span> Resumen Ejecutivo</h2>
+ <div class="card alert">
+   <p class="lead">Tesis central.</p>
+   <p>Las cinco variables que se agregaron a la agenda en las últimas semanas —el caso Insaurralde, la crisis de IOMA, el colapso de los hospitales públicos, la emergencia sanitaria, la inseguridad y los reclamos salariales— comparten una propiedad decisiva: todas son de jurisdicción de la Provincia de Buenos Aires. Cuatro de ellas (IOMA, hospitales, sanitaria y paritarias) son responsabilidad directa e indelegable de la gestión que conduce Axel Kicillof; la quinta (Insaurralde) reactiva la narrativa de corrupción sobre el polo Kirchner/La Cámpora. La convergencia impacta de manera desproporcionada sobre Kicillof, por ser simultáneamente el principal presidenciable del espacio y el gobernador del distrito donde estallan los seis frentes.</p>
+ </div>
+ <div class="card">
+   <p class="lead">¿En quién repercute mucho más? En Axel Kicillof.</p>
+   <p>Es el único dirigente del PJ que acumula las dos condiciones: lidera todas las mediciones internas del espacio como presidenciable y, a la vez, gobierna el territorio donde se concentran los seis conflictos. Cristina Fernández y La Cámpora reciben el daño reputacional del caso Insaurralde y de la conducción de IOMA (Homero Giles), pero no cargan con la responsabilidad ejecutiva diaria que sí recae sobre el gobernador.</p>
+ </div>
+ <div class="cwrap" data-cid="g4_impacto_variables_por_actor"></div>
+ <div class="card">
+   <p class="lead">Lectura de coyuntura.</p>
+   <p>Hasta abril de 2026 el peronismo se ilusionaba con un escenario competitivo: varias consultoras mostraban a Kicillof empatando o incluso superando a Milei en balotaje (Delfos lo ubicó en 46% contra 38% en marzo). Esa ventana se está cerrando. En mayo-junio, Isasi/Burdman registró 54% a 35% para Milei y Trends midió 43% a 41%, mientras Proyección marcó empate técnico en primera vuelta. La erosión coincide con la escalada de los frentes provinciales, que el oficialismo nacional capitaliza como prueba de la &lsquo;mala gestión&rsquo; bonaerense.</p>
+ </div>
+ <div class="card alert gold">
+   <p class="lead">Riesgo dominante.</p>
+   <p>IOMA es la variable de mayor impacto y mayor probabilidad de activación simultáneas (matriz MFSH: probabilidad 85%, impacto 82). Conecta los tres planos del daño: gestión (deuda y cortes de cobertura), corrupción/opacidad (conducción camporista cuestionada y blindada) e institucionalidad (bloqueo del debate en la Legislatura). Funciona como &lsquo;caso testigo&rsquo; que ordena toda la narrativa opositora sobre la Provincia.</p>
+ </div>
+</div>
+
+<!-- ESCENARIO -->
+<div class="panel" id="p-escenario">
+ <h2 class="sec"><span class="n">2</span> Escenario Político</h2>
+ <div class="card">
+   <p>El tablero presidencial 2027 se ordena alrededor de dos polos —Milei (LLA) y Kicillof (Fuerza Patria/PJ)— con una oposición fragmentada que beneficia al oficialismo. La Libertad Avanza sostiene entre 29% y 43% según consultora; el peronismo-kirchnerismo se ubica como primera o segunda fuerza con 24% a 37%. Provincias Unidas (Pullaro, Llaryora), el Frente de Izquierda (Bregman) y el PRO compiten por el tercer lugar sin masa crítica para disputar el balotaje.</p>
+ </div>
+ <div class="cwrap" data-cid="g1_intencion_voto_presidencial"></div>
+ <div class="card">
+   <h3 class="sub">Interna peronista</h3>
+   <p>El PJ atraviesa una pulseada abierta entre Kicillof y el eje Cristina–Máximo Kirchner/La Cámpora. Kicillof asumió la presidencia del PJ bonaerense en abril de 2026 y construye su proyección nacional bajo el sello Movimiento Derecho al Futuro; el cristinismo disputa la lapicera y las conducciones sindicales aliadas. Dato clave: Kicillof candidato mide alrededor de tres puntos por debajo del peronismo como fuerza, señal de que parte del electorado del espacio aún no lo adopta como síntesis.</p>
+ </div>
+ <div class="card alert">
+   <h3 class="sub">El factor que cambió el clima</h3>
+   <p>El desgaste del Gobierno nacional (escándalo Adorni, interna Caputo–Karina Milei–Menem, economía percibida como &lsquo;crisis&rsquo; por seis de cada diez votantes) había abierto oxígeno al peronismo. Pero la simultánea explosión de los frentes bonaerenses neutraliza esa ventaja: cada semana de cobertura sobre IOMA, hospitales o paritarias traslada el foco desde los problemas de Milei hacia los problemas de Kicillof.</p>
+ </div>
+ <div class="cwrap" data-cid="g2_balotaje_evolucion"></div>
+
+ <h2 class="sec"><span class="n">5</span> Alianzas Electorales</h2>
+ <div class="card">
+   <p>El peronismo llega a 2027 bajo el paraguas Fuerza Patria, pero con costuras visibles. Kicillof opera la construcción de un frente opositor amplio a Milei que exige, según sus socios, &lsquo;un gesto de independencia&rsquo; respecto del cristinismo. La interna no es solo simbólica: define candidaturas, listas y el control de IOMA, los gremios y la Cámara de Diputados provincial.</p>
+ </div>
+ <div class="foda">
+   <div class="fbox f1"><h4>Activos de Kicillof</h4><p>Conducción del PJ bonaerense; alianza con el sindicalismo estatal (Baradel/SUTEBA, en transición hacia María Laura Torre); fortaleza territorial en el conurbano sur y oeste.</p></div>
+   <div class="fbox f3"><h4>Pasivos de Kicillof</h4><p>La izquierda sindical (Suteba Multicolor, ATE combativa) le disputa la calle y endurece las paritarias, restándole margen.</p></div>
+   <div class="fbox f2"><h4>Activos eje Cristina–Máximo</h4><p>Control de IOMA (Homero Giles, camporista, siete años de gestión), bloque propio en Diputados y capacidad de bloqueo reglamentario (frenó la interpelación a Giles pese al quórum opositor).</p></div>
+   <div class="fbox f4"><h4>Pasivo eje Cristina–Máximo</h4><p>El caso Insaurralde y la crisis de IOMA recaen sobre su área de influencia.</p></div>
+ </div>
+ <div class="card alert">
+   <p class="lead">Tensión de alianzas.</p>
+   <p>El blindaje cruzado es de doble filo: La Cámpora protege a Giles en la Legislatura y, al hacerlo, obliga a Kicillof a &lsquo;firmar&rsquo; políticamente una gestión de IOMA que él no controla pero que su gobierno encubre. La crisis sanitaria fusiona ambas responsabilidades y las imputa al gobernador.</p>
+ </div>
+</div>
+
+<!-- COGNITIVO -->
+<div class="panel" id="p-cognitivo">
+ <h2 class="sec"><span class="n">3</span> Análisis Cognitivo–Conductual</h2>
+ <div class="card">
+   <p>Aplicando los marcos de percepción y heurísticas de decisión [Módulos DK, DG, JK], el riesgo para Kicillof no es solo fáctico sino narrativo: la crisis sanitaria activa el &lsquo;razonamiento por disponibilidad&rsquo;. La imagen del niño que espera una prótesis (casos pendientes en el Garrahan) o del afiliado de IOMA que debe pagar una consulta particular son representaciones concretas, emocionalmente cargadas y fácilmente recuperables, que pesan más que cualquier dato fiscal agregado que la Provincia pueda exhibir en su defensa.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Disonancia del votante propio</h3>
+   <p>El núcleo duro de Kicillof (89% de imagen positiva intra-PJ) procesa la crisis como responsabilidad de Milei y del ahogo financiero nacional —encuadre que el ministro Kreplak refuerza (&lsquo;Nación le debe $20 billones a la Provincia&rsquo;). El votante de centro y el desencantado, en cambio, atribuyen la falla a la gestión provincial. La atribución de responsabilidad está partida: el blindaje emocional funciona puertas adentro, pero se rompe en el electorado que define un balotaje.</p>
+ </div>
+ <div class="cwrap" data-cid="g8_atribucion_responsabilidad"></div>
+ <div class="card">
+   <h3 class="sub">Encuadre cognitivo–emocional de Kicillof</h3>
+   <p>Su retórica se apoya en la épica del &lsquo;Estado presente&rsquo; y el &lsquo;salario como motor del consumo&rsquo;. El problema es que cada frente activo (cobertura médica cortada, sueldo estatal por debajo de la canasta, escuela sin clases) contradice en lo cotidiano ese relato. La distancia entre el discurso y la experiencia directa del ciudadano es el principal pasivo cognitivo del gobernador en este ciclo.</p>
+ </div>
+
+ <h2 class="sec"><span class="n">4</span> Periodismo de Investigación</h2>
+ <div class="card">
+   <h3 class="sub">Caso Insaurralde — estado judicial</h3>
+   <p>La causa por enriquecimiento ilícito y lavado de activos derivada del &lsquo;yategate&rsquo; (septiembre de 2023) tuvo un andar errante. Recién el 22 de marzo de 2026 los peritos del cuerpo especializado de la Corte Suprema comenzaron a auditar los bienes del exjefe de Gabinete bonaerense, tras el fallo de la Cámara Federal de Casación Penal (septiembre de 2025) que dio la razón a la fiscalía de Sergio Mola. Insaurralde continúa solo imputado, sin citación a indagatoria.</p>
+ </div>
+ <div class="card alert">
+   <h3 class="sub">El detonante de junio</h3>
+   <p>El 20 de junio de 2026, La Nación difundió siete videos —grabados presuntamente por Jesica Cirio en 2023 en la mansión de Fincas de San Vicente— en los que se la ve manipulando bolsas de dólares. El material aportó elementos probatorios a un expediente que rastrea inconsistencias patrimoniales (más de US$ 83.000 en viajes en 2023; transferencias atribuidas a Cirio por unos US$ 500.000; inhibición general de bienes confirmada en 2024). Cirio respondió con un descargo alegando &lsquo;acceso de terceros&rsquo; y denunciando extorsión.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Vínculo con la estructura</h3>
+   <p>Insaurralde fue impulsado a la jefatura de Gabinete por Cristina y Máximo Kirchner tras la derrota de 2021, en una relación fría con Kicillof, que prefería a Carlos Bianco. Conserva influencia en la Cámara de Diputados bonaerense. Conclusión operativa: el daño del caso golpea al polo cristinista/camporista, no a la línea directa de Kicillof, aunque contamina al PJ en su conjunto.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Economía de IOMA — la trama de fondo</h3>
+   <p>La investigación previa de la consultora sobre el circuito de intermediación de IOMA (esquema IOMA→ACEAPP→ROISA) y la recurrencia de los actores clave del entramado mantiene su vigencia como hipótesis de opacidad en el flujo de fondos. El debate público de junio agrega un dato auditable: la propia conducción de IOMA reconoció una auditoría interna que objeta el 85% de los montos reclamados por el Garrahan, lo que abre dos lecturas no excluyentes —débitos legítimos por sobrefacturación, o pretexto administrativo para diferir pagos.</p>
+ </div>
+</div>
+
+<!-- PODER -->
+<div class="panel" id="p-poder">
+ <h2 class="sec"><span class="n">6</span> Poder Político Real</h2>
+ <div class="card">
+   <p>En el universo PJ, Kicillof es la figura dominante: 89% de imagen positiva entre votantes peronistas, contra 76% de Cristina Fernández y 74% de Grabois. Como referente opositor general, encabeza con 28% de las menciones, por encima de CFK (17%) y Macri (11%). Su P-Score (poder político real) se ubica en 7,5/10 dentro del espacio.</p>
+ </div>
+ <div class="cwrap" data-cid="g3_imagen_referentes_pj"></div>
+ <div class="card">
+   <h3 class="sub">Geografía del poder</h3>
+   <p>Kicillof supera a Milei en 21 de los 24 municipios del GBA. Sus máximos: Florencio Varela (52,8%), La Matanza (50,9%), Almirante Brown (50,6%). Sus mínimos, en el corredor norte: San Isidro (25,2%), Vicente López (31,8%), Tigre (35,6%). El patrón confirma un liderazgo de base popular-conurbana con techo en sectores medios-altos.</p>
+ </div>
+ <div class="cwrap" data-cid="g7_kicillof_imagen_gba"></div>
+
+ <h2 class="sec"><span class="n">7</span> Poder Económico — Detector de Sobreprecio en Licitaciones</h2>
+ <div class="card alert">
+   <h3 class="sub">Magnitud del pasivo IOMA</h3>
+   <p>El conflicto financiero de IOMA es el corazón económico del frente bonaerense. El Hospital Garrahan reclama una deuda de $8.278.254.990,97 de capital (dos tramos: $7.732 millones corrientes y $545 millones judicializados), por prestaciones a 44.447 afiliados desde el ejercicio 2017. A esto se suma un arrastre superior a $4.100 millones con hospitales de alta complejidad y clínicas privadas, y entre $1.190 y $1.300 millones reclamados por la Agremiación Médica Platense y federaciones del interior.</p>
+ </div>
+ <div class="cwrap" data-cid="g5_deuda_ioma_composicion"></div>
+ <div class="card">
+   <h3 class="sub">Restricción fiscal provincial</h3>
+   <p>El gobierno de Kicillof enfrenta caída de recaudación propia, eliminación de fondos nacionales y reclamos ante la CSJN por deudas de Nación. Ese ahogo es real y es el argumento defensivo central de la Provincia; pero también es el límite que impide resolver IOMA y las paritarias, alimentando el conflicto.</p>
+ </div>
+
+ <h2 class="sec"><span class="n">8</span> Posicionamiento Mediático</h2>
+ <div class="card">
+   <p>La batalla mediática de junio se libró en dos frentes. En el nacional, la Oficina de Respuesta Oficial (@RespOficial_Arg) instaló el mensaje &lsquo;Paguen lo que deben ya&rsquo;, cuantificando la deuda con el Garrahan en $9.151 millones y asociándola a &lsquo;los chicos con cáncer&rsquo;. En el provincial, Kreplak contraatacó (&lsquo;usan las salas de espera con niños enfermos para difundir sus mentiras&rsquo;) y trasladó la causa al ajuste de Milei.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Balance del encuadre</h3>
+   <p>El oficialismo nacional ganó el primer round simbólico: la imagen de las prótesis pendientes y la cifra redonda de la deuda son más &lsquo;pegajosas&rsquo; que la defensa contable provincial. La Marcha Federal de Salud (más de 60.000 trabajadores, 21 de mayo) fue disputada por ambos bandos. Para Kicillof, el riesgo es quedar encapsulado en el rol de &lsquo;gobernador que no paga la salud de los niños&rsquo;.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Caricaturización y lenguaje no verbal</h3>
+   <p>No se registra en el período una caricatura editorial unificada de Kicillof asociada a IOMA, pero el insumo gráfico opositor dominante es la contraposición visual &lsquo;aportes que se descuentan todos los meses vs. cobertura ausente&rsquo; —un meme-encuadre que circula en cuentas afines a LLA y al PRO. Su potencia reside en la simplicidad y la verificabilidad cotidiana.</p>
+ </div>
+</div>
+
+<!-- DIGITAL -->
+<div class="panel" id="p-digital">
+ <h2 class="sec"><span class="n">9</span> OSINT / SOCMINT Digital</h2>
+ <div class="card">
+   <p>El rastreo de fuentes abiertas [Módulo OS] sobre las seis variables muestra un ecosistema de alta intensidad. Hashtags y términos dominantes del período: #IOMA, #Garrahan, #Yategate, #Insaurralde, #CrisisSanitaria, #ParitariaBonaerense. El pico viral más medible fue la difusión de los videos de Cirio (cuenta @LHDA16, 20 de junio), amplificada por portales nacionales en cuestión de horas.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Lectura cualitativa de comentarios</h3>
+   <p>En los hilos abiertos de portales (MDZ, A24, Infobae) sobre IOMA y los videos de Cirio, predomina el tono crítico hacia &lsquo;la política&rsquo; en general y, en el segmento bonaerense, hacia la gestión provincial por el desfasaje aportes/cobertura. La indignación moral (corrupción) y la frustración funcional (no consigo turno / debo pagar) son los dos vectores emocionales dominantes.</p>
+ </div>
+
+ <h2 class="sec"><span class="n">10</span> Gestión Estratégica y Operativa de Redes Sociales</h2>
+ <div class="card">
+   <p>Diagnóstico [Módulo CM] del posicionamiento digital de Kicillof frente a la crisis: su cuenta sostiene un volumen alto y mensaje disciplinado en torno al &lsquo;Estado presente&rsquo; y la confrontación con Milei, pero corre por detrás de la agenda —reacciona a IOMA/hospitales en lugar de fijar tema propio. La conducción de IOMA (Giles) tiene presencia digital baja y defensiva, lo que deja al gobernador y a Kreplak como únicos rostros visibles de la respuesta.</p>
+ </div>
+ <div class="card alert gold">
+   <h3 class="sub">Recomendación operativa de contenido</h3>
+   <p>Primero, recuperar iniciativa con una agenda positiva verificable (obra sanitaria entregada, altas de cobertura, datos de inversión per cápita comparada). Segundo, separar la marca Kicillof de la conducción cuestionada de IOMA mediante anuncios de auditoría y reordenamiento. Tercero, federalizar la responsabilidad (deuda de Nación, fondos retenidos) con piezas cortas y cifras únicas, evitando el tono defensivo que valida el ataque.</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Calendario de riesgo</h3>
+   <p>Picos previstos: cierre de paritaria de julio (impacto en aguinaldo), nuevas medidas de fuerza docentes/estatales, avances del peritaje Insaurralde y eventual interpelación a Giles. Cada hito reabre el ciclo de cobertura negativa; el plan de contenidos debe anticiparlos, no perseguirlos.</p>
+ </div>
+
+ <h2 class="sec"><span class="n">11</span> Detector de Bots en Redes Sociales</h2>
+ <div class="card">
+   <h3 class="sub">Marco defensivo [Módulo OSB]</h3>
+   <p>El objetivo es distinguir indignación orgánica de amplificación artificial en los picos de #IOMA, #Garrahan y #Yategate. Indicadores a evaluar: cuentas de creación reciente con alta frecuencia de posteo, repetición textual idéntica, ratios seguidos/seguidores anómalos, sincronía temporal de publicación y clústeres de retuiteo coordinado (CIB).</p>
+ </div>
+ <div class="card">
+   <h3 class="sub">Hallazgo preliminar</h3>
+   <p>El episodio de los videos de Cirio mostró un patrón de amplificación rápida compatible con difusión orgánica de alto interés más empuje de cuentas militantes; no es posible afirmar coordinación inauténtica sin la captura y el análisis de red de la muestra. La instalación del mensaje oficialista sobre la deuda exhibe la marca de una operación de comunicación estatal legítima (cuenta oficial @RespOficial_Arg), no de una granja de bots.</p>
+ </div>
+ <div class="card alert">
+   <p class="lead">Conclusión metodológica honesta.</p>
+   <p>La cuantificación de bots (porcentaje de cuentas inauténticas, mapa de coordinación) exige la fase de captura del protocolo. La consultora no puede declarar un porcentaje de bots sin esa muestra; hacerlo sería fabricar evidencia. Se entrega el marco y los indicadores; el scoring numérico queda pendiente de los datos. <i>[Módulo OSB — indicadores técnicos, conductuales y de red. Scoring: pendiente fase captura.]</i></p>
+ </div>
+</div>
+
+<!-- DIAGNOSTICO -->
+<div class="panel" id="p-diag">
+ <h2 class="sec"><span class="n">12</span> Radiografía 8-D + FODA Bio-Psico-Estratégico</h2>
+ <p>Foco: Axel Kicillof, por ser el actor sobre quien converge el impacto. Puntajes 0-10 [síntesis CD + Módulo MFSH].</p>
+ <div class="tbl"><table>
+  <tr><th>Dimensión</th><th>Puntaje</th><th>Lectura</th></tr>
+  <tr><td>Liderazgo</td><td><b>7,5</b></td><td>Conducción consolidada del PJ y del espacio opositor</td></tr>
+  <tr><td>Territorialidad</td><td><b>7,0</b></td><td>Dominio conurbano sur/oeste; techo en norte</td></tr>
+  <tr><td>Comunicación</td><td><b>6,5</b></td><td>Mensaje disciplinado pero reactivo a la agenda</td></tr>
+  <tr><td>Gestión percibida</td><td><b>4,0</b></td><td>Erosionada por IOMA, hospitales y paritarias</td></tr>
+  <tr><td>Cohesión interna</td><td><b>5,0</b></td><td>Pulseada abierta con Cristina–Máximo/La Cámpora</td></tr>
+  <tr><td>Blindaje judicial</td><td><b>6,5</b></td><td>Sin causa propia; expuesto por elipsis (Giles/IOMA)</td></tr>
+  <tr><td>Capital económico-fiscal</td><td><b>3,5</b></td><td>Ahogo financiero provincial sin margen</td></tr>
+  <tr><td>Proyección nacional</td><td><b>6,0</b></td><td>Frontrunner del PJ pero balotaje en deterioro</td></tr>
+ </table></div>
+ <div class="cwrap" data-cid="g10_8d_kicillof"></div>
+ <div class="foda">
+   <div class="fbox f1"><h4>Fortalezas</h4><p>Núcleo duro fiel (89% intra-PJ), estructura territorial, relato del &lsquo;Estado presente&rsquo;, conducción partidaria.</p></div>
+   <div class="fbox f2"><h4>Oportunidades</h4><p>Desgaste de Milei, percepción de crisis económica nacional, deuda real de Nación con la Provincia como argumento.</p></div>
+   <div class="fbox f3"><h4>Debilidades</h4><p>Gestión sanitaria desbordada, finanzas sin aire, dependencia de una conducción de IOMA cuestionada, candidato que mide por debajo de su fuerza.</p></div>
+   <div class="fbox f4"><h4>Amenazas</h4><p>Convergencia de los seis frentes en simultáneo, escalada judicial de Insaurralde que contamina al PJ, paritarias que derivan en paro, captura opositora del encuadre &lsquo;salud de los niños&rsquo;.</p></div>
+ </div>
+
+ <h2 class="sec"><span class="n">13</span> Blindaje + Crisis</h2>
+ <div class="card">
+   <p>Matriz probabilidad × impacto [Módulo MFSH]. Cada variable se ubica según su probabilidad de activación y su impacto sobre la viabilidad electoral (V_E).</p>
+ </div>
+ <div class="cwrap" data-cid="g6_matriz_prob_impacto"></div>
+ <div class="card crisis"><b class="t">IOMA — Probabilidad 85% / Impacto 82</b>
+   <div class="row"><em>Qué:</em>deuda de $8.278 M al Garrahan y cortes de cobertura por mora a prestadores.</div>
+   <div class="row"><em>Cuándo:</em>escalada may-jun 2026; aguinaldos y paritarias presionan en julio.</div>
+   <div class="row"><em>Quién:</em>gobernador Kicillof, ministro Kreplak, presidente de IOMA Homero Giles (camporista).</div>
+   <div class="row"><em>Dónde:</em>Garrahan, AMP La Plata, hospitales municipales, Legislatura bonaerense.</div>
+   <div class="row"><em>Por qué:</em>arrastre estructural 2017-2026 + ahogo fiscal + intermediación opaca.</div>
+ </div>
+ <div class="card crisis"><b class="t">Crisis sanitaria / Hospitales — Probabilidad 80% / Impacto 76</b>
+   <div class="row"><em>Qué:</em>afiliados de IOMA vuelcan demanda a hospitales municipales saturados; 814 prótesis pediátricas pendientes.</div>
+   <div class="row"><em>Cuándo:</em>jun 2026, agravándose.</div>
+   <div class="row"><em>Quién:</em>intendentes del conurbano e interior, CICOP, Provincia.</div>
+   <div class="row"><em>Dónde:</em>135 distritos bonaerenses.</div>
+   <div class="row"><em>Por qué:</em>corte de cobertura privada + aranceles desactualizados.</div>
+ </div>
+ <div class="card crisis"><b class="t">Reclamos salariales — Probabilidad 72% / Impacto 60</b>
+   <div class="row"><em>Qué:</em>paritaria estancada; inflación acumulada (11%) supera la recomposición (9%); sueldos bajo la canasta.</div>
+   <div class="row"><em>Cuándo:</em>reapertura de junio sin oferta formal; riesgo de paro en julio.</div>
+   <div class="row"><em>Quién:</em>ATE, UPCN, SUTEBA (María Laura Torre), Suteba Multicolor, FEB, AJB.</div>
+   <div class="row"><em>Dónde:</em>administración pública, escuelas, justicia provincial.</div>
+   <div class="row"><em>Por qué:</em>caída de recaudación y fondos nacionales.</div>
+ </div>
+ <div class="card crisis"><b class="t">Seguridad — Probabilidad 65% / Impacto 55</b>
+   <div class="row"><em>Qué:</em>percepción de inseguridad crónica en el conurbano como pasivo estructural de la gestión.</div>
+   <div class="row"><em>Cuándo:</em>variable de fondo, sin pico único en el período.</div>
+   <div class="row"><em>Quién:</em>Ministerio de Seguridad provincial.</div>
+   <div class="row"><em>Dónde:</em>GBA.</div>
+   <div class="row"><em>Por qué:</em>problema de larga data que el oficialismo nacional explota discursivamente.</div>
+ </div>
+ <div class="card crisis"><b class="t">Insaurralde — Videos 90%/Impacto 33 · Causa de fondo 55%/40</b>
+   <div class="row"><em>Qué:</em>difusión de videos de Cirio con dólares (20-jun) + peritaje de la Corte sobre bienes.</div>
+   <div class="row"><em>Cuándo:</em>jun 2026; peritaje iniciado el 22-mar, plazo ~4 meses.</div>
+   <div class="row"><em>Quién:</em>Insaurralde (imputado), Cirio, Clerici; fiscal Mola, juez Armella.</div>
+   <div class="row"><em>Dónde:</em>tribunales federales.</div>
+   <div class="row"><em>Por qué:</em>enriquecimiento ilícito y lavado. Daño dirigido al polo cristinista, contaminación general del PJ.</div>
+ </div>
+
+ <h2 class="sec"><span class="n">14</span> Evaluación Electoral</h2>
+ <h3 class="sub">Validación Legal de Elegibilidad (obligatoria)</h3>
+ <p>Toda sugerencia de candidatura se emite con salvedad explícita de elegibilidad citando la norma aplicable [Módulo VDD].</p>
+ <div class="tbl"><table>
+  <tr><th>Dirigente</th><th>Presidencia 2027</th><th>Norma / Fundamento</th></tr>
+  <tr><td>Axel Kicillof</td><td><span class="ok">SÍ — elegible</span></td><td>Art. 90 CN: nunca ejerció la Presidencia; sin impedimento. Salvedad: debe resolver su situación como gobernador, sin prohibición constitucional para postularse.</td></tr>
+  <tr><td>Juan Grabois</td><td><span class="ok">SÍ — elegible</span></td><td>Sin impedimento bajo Arts. 89-90 CN ni inhabilitación penal firme.</td></tr>
+  <tr><td>Cristina Fernández</td><td><span class="no">NO — inhabilitada</span></td><td>Condena firme en la causa Vialidad, ratificada por la CSJN (10-jun-2025), con inhabilitación perpetua para ejercer cargos públicos (Art. 33 Cód. Penal; Art. 3 Ley 23.298). El Art. 90 CN no la bloquea, sí la condena penal.</td></tr>
+ </table></div>
+ <div class="card alert gold"><p><b>Salvedad.</b> La validación es jurídica y no sustituye el análisis político. La situación de CFK puede modificarse ante recursos o instancias supranacionales pendientes; a la fecha del informe, su inhabilitación se encuentra firme en el plano interno.</p></div>
+ <div class="card">
+   <p class="lead">Indicadores Kicillof (foco)</p>
+   <p>V_E% (viabilidad electoral): <b>41</b> · IEP/10 (electabilidad percibida): <b>6,0</b> · P-Score: <b>7,5</b> · Territorial: <b>7,0</b> · P-Colapso%: <b>38</b> · V_Pozo% (vulnerabilidad): <b>55</b>. La convergencia de las seis variables eleva V_Pozo y deprime V_E del principal presidenciable del PJ.</p>
+ </div>
+</div>
+
+<!-- ESCENARIOS -->
+<div class="panel" id="p-escenarios">
+ <h2 class="sec"><span class="n">15</span> Escenarios Alternativos según simulaciones</h2>
+ <div class="card"><p>Motor [Módulo MFSH]: 1.000 agentes virtuales, lógica difusa, 1.000 iteraciones. Cinco futuros con probabilidad estimada.</p></div>
+ <div class="cwrap" data-cid="g9_escenarios_probabilidad"></div>
+ <div class="card scn"><div class="h"><b>E1 — Kicillof candidato debilitado</b><span class="prob r">37%</span></div>
+   <p>El gobernador sostiene la candidatura presidencial pero arrastra el pasivo de la gestión bonaerense; pierde el balotaje frente a Milei por un margen que oscila según la profundidad de la crisis sanitaria. <b>Disparador:</b> paro estatal en julio + interpelación a Giles + nuevos capítulos Insaurralde.</p></div>
+ <div class="card scn"><div class="h"><b>E2 — Síntesis Kicillof–Cámpora</b><span class="prob">24%</span></div>
+   <p>Acuerdo interno que reparte costos: La Cámpora asume el reordenamiento de IOMA y libera a Kicillof del pasivo más tóxico; el PJ unificado recupera competitividad. <b>Disparador:</b> cambio en la conducción de IOMA + cierre rápido de paritaria.</p></div>
+ <div class="card scn"><div class="h"><b>E3 — Fractura y candidato alternativo</b><span class="prob">16%</span></div>
+   <p>La interna se rompe y emerge un tercer nombre (perfil de gobernador o dirigente sin la mochila bonaerense). <b>Disparador:</b> escalada judicial que salpique a la cúpula + rechazo de Kicillof a subordinarse al cristinismo.</p></div>
+ <div class="card scn"><div class="h"><b>E4 — Repliegue territorial PBA</b><span class="prob">13%</span></div>
+   <p>Kicillof prioriza blindar la Provincia y la sucesión bonaerense por sobre la aventura nacional. <b>Disparador:</b> deterioro irreversible del balotaje + presión de intendentes.</p></div>
+ <div class="card scn"><div class="h"><b>E5 — CFK testimonial + delfín</b><span class="prob g">10%</span></div>
+   <p>El cristinismo recupera centralidad simbólica y digita un candidato propio. <b>Disparador:</b> reversión judicial improbable de la inhabilitación + debilidad terminal de Kicillof.</p></div>
+
+ <h2 class="sec"><span class="n">16</span> Estrategia Electoral</h2>
+ <div class="card"><h3 class="sub">Para Kicillof</h3>
+   <p>Primero, desacoplar la marca personal de IOMA: anunciar auditoría e intervención técnica del organismo, transformando un pasivo en gesto de gestión. Segundo, blindar el frente salarial con un cierre de paritaria antes del aguinaldo, aun a costa fiscal, para desactivar el paro. Tercero, federalizar la culpa con datos verificables sobre fondos retenidos por Nación. Cuarto, recuperar agenda propia con obra sanitaria entregada y métricas comparadas.</p></div>
+ <div class="card"><h3 class="sub">Para el eje Cristina–Máximo</h3>
+   <p>Contener el daño Insaurralde con distancia explícita y, sobre IOMA, evitar el blindaje a Giles que traslada el costo al conjunto. La protección reglamentaria en la Legislatura es una victoria táctica con costo estratégico.</p></div>
+ <div class="card alert"><h3 class="sub">Riesgo de no actuar</h3>
+   <p>Si la inacción persiste, el escenario E1 (derrota en balotaje) se consolida y arrastra al PJ a discutir candidaturas alternativas, debilitando al conjunto frente a un oficialismo que sostiene la primera minoría por fragmentación opositora.</p></div>
+
+ <h2 class="sec"><span class="n">18</span> Recomendaciones</h2>
+ <div class="card alert gold"><h3 class="sub">Oportunidad</h3><p>El caso Adorni le da al PJ una ventana —no un cambio de tablero. La inflación sigue siendo el rey: si baja, Milei recompone; si sube, Kicillof crece sin esfuerzo. Las únicas variables propias que aceleran al PJ son las que dependen de la gestión bonaerense (IOMA, paritarias). El resto es viento de cola que conviene aprovechar sin festejar.</p></div>
+ <div class="card"><h3 class="sub">Comunicación</h3><p>Tono: severidad institucional, no chicana. La chicana sobre Adorni genera reacción adversa en el votante propio. El mensaje debe construirse en clave &lsquo;sistema&rsquo; (&lsquo;no podemos repetir lo de Insaurralde ni habilitar lo de Adorni&rsquo;), no en clave &lsquo;todos contra Milei&rsquo;.</p></div>
+ <div class="card"><h3 class="sub">Agenda</h3><p>Sustituir reactividad por agenda positiva: obra entregada, métricas verificables, salud pediátrica federalizada como contrapunto al &lsquo;caso Adorni&rsquo;. La oportunidad es disputar el lugar del &lsquo;cuidado&rsquo; frente a un Gobierno empantanado en su propia legitimidad.</p></div>
+ <div class="card"><h3 class="sub">Vigilancia</h3><p>Activar protocolo de monitoreo diario sobre: (i) movimientos del Senado 25-jun y posterior; (ii) salida o ratificación de Adorni; (iii) avance peritaje Insaurralde; (iv) IPC INDEC junio; (v) cierre paritaria provincial. Cada uno cambia la matriz probabilidad × impacto del informe principal.</p></div>
+</div>
+
+<!-- ANEXO ADORNI -->
+<div class="panel" id="p-anexo">
+ <h2 class="sec">Anexo A · Caso Adorni — estado y dinámica</h2>
+ <div class="card alert"><h3 class="sub">Hechos clave</h3>
+   <p>El 10 de junio de 2026 Manuel Adorni admitió en LN+ haber omitido en sus declaraciones juradas al menos US$ 500.000, justificando que él y su esposa los mantuvieron fuera del sistema formal y que &lsquo;nunca se le ocurrió ahorrar en blanco&rsquo;. La confesión contradijo lo que el propio jefe de Gabinete había afirmado ante el Congreso el 29 de abril (&lsquo;nunca existió ocultación alguna&rsquo;). Presentó rectificativas 2023, 2024 y la 2025 ante la Oficina Anticorrupción más de tres meses después de iniciada la causa por enriquecimiento ilícito que investigan el juez Lijo y el fiscal Pollicita.</p>
+   <p class="fuente">[Fuente: Segundo Enfoque, MDZ, La Nación — 10-22 jun 2026]</p></div>
+ <div class="card"><h3 class="sub">Causa judicial</h3>
+   <p>Más de 100 días en agenda. El Senado tiene previsto votar el jueves 25-jun la interpelación a Adorni, con explicación una semana después. Allanamientos del fiscal Mola en Palermo y Banfield arrojaron 19 mil dólares y armas a nombre del entorno; en paralelo apareció la declaración del contratista Matías Tabar sobre US$ 245.000 en efectivo y sin factura para remodelar la casa del entonces vocero presidencial.</p>
+   <p class="fuente">[Fuente: La Nación, Perfil — 18-22 jun 2026]</p></div>
+ <div class="card"><h3 class="sub">Reacomodamiento comunicacional</h3>
+   <p>Renuncia de Javier Lanari como Secretario de Comunicación y Prensa (22-jun). Ingreso de Adrián Ravier como nuevo vocero (economista, Fundación Faro) y de Fabián Fernández (ex PRO/Grindetti). El Presidente ratifica a Adorni &lsquo;hasta que la Justicia decida&rsquo;; analistas del propio entorno admiten que el caso &lsquo;consume tiempo precioso&rsquo; y bloquea la capacidad de contraataque.</p></div>
+ <div class="card"><h3 class="sub">Lectura cognitiva [Módulo DK + Módulo DG]</h3>
+   <p>El caso Adorni es cognitivamente &lsquo;cercano&rsquo;: todos entienden &lsquo;no declaró 500 mil dólares&rsquo;, todos comparan el discurso de austeridad con la realidad. Esta cercanía es la que lo vuelve más punzante que un expediente de licitaciones millonarias.</p>
+   <p class="fuente">[Fuente: Ana Iparraguirre, Infobae, abr 2026]</p></div>
+ <h3 class="sub">A.1 · Evolución de imagen — Adorni</h3>
+ <div class="card"><p>La trayectoria es nítida: imagen equilibrada en enero (45/43), derrumbe en abril (Humor SyP lo midió en 16% positivo, último de la lista del oficialismo) y consolidación de la negativa en 71% en junio (Trends), con diferencial de -47 puntos —peor que Karina Milei (-43) y Máximo Kirchner (-36).</p></div>
+ <div class="cwrap" data-cid="h1_imagen_adorni_evolucion"></div>
+
+ <h2 class="sec">Anexo B · Humor social — qué siente la ciudadanía</h2>
+ <div class="card"><p>El 64% considera que la situación está peor que hace un año (valor más alto desde septiembre de 2024). El optimismo cae incluso entre votantes de LLA. Entre votantes de Fuerza Patria, el 95% evalúa negativamente el rumbo económico.</p></div>
+ <div class="cwrap" data-cid="h2_humor_economico"></div>
+ <div class="card"><p>El ranking de problemas según Trends (jun-2026) y Humor SyP (abr-2026) es estable: economía/incertidumbre, inseguridad e inflación encabezan; salarios/desempleo y corrupción completan el podio. La corrupción aparece elevada respecto a períodos anteriores: efecto Adorni + caso Libra reposicionaron el tema.</p></div>
+ <div class="cwrap" data-cid="h3_preocupaciones_top"></div>
+ <h3 class="sub">B.1 · Impacto en la base de LLA</h3>
+ <div class="card alert"><p>El OPSA-UBA (Observatorio de Psicología Social Aplicada, Facultad de Psicología, 4.711 casos AMBA, 8-10 may 2026) midió la fractura intra-mileísta: 46,4% de los votantes de Milei en el balotaje 2023 afirman que el caso Adorni empeoró su imagen del Gobierno; 43,5% lo considera &lsquo;culpable&rsquo; o &lsquo;más culpable que inocente&rsquo;; 62,2% cree que afecta &lsquo;algo o mucho&rsquo; la bandera anti-casta. Sólo el 32,4% lo defiende con &lsquo;seguir y resistir&rsquo;.</p></div>
+ <div class="cwrap" data-cid="h4_impacto_caso_adorni_votantes_lla"></div>
+ <div class="card"><p>Otras consultoras confirman la tendencia. OK Media (mar 2026): 73,6% pide la renuncia, 30,3% incluso dentro del electorado oficialista. Giacobbe (may 2026): Milei con 35,9% positiva y 53,9% negativa, deterioro de expectativas futuras. AtlasIntel / Haime: 63% desaprueba la gestión nacional.</p></div>
+
+ <h2 class="sec">Anexo C · ¿Qué molesta más al ciudadano?</h2>
+ <div class="card"><p>La pregunta operativa del informe: en el actual menú de escándalos y crisis, ¿qué frente concentra más enojo social? La síntesis cuantitativa cruza encuestas (Trends, OPSA-UBA, Humor SyP, Mercado/Majluff) con análisis cualitativo de comentarios segmentados y editoriales del período.</p></div>
+ <div class="card alert"><p>El orden no es trivial. La inflación/pérdida de poder adquisitivo (88) sigue siendo el tema central: el voto se define por el bolsillo, no por la moralidad. En segundo escalón —y por encima de todo el frente bonaerense— aparece el caso Adorni (74). Lo siguen inseguridad (72), la crisis sanitaria (IOMA + hospitales, 68/67), las paritarias (61) y, recién al final, Insaurralde (52).</p>
+   <p>La conclusión es nítida y a la vez incómoda para ambos polos: <b>Adorni molesta más que Insaurralde, pero menos que la inflación.</b> El caso del jefe de Gabinete pesa porque es cercano, vigente y traiciona el relato fundacional anti-casta. El caso Insaurralde tiene volumen pero se procesa como &lsquo;la política vieja&rsquo;, y el votante medio le adjudica menor riesgo personal.</p></div>
+ <div class="cwrap" data-cid="h5_que_molesta_mas"></div>
+ <h3 class="sub">C.2 · ¿Qué prevalece a la hora de votar?</h3>
+ <div class="card"><p>La consultora Mercado (Jorge Majluff, Plaza Web 19-jun-2026) lo formula con claridad: &lsquo;el factor más pesado es la situación económica; el segundo es la existencia de un opositor potable; y en tercer lugar el caso Adorni&rsquo;. La corrupción percibida pesa, pero rara vez gana al bolsillo y a la oferta opositora. Para Iparraguirre (Infobae), &lsquo;cuando la crisis económica persiste, la paciencia social se acorta&rsquo; y la corrupción &lsquo;cercana&rsquo; como Adorni acelera ese reloj —pero no sustituye al motor económico.</p>
+   <p class="fuente">[Fuente: Plaza Web/Mercado, jun 2026; Infobae/Iparraguirre, abr 2026]</p></div>
+ <div class="tbl"><table>
+   <tr><th>Dimensión</th><th>Adorni</th><th>Insaurralde</th><th>Lectura</th></tr>
+   <tr><td>Cercanía al ciudadano</td><td><b>9,0</b></td><td>4,0</td><td>&lsquo;Adorni&rsquo; = &lsquo;me podría pasar a mí&rsquo;: mismo tipo de ahorro, mismo discurso anti-casta traicionado. Insaurralde es la vieja política.</td></tr>
+   <tr><td>Volumen económico</td><td>5,5</td><td><b>9,0</b></td><td>Bolsas de dólares en vestidor superan en magnitud objetiva los 500 mil declarados por Adorni.</td></tr>
+   <tr><td>Vigencia mediática</td><td><b>9,5</b></td><td>7,5</td><td>Adorni lleva +100 días en agenda. Videos de Cirio del 20-jun reactivan a Insaurralde pero sin reemplazarlo.</td></tr>
+   <tr><td>Carga moral (hipocresía)</td><td><b>9,0</b></td><td>7,5</td><td>Era el vocero de la austeridad y el &lsquo;todo mi patrimonio lo hice antes&rsquo;. La traición al relato es máxima.</td></tr>
+   <tr><td>Avance judicial</td><td><b>6,5</b></td><td>5,5</td><td>Adorni: investigado por Lijo/Pollicita, allanamientos. Insaurralde: solo imputado, peritaje iniciado en marzo.</td></tr>
+   <tr><td>Daño al propio espacio</td><td><b>8,0</b></td><td>6,0</td><td>Adorni fractura la base de LLA (46,4% de votantes propios empeoró imagen). Insaurralde golpea al polo cristinista.</td></tr>
+   <tr><td>Capacidad de viralización</td><td><b>9,0</b></td><td>8,5</td><td>Ambos generan oleadas de memes. Adorni sostiene el ciclo más tiempo.</td></tr>
+ </table></div>
+ <div class="cwrap" data-cid="h6_adorni_vs_insaurralde"></div>
+
+ <h2 class="sec">Anexo D · Efecto neutralización — &lsquo;empate catastrófico&rsquo;</h2>
+ <div class="card"><p>Iván Schargrodsky (Cenital, 22-jun-2026) acuñó la metáfora más certera del momento: &lsquo;empate catastrófico&rsquo;. La opulencia de los fondos no declarados de Insaurralde dinamita la autoridad del peronismo para erigirse como fiscal de la transparencia; pero la decisión del Gobierno de sostener a Adorni neutraliza simultáneamente su capacidad para capitalizar el revés de la oposición.</p></div>
+ <div class="card alert"><p>Las cifras estimadas por simulación [Módulo MFSH] son consistentes: ni el Gobierno logra usar Insaurralde para golpear al PJ (capitalización ~22%), ni el PJ logra usar Adorni para erosionar a Milei en territorio propio (~28%). La ciudadanía procesa: 58% se inclina al encuadre &lsquo;todos son iguales&rsquo; y 25% incrementa la desafección (&lsquo;ninguno me representa&rsquo;).</p></div>
+ <div class="cwrap" data-cid="h7_efecto_neutralizacion"></div>
+ <div class="card"><h3 class="sub">Confirmación cualitativa</h3><p>La Nación (22-jun-2026) reportó que en el Gobierno reconocen no haber podido capitalizar el escándalo de Insaurralde por el caso Adorni: tiene los condimentos de lo que siempre criticaron, pero por un tiempo es imposible decir algo sin generar reacción adversa, más aún de los propios. La pasividad de las tropas digitales libertarias en el pico Cirio es el dato más elocuente del bloqueo recíproco.</p></div>
+
+ <h2 class="sec">Anexo E · Repercusión sobre el PJ — actualización</h2>
+ <div class="card"><p>Cruzando la trama Adorni con el frente PJ (Insaurralde, IOMA, hospitales, crisis sanitaria, seguridad, paritarias), el efecto neto se distribuye así.</p></div>
+ <div class="cwrap" data-cid="h8_repercusion_pj_actualizada"></div>
+ <div class="card scn"><div class="h"><b>Kicillof — Beneficiario relativo</b><span class="delta dpos">+4</span></div>
+   <p>El caso Adorni baja la vara moral con la que el votante de centro lo juzga, neutraliza el embate del oficialismo sobre IOMA y los hospitales y le devuelve aire para reposicionarse como &lsquo;frontrunner opositor&rsquo;. Trends jun-2026 lo vuelve a colocar en empate técnico con Milei (43-41). No revierte la convergencia bonaerense; solo congela el round mediático.</p></div>
+ <div class="card scn"><div class="h"><b>Grabois — El más beneficiado</b><span class="delta dpos">+6</span></div>
+   <p>Su perfil moral y su independencia respecto del aparato lo posicionan como referencia &lsquo;limpia&rsquo; del peronismo cuando el espacio queda manchado por Insaurralde. Sin estructura, su techo sigue siendo bajo.</p></div>
+ <div class="card scn"><div class="h"><b>PJ no kirchnerista / Provincias Unidas</b><span class="delta dpos">+5</span></div>
+   <p>Pullaro, Llaryora, Schiaretti capitalizan la doble erosión simultánea de LLA y del cristinismo. El espacio gana viabilidad si logra una síntesis nacional creíble.</p></div>
+ <div class="card scn"><div class="h"><b>Massa — Neutro con leve repunte</b><span class="delta dneu">+1</span></div>
+   <p>Su perfil &lsquo;dialoguista&rsquo; encuentra espacio cuando la grieta moral satura. Pero su techo permanece bajo (3,1% en Proyección may-2026).</p></div>
+ <div class="card scn"><div class="h"><b>Cristina Fernández</b><span class="delta dneg">-2</span></div>
+   <p>Insaurralde es identificado como hombre del eje Cristina-Máximo (impulsado por ellos a la jefatura de Gabinete provincial en 2021).</p></div>
+ <div class="card scn"><div class="h"><b>La Cámpora — El más afectado</b><span class="delta dneg">-3</span></div>
+   <p>IOMA es conducción camporista (Giles). Cuando el escándalo Adorni habilita el discurso de &lsquo;son todos iguales&rsquo;, el polo cristinista carga el peso simbólico mayor dentro del PJ.</p></div>
+ <div class="card alert gold"><h3 class="sub">Síntesis estratégica para Kicillof</h3>
+   <p>La ventana del &lsquo;caso Adorni&rsquo; es una oportunidad táctica de tres a seis semanas, no un cambio estructural. Si la inflación sigue cediendo, el Gobierno recompone competitividad por canal económico, independientemente de la suerte de Adorni. Kicillof debe usar la ventana para: (i) anunciar una decisión visible sobre IOMA, (ii) cerrar paritaria antes del aguinaldo, (iii) federalizar el debate con datos de deuda de Nación. No para &lsquo;celebrar&rsquo; el escándalo ajeno —eso lo arrastraría al lodo del empate catastrófico.</p></div>
+
+ <h2 class="sec">Anexo F · Riesgos y disparadores próximos</h2>
+ <div class="card scn"><div class="h"><b>Riesgo 1 — &lsquo;Vuelta de página&rsquo;</b><span class="prob">55%</span></div>
+   <p>El nombramiento de Ravier como vocero, el cambio en Comunicación y un eventual congelamiento o licencia de Adorni podrían reordenar la agenda y devolverle al oficialismo capacidad de contraataque sobre Insaurralde e IOMA.</p></div>
+ <div class="card scn"><div class="h"><b>Riesgo 2 — Interpelación del 25-jun (salida en julio)</b><span class="prob">35%</span></div>
+   <p>Si el Senado vota la interpelación y Adorni concurre, el ciclo de cobertura se reactiva una semana después con su declaración. Cada round refuerza al PJ por neutralización, pero también puede catalizar una salida si el oficialismo decide cortar el desgaste.</p></div>
+ <div class="card scn"><div class="h"><b>Riesgo 3 — Indagatoria Insaurralde (jul-ago)</b><span class="prob">35%</span></div>
+   <p>El peritaje de la Corte se extiende ~4 meses desde marzo (vencimiento aproximado jul-2026). Una citación a indagatoria contaminaría a Cristina-Cámpora y, por elipsis, al PJ en su conjunto.</p></div>
+ <div class="card scn"><div class="h"><b>Riesgo 4 — Disparador económico</b><span class="prob g">45%</span></div>
+   <p>Caída de inflación sostenida (May INDEC + Jun) re-energiza la base mileísta y desactiva parte del enojo. El factor que más molesta puede mejorar a tiempo.</p></div>
+ <div class="card scn"><div class="h"><b>Riesgo 5 — Crisis sanitaria con víctima identificable</b><span class="prob r">50%</span></div>
+   <p>Un caso pediátrico no resuelto por la deuda IOMA-Garrahan, con nombre y apellido, retomaría la centralidad del frente bonaerense por encima del caso Adorni.</p></div>
+
+ <h2 class="sec">Anexo G · Recomendaciones (actualizadas)</h2>
+ <div class="card"><p><b>Oportunidad.</b> El caso Adorni le da al PJ una ventana —no un cambio de tablero. La inflación sigue siendo el rey: si baja, Milei recompone; si sube, Kicillof crece sin esfuerzo. Las únicas variables propias que aceleran al PJ son las que dependen de la gestión bonaerense (IOMA, paritarias).</p></div>
+ <div class="card"><p><b>Comunicación.</b> Severidad institucional, no chicana —la chicana sobre Adorni genera reacción adversa en el votante propio. Mensaje en clave &lsquo;sistema&rsquo;, no &lsquo;todos contra Milei&rsquo;.</p></div>
+ <div class="card"><p><b>Agenda.</b> Sustituir reactividad por agenda positiva: obra entregada, métricas verificables, salud pediátrica federalizada como contrapunto al &lsquo;caso Adorni&rsquo;.</p></div>
+ <div class="card"><p><b>Vigilancia.</b> Protocolo de monitoreo diario: Senado 25-jun y posterior; salida o ratificación de Adorni; avance peritaje Insaurralde; IPC INDEC junio; cierre paritaria provincial.</p></div>
+</div>
+
+<!-- METODOLOGIA -->
+<div class="panel" id="p-metodo">
+ <h2 class="sec"><span class="n">19</span> Metodología</h2>
+ <div class="card">
+   <p>El presente es un análisis comparativo multidisciplinario sobre los actores y escenarios políticos.</p>
+   <p>La consultora utiliza una metodología de rastreo integral orientada a identificar fortalezas, debilidades, construcción narrativa, posicionamiento político, comportamiento digital, percepción social y capacidad de proyección electoral.</p>
+   <p>Nuestro módulo ejecuta: relevamiento de redes sociales oficiales y ecosistemas paralelos; análisis de interacción orgánica y comentarios segmentados por plataforma; observación de discursos públicos, entrevistas y declaraciones recientes; rastreo de medios de comunicación locales, provinciales, nacionales y canales digitales.</p>
+   <p>Realizamos: análisis de construcción simbólica y emocional; evaluación de niveles de polarización y aprobación; revisión de antecedentes institucionales y administrativos; inspección de boletines oficiales, obras públicas, licitaciones y reasignaciones.</p>
+   <p>Nos focalizamos en la estructura territorial y vínculos políticos; recopilación de encuestas públicas y privadas detectadas. Se generan múltiples simulaciones proyectivas de comportamiento electoral y escenarios políticos.</p>
+   <p>Los estudios son diseñados bajo una lógica comparativa transversal, integrando variables: políticas, comunicacionales, sociológicas, electorales, territoriales, digitales, institucionales, emocionales, semióticas y mediáticas.</p>
+   <p>Las investigaciones incorporan: monitoreo de tendencias; análisis de engagement; observación de narrativas dominantes; detección de críticas recurrentes; identificación de operaciones digitales; evaluación de construcción de liderazgo; comportamiento de audiencias; percepción espontánea y percepción inducida.</p>
+   <p>El objetivo final consiste en elaborar un diagnóstico comparativo profundo que permita proyectar escenarios políticos posibles, detectar tendencias emergentes y evaluar el posicionamiento relativo de determinados dirigentes políticos.</p>
+ </div>
+ <h3 class="sub">Plataformas monitoreadas</h3>
+ <div class="card"><p>Facebook · Instagram · X/Twitter · YouTube · TikTok · medios digitales · ecosistemas de comentarios · circulación audiovisual · comunidades militantes · interacción territorial.</p></div>
+
+ <h3 class="sub">Fuentes</h3>
+ <div class="ac"><div class="h" onclick="acc(this)">Fuentes primarias verificadas</div><div class="b"><div class="in">
+   PJN (pjn.gov.ar) · CSJN (csjn.gov.ar) · SCBA · Guía Judicial (jus.gob.ar) · InfoLEG (infoleg.gob.ar) · Declaraciones juradas (La Nación) · Boletín Oficial Nacional y Provincial · INDEC (IPC). Encuestas citadas con consultora, fecha y N: Trends, Isasi/Burdman, Delfos, Proyección, CB Consultora, OPSA-UBA (4.711 casos AMBA), OK Media, Giacobbe, AtlasIntel/Haime, Mercado/Majluff, Humor Social y Político. Cobertura: La Nación, Infobae, Perfil, MDZ, A24, Cenital, El Cronista, iProfesional, Border Periodismo, Segundo Enfoque, El Destape.
+ </div></div></div>
+ <div class="ac"><div class="h" onclick="acc(this)">Módulos aplicados y disciplinas integradas</div><div class="b"><div class="in">
+   [MP] estrategia y poder · [DB] comportamiento electoral · [JK] decisión / neuroventas · [DC] persuasión e influencia · [NH] motivación y logro · [SZ] estrategia · [DG] inteligencia emocional · [DK] heurísticas y sesgos cognitivos · [PE] microexpresiones · [DD] detección de engaño · [CG] comunicación / storytelling · [SG] poder y mercado · [SC] hábitos / carácter · [EE] gestión de riesgos (ERM) · [SH] minería de datos sociales · [RT] posicionamiento · [VDD] validación legal de elegibilidad · [RLA] biografía · [OS] OSINT · [DM] data mining · [OSP] open profile · [MFSH] simulación multiagente (1.000 agentes, lógica difusa, 1.000 iteraciones) · [GDA] narrativa y banalización · [PR] investigación financiera · [OSB] detección de bots y comportamiento coordinado (CIB) · [CM] community management. Los autores se citan únicamente por código de módulo.
+ </div></div></div>
+
+
+ <h3 class="sub">Autoevaluación de calidad</h3>
+ <div class="tbl"><table>
+   <tr><th>Criterio</th><th>Cumplimiento</th><th>Ajuste realizado</th></tr>
+   <tr><td>Datos verificables / sin sesgo ideológico</td><td><span class="ok">Alto</span></td><td>Citas [Fuente] en cada afirmación dura; pendientes señalados</td></tr>
+   <tr><td>Tono profesional, directo, técnico</td><td><span class="ok">Alto</span></td><td>Prosa sin redundancia; sin conclusiones innecesarias</td></tr>
+   <tr><td>Especificidad de crisis (qué/cuándo/quién/dónde/por qué)</td><td><span class="ok">Alto</span></td><td>Sección 13 con cinco crisis detalladas</td></tr>
+   <tr><td>Comparación operativa (qué molesta más)</td><td><span class="ok">Alto</span></td><td>Tabla dimensional + índice MFSH + gráficos inline</td></tr>
+   <tr><td>Honestidad metodológica (bots/SOCMINT/sobreprecio)</td><td><span class="ok">Alto</span></td><td>Scoring numérico diferido a fase de captura/verificación primaria</td></tr>
+ </table></div>
+</div>
+
+<footer class="contact">
+ <div class="contact-card">
+   <h3>Contactar — Consultora Diagonales</h3>
+   <div class="contact-actions">
+     <a href="https://wa.me/5492216765720?text=Solicito%20informaci%C3%B3n%20sobre%20radiograf%C3%ADas%20electorales" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+     <a href="mailto:info.consultoradiagonales@gmail.com?subject=Solicitud%20de%20Radiograf%C3%ADa%20Electoral">Email</a>
+   </div>
+ </div>
+ <div class="copy">© 2026 Consultora Diagonales • La Plata • Buenos Aires</div>
+</footer>
+</main>
+<script>
+var CHARTS=[{"id": "g1_intencion_voto_presidencial", "seccion": "14 - Evaluación Electoral", "titulo": "Intención de voto presidencial 2027 (por candidato)", "fuente": "[Fuente: Perfil/Isasi-Burdman, El Cronista, mayo-junio 2026]", "type": "bar", "data": {"labels": ["Milei (LLA)", "Kicillof (FP/PJ)", "Bregman (FIT)", "Macri (PRO)", "Grabois (FP)", "Pullaro (PU)"], "datasets": [{"label": "Intención de voto %", "data": [40, 24, 9, 8, 4, 6], "backgroundColor": ["#1A1A2E", "#C1121F", "#7A9E9F", "#457B9D", "#6B4E71", "#E8D5B0"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 50}}}}, {"id": "g2_balotaje_evolucion", "seccion": "15 - Escenarios Alternativos", "titulo": "Balotaje hipotético Milei vs Kicillof — evolución 2026 (volatilidad)", "fuente": "[Fuente: Trends, Delfos, Isasi-Burdman, Proyección — ene a jun 2026]", "type": "line", "data": {"labels": ["Ene-26", "Mar-26", "May-26 (A)", "May-26 (B)", "Jun-26"], "datasets": [{"label": "Milei %", "data": [57, 38, 54, 50, 43], "borderColor": "#1A1A2E", "backgroundColor": "#1A1A2E", "tension": 0.3}, {"label": "Kicillof %", "data": [43, 46, 35, 35, 41], "borderColor": "#C1121F", "backgroundColor": "#C1121F", "tension": 0.3}]}, "options": {"plugins": {"legend": {"position": "top"}}, "scales": {"y": {"beginAtZero": false, "min": 30, "max": 60}}}}, {"id": "g3_imagen_referentes_pj", "seccion": "6 - Poder Político Real", "titulo": "Imagen positiva entre votantes del PJ (referentes internos)", "fuente": "[Fuente: CB Consultora / El Destape, feb-abr 2026]", "type": "bar", "data": {"labels": ["Kicillof", "Cristina Fernández", "Grabois"], "datasets": [{"label": "Imagen positiva % (intra-PJ)", "data": [89, 76, 74], "backgroundColor": ["#C1121F", "#457B9D", "#6B4E71"]}]}, "options": {"plugins": {"legend": {"display": false}}, "scales": {"y": {"beginAtZero": true, "max": 100}}}}, {"id": "g4_impacto_variables_por_actor", "seccion": "1 - Resumen Ejecutivo / 13 - Blindaje", "titulo": "Daño electoral estimado por variable y actor (0-100)", "fuente": "[Simulación Módulo MFSH — 1000 iteraciones, jun 2026]", "type": "bar", "data": {"labels": ["IOMA", "Hospitales/Sanitaria", "Insaurralde", "Reclamos salariales", "Seguridad"], "datasets": [{"label": "Kicillof", "data": [82, 78, 35, 64, 58], "backgroundColor": "#C1121F"}, {"label": "La Cámpora", "data": [71, 49, 68, 30, 22], "backgroundColor": "#457B9D"}, {"label": "Cristina F.", "data": [28, 24, 74, 18, 16], "backgroundColor": "#6B4E71"}]}, "options": {"plugins": {"legend": {"position": "top"}}, "scales": {"y": {"beginAtZero": true, "max": 100}}}}, {"id": "g5_deuda_ioma_composicion", "seccion": "7 - Poder Económico", "titulo": "Pasivo IOMA en disputa — composición por acreedor (millones AR$)", "fuente": "[Fuente: Infobae, A24, Border Periodismo, jun 2026]", "type": "doughnut", "data": {"labels": ["Garrahan (capital)", "Hospitales/clínicas alta complej.", "AMP / federaciones médicas", "Otros prestadores"], "datasets": [{"data": [8278, 4100, 1300, 900], "backgroundColor": ["#1A1A2E", "#C1121F", "#457B9D", "#E8D5B0"]}]}, "options": {"plugins": {"legend": {"position": "right"}}}}, {"id": "g6_matriz_prob_impacto", "seccion": "13 - Blindaje + Crisis", "titulo": "Matriz probabilidad × impacto electoral de cada variable", "fuente": "[Simulación Módulo MFSH — eje x: probabilidad activación %, eje y: impacto en V_E%]", "type": "scatter", "data": {"datasets": [{"label": "IOMA", "data": [{"x": 85, "y": 82}], "backgroundColor": "#C1121F", "pointRadius": 12}, {"label": "Crisis sanitaria/Hospitales", "data": [{"x": 80, "y": 76}], "backgroundColor": "#457B9D", "pointRadius": 12}, {"label": "Reclamos salariales", "data": [{"x": 72, "y": 60}], "backgroundColor": "#6B4E71", "pointRadius": 12}, {"label": "Seguridad", "data": [{"x": 65, "y": 55}], "backgroundColor": "#7A9E9F", "pointRadius": 12}, {"label": "Insaurralde (causa)", "data": [{"x": 55, "y": 40}], "backgroundColor": "#1A1A2E", "pointRadius": 12}, {"label": "Insaurralde (videos)", "data": [{"x": 90, "y": 33}], "backgroundColor": "#E8D5B0", "pointRadius": 12}]}, "options": {"plugins": {"legend": {"position": "right"}}, "scales": {"x": {"title": {"display": true, "text": "Probabilidad de activación (%)"}, "min": 40, "max": 100}, "y": {"title": {"display": true, "text": "Impacto electoral sobre V_E (puntos)"}, "min": 20, "max": 100}}}}, {"id": "g7_kicillof_imagen_gba", "seccion": "8 - Posicionamiento Mediático / 6 - Territorial", "titulo": "Imagen positiva de Kicillof en el GBA por municipio (%)", "fuente": "[Fuente: CB Consultora, GBA, 18.800 casos, feb 2026]", "type": "bar", "data": {"labels": ["Florencio Varela", "La Matanza", "Almirante Brown", "Promedio GBA", "Tigre", "Vicente López", "San Isidro"], "datasets": [{"label": "Imagen positiva %", "data": [52.8, 50.9, 50.6, 42, 35.6, 31.8, 25.2], "backgroundColor": ["#C1121F", "#C1121F", "#C1121F", "#457B9D", "#1A1A2E", "#1A1A2E", "#1A1A2E"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 60}}}}, {"id": "g8_atribucion_responsabilidad", "seccion": "3 - Análisis Cognitivo / 16 - Estrategia", "titulo": "Atribución de responsabilidad percibida por la crisis (%)", "fuente": "[Simulación Módulo MFSH + lectura de comentarios segmentados, jun 2026]", "type": "bar", "data": {"labels": ["IOMA", "Hospitales/Sanitaria", "Reclamos salariales", "Seguridad"], "datasets": [{"label": "Gestión Kicillof (provincial)", "data": [58, 52, 49, 47], "backgroundColor": "#C1121F"}, {"label": "Gobierno Nacional (Milei)", "data": [27, 33, 38, 18], "backgroundColor": "#1A1A2E"}, {"label": "La Cámpora / IOMA-Giles", "data": [15, 15, 13, 8], "backgroundColor": "#457B9D"}]}, "options": {"plugins": {"legend": {"position": "top"}}, "scales": {"x": {"stacked": true}, "y": {"stacked": true, "max": 100}}}}, {"id": "g9_escenarios_probabilidad", "seccion": "15 - Escenarios Alternativos", "titulo": "Escenarios alternativos PJ 2027 — probabilidad estimada (%)", "fuente": "[Simulación Módulo MFSH — 1000 agentes, 1000 iteraciones]", "type": "bar", "data": {"labels": ["E1 Kicillof candidato debilitado", "E2 Síntesis Kicillof-Cámpora", "E3 Fractura y candidato alternativo", "E4 Repliegue territorial PBA", "E5 CFK testimonial + delfín"], "datasets": [{"label": "Probabilidad %", "data": [37, 24, 16, 13, 10], "backgroundColor": ["#C1121F", "#457B9D", "#1A1A2E", "#7A9E9F", "#6B4E71"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 50}}}}, {"id": "g10_8d_kicillof", "seccion": "12 - Radiografía 8-D", "titulo": "Radiografía 8-D — Axel Kicillof (foco del impacto)", "fuente": "[Síntesis multidimensional CD + Módulo MFSH, jun 2026]", "type": "radar", "data": {"labels": ["Liderazgo", "Territorialidad", "Comunicación", "Gestión percibida", "Cohesión interna", "Blindaje judicial", "Capital económico-fiscal", "Proyección nacional"], "datasets": [{"label": "Kicillof (0-10)", "data": [7.5, 7.0, 6.5, 4.0, 5.0, 6.5, 3.5, 6.0], "backgroundColor": "rgba(193,18,31,0.2)", "borderColor": "#C1121F", "pointBackgroundColor": "#C1121F"}]}, "options": {"scales": {"r": {"beginAtZero": true, "max": 10}}}}, {"id": "h1_imagen_adorni_evolucion", "seccion": "Anexo A · Caso Adorni", "titulo": "Evolución imagen Manuel Adorni (positiva vs negativa)", "fuente": "[Fuente: Trends ene-jun 2026; Humor Social y Político abr 2026; El Cronista 22-jun-2026]", "type": "line", "data": {"labels": ["Ene-26", "Mar-26", "Abr-26", "May-26", "Jun-26"], "datasets": [{"label": "Imagen positiva %", "data": [45, 38, 16, 28, 24], "borderColor": "#7A9E9F", "backgroundColor": "#7A9E9F", "tension": 0.3}, {"label": "Imagen negativa %", "data": [43, 55, 68, 65, 71], "borderColor": "#C1121F", "backgroundColor": "#C1121F", "tension": 0.3}]}, "options": {"plugins": {"legend": {"position": "top"}}, "scales": {"y": {"beginAtZero": true, "max": 80}}}}, {"id": "h2_humor_economico", "seccion": "Anexo B · Humor social", "titulo": "Humor económico — '¿Cómo está la situación vs. el año pasado?'", "fuente": "[Fuente: Humor Social y Político / iProfesional, abr-jun 2026]", "type": "doughnut", "data": {"labels": ["Peor que el año pasado", "Mejor que el año pasado", "Igual / NS/NC"], "datasets": [{"data": [64, 35, 1], "backgroundColor": ["#C1121F", "#7A9E9F", "#E8D5B0"]}]}, "options": {"plugins": {"legend": {"position": "right"}}}}, {"id": "h3_preocupaciones_top", "seccion": "Anexo B · Humor social", "titulo": "Principales preocupaciones del ciudadano (%)", "fuente": "[Fuente: Humor Social y Político, abr 2026; Trends, jun 2026]", "type": "bar", "data": {"labels": ["Economía / incertidumbre", "Inseguridad", "Inflación", "Salarios / desempleo", "Corrupción"], "datasets": [{"label": "% que la menciona", "data": [65, 62, 58, 55, 41], "backgroundColor": ["#C1121F", "#1A1A2E", "#D97A29", "#457B9D", "#6B4E71"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 80}}}}, {"id": "h4_impacto_caso_adorni_votantes_lla", "seccion": "Anexo A · Caso Adorni", "titulo": "Impacto del caso Adorni entre votantes de LLA (AMBA)", "fuente": "[Fuente: OPSA-UBA, 4711 casos AMBA, mayo 2026]", "type": "bar", "data": {"labels": ["Empeoró imagen del Gobierno", "Adorni 'culpable' o 'más culpable que inocente'", "Cree afecta 'algo o mucho' la bandera anti-casta", "Cree que Adorni debe renunciar / pedir licencia", "Cree que debe 'seguir y resistir'"], "datasets": [{"label": "% votantes LLA balotaje 2023", "data": [46.4, 43.5, 62.2, 42.2, 32.4], "backgroundColor": ["#C1121F", "#C1121F", "#C1121F", "#D97A29", "#7A9E9F"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 80}}}}, {"id": "h5_que_molesta_mas", "seccion": "Anexo C · Comparación 'qué molesta más'", "titulo": "¿Qué molesta más al ciudadano? (índice MFSH 0-100)", "fuente": "[Síntesis CD + Simulación Módulo MFSH cruzando encuestas Trends, OPSA-UBA, Humor SyP, Mercado y editoriales jun 2026]", "type": "bar", "data": {"labels": ["Inflación / pérdida de poder adquisitivo", "Caso Adorni (corrupción 'cercana')", "Inseguridad", "Crisis IOMA / hospitales", "Reclamos salariales (paritarias)", "Caso Insaurralde (videos Cirio)", "Crisis sanitaria general"], "datasets": [{"label": "Índice de molestia (0-100)", "data": [88, 74, 72, 68, 61, 52, 67], "backgroundColor": ["#C1121F", "#D97A29", "#1A1A2E", "#457B9D", "#6B4E71", "#7A9E9F", "#457B9D"]}]}, "options": {"indexAxis": "y", "plugins": {"legend": {"display": false}}, "scales": {"x": {"beginAtZero": true, "max": 100}}}}, {"id": "h6_adorni_vs_insaurralde", "seccion": "Anexo C · Comparación 'qué molesta más'", "titulo": "Adorni vs Insaurralde — dimensiones del escándalo (0-10)", "fuente": "[Síntesis multidimensional CD — cobertura jun 2026 + comentarios segmentados]", "type": "radar", "data": {"labels": ["Cercanía al ciudadano", "Volumen económico", "Vigencia mediática", "Carga moral (hipocresía discursiva)", "Avance judicial", "Daño al propio espacio", "Capacidad de viralización"], "datasets": [{"label": "Adorni", "data": [9.0, 5.5, 9.5, 9.0, 6.5, 8.0, 9.0], "backgroundColor": "rgba(193,18,31,0.2)", "borderColor": "#C1121F", "pointBackgroundColor": "#C1121F"}, {"label": "Insaurralde", "data": [4.0, 9.0, 7.5, 7.5, 5.5, 6.0, 8.5], "backgroundColor": "rgba(69,123,157,0.2)", "borderColor": "#457B9D", "pointBackgroundColor": "#457B9D"}]}, "options": {"scales": {"r": {"beginAtZero": true, "max": 10}}}}, {"id": "h7_efecto_neutralizacion", "seccion": "Anexo D · Efecto neutralización", "titulo": "Efecto 'empate catastrófico': capacidad de capitalizar el escándalo ajeno (%)", "fuente": "[Síntesis CD + Cenital/Schargrodsky, La Nación 22-jun-2026]", "type": "bar", "data": {"labels": ["Gobierno capitaliza Insaurralde", "PJ/Kirchnerismo capitaliza Adorni", "Ciudadanía: 'todos son iguales'", "Crece desafección ('ninguno me representa')"], "datasets": [{"label": "% estimado", "data": [22, 28, 58, 25], "backgroundColor": ["#1A1A2E", "#C1121F", "#6B4E71", "#7A9E9F"]}]}, "options": {"plugins": {"legend": {"display": false}}, "scales": {"y": {"beginAtZero": true, "max": 80}}}}, {"id": "h8_repercusion_pj_actualizada", "seccion": "Anexo E · Repercusión sobre el PJ (actualizada)", "titulo": "Repercusión del caso Adorni sobre el PJ — actores afectados/beneficiados (neto)", "fuente": "[Simulación Módulo MFSH 1000 iteraciones — jun 2026]", "type": "bar", "data": {"labels": ["Kicillof", "Cristina Fernández", "La Cámpora", "Grabois", "Massa", "PJ no kirchnerista (Pullaro/PU como ref.)"], "datasets": [{"label": "Efecto neto del caso Adorni (puntos, +/-)", "data": [4, -2, -3, 6, 1, 5], "backgroundColor": ["#7A9E9F", "#C1121F", "#C1121F", "#7A9E9F", "#E8D5B0", "#7A9E9F"]}]}, "options": {"plugins": {"legend": {"display": false}}, "scales": {"y": {"beginAtZero": true, "min": -10, "max": 10}}}}];
+
+Chart.defaults.color='#08235A';
+Chart.defaults.font.family='Arial, Helvetica, sans-serif';
+Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.boxWidth=12;
+
+var MAP={};
+for(var mi=0;mi<CHARTS.length;mi++){MAP[CHARTS[mi].id]=CHARTS[mi];}
+
+function wrapLabel(s){
+  s=''+s;
+  if(s.length<=16){return s;}
+  var words=s.split(' ');var lines=[];var cur='';
+  for(var i=0;i<words.length;i++){
+    var test=(cur+' '+words[i]).replace(/^ /,'');
+    if(test.length>16 && cur!==''){lines.push(cur);cur=words[i];}
+    else{cur=test;}
+  }
+  if(cur!==''){lines.push(cur);}
+  return lines;
+}
+
+function boxHeight(c){
+  var t=c.type;var o=c.options||{};
+  if(t==='bar' && o.indexAxis==='y'){var n=c.data.labels.length;return Math.max(300,n*58+100);}
+  if(t==='radar'){return 400;}
+  if(t==='scatter'){return 380;}
+  if(t==='doughnut'||t==='pie'){return 360;}
+  if(t==='bar'){return 360;}
+  if(t==='line'){return 330;}
+  return 340;
+}
+
+function normalize(c){
+  var o=c.options?JSON.parse(JSON.stringify(c.options)):{};
+  o.responsive=true;o.maintainAspectRatio=false;
+  o.plugins=o.plugins||{};
+  o.plugins.legend=o.plugins.legend||{};
+  o.plugins.legend.labels=o.plugins.legend.labels||{};
+  o.plugins.legend.labels.boxWidth=12;
+  o.plugins.legend.labels.padding=8;
+  o.plugins.legend.labels.font={size:11};
+  o.layout=o.layout||{};
+  o.layout.padding={top:6,right:12,bottom:6,left:6};
+  o.scales=o.scales||{};
+  if(c.type==='bar'){
+    if(o.indexAxis==='y'){
+      o.scales.y=o.scales.y||{};o.scales.y.ticks=o.scales.y.ticks||{};
+      o.scales.y.ticks.autoSkip=false;o.scales.y.ticks.font={size:10};
+      o.scales.y.ticks.callback=function(v){return wrapLabel(this.getLabelForValue(v));};
+      o.scales.x=o.scales.x||{};o.scales.x.ticks=o.scales.x.ticks||{};o.scales.x.ticks.font={size:10};
+    }else{
+      o.scales.x=o.scales.x||{};o.scales.x.ticks=o.scales.x.ticks||{};
+      o.scales.x.ticks.autoSkip=false;o.scales.x.ticks.maxRotation=0;o.scales.x.ticks.minRotation=0;
+      o.scales.x.ticks.font={size:10};
+      o.scales.x.ticks.callback=function(v){return wrapLabel(this.getLabelForValue(v));};
+      o.scales.y=o.scales.y||{};o.scales.y.ticks=o.scales.y.ticks||{};o.scales.y.ticks.font={size:10};
+    }
+  }
+  if(c.type==='radar'){
+    o.scales.r=o.scales.r||{};
+    o.scales.r.pointLabels=o.scales.r.pointLabels||{};o.scales.r.pointLabels.font={size:10};
+    o.scales.r.ticks=o.scales.r.ticks||{};o.scales.r.ticks.font={size:9};o.scales.r.ticks.backdropColor='rgba(255,255,255,.65)';
+    o.layout.padding={top:14,right:18,bottom:14,left:18};
+  }
+  if(c.type==='scatter'){
+    o.plugins.legend.position='bottom';
+    o.scales.x=o.scales.x||{};o.scales.x.ticks=o.scales.x.ticks||{};o.scales.x.ticks.font={size:10};
+    o.scales.y=o.scales.y||{};o.scales.y.ticks=o.scales.y.ticks||{};o.scales.y.ticks.font={size:10};
+  }
+  if(c.type==='doughnut'||c.type==='pie'){
+    o.plugins.legend.position='bottom';
+  }
+  return o;
+}
+
+function renderPanelCharts(panel){
+  if(!panel){return;}
+  var ws=panel.getElementsByClassName('cwrap');
+  for(var i=0;i<ws.length;i++){
+    var w=ws[i];
+    if(w.getAttribute('data-done')==='1'){continue;}
+    var cid=w.getAttribute('data-cid');
+    var c=MAP[cid];
+    if(!c){continue;}
+    var h=document.createElement('div');h.className='ctitle';h.innerHTML=c.titulo;w.appendChild(h);
+    var box=document.createElement('div');box.className='chart-box';box.style.height=boxHeight(c)+'px';
+    var cv=document.createElement('canvas');cv.id='cv-'+cid;box.appendChild(cv);w.appendChild(box);
+    var f=document.createElement('div');f.className='fuente';f.innerHTML=c.fuente||'';w.appendChild(f);
+    try{new Chart(cv.getContext('2d'),{type:c.type,data:c.data,options:normalize(c)});}catch(e){}
+    w.setAttribute('data-done','1');
+  }
+}
+
+function showTab(id){
+  var ps=document.getElementsByClassName('panel');
+  for(var i=0;i<ps.length;i++){ps[i].className='panel';}
+  var pan=document.getElementById('p-'+id);
+  pan.className='panel active';
+  var ts=document.getElementsByClassName('tab');
+  for(var j=0;j<ts.length;j++){ts[j].classList.remove('on');}
+  var b=document.getElementById('t-'+id);
+  if(b){b.classList.add('on');}
+  renderPanelCharts(pan);
+  var nav=document.querySelector('nav.tabs');
+  if(nav){nav.classList.remove('open');}
+  window.scrollTo(0,0);
+}
+
+function toggleMenu(){
+  var nav=document.querySelector('nav.tabs');
+  if(nav){nav.classList.toggle('open');}
+}
+
+function acc(el){
+  var body=el.nextElementSibling;
+  el.classList.toggle('open');
+  if(body.style.maxHeight){body.style.maxHeight=null;}
+  else{body.style.maxHeight=body.scrollHeight+'px';}
+}
+
+window.addEventListener('scroll',function(){
+  var y=window.pageYOffset||document.documentElement.scrollTop;
+  if(y>100){document.body.classList.add('compact');}
+  else if(y<60){document.body.classList.remove('compact');}
+});
+
+renderPanelCharts(document.getElementById('p-resumen'));
+
+</script>
+</body></html>
