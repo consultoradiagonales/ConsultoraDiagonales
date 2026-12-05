@@ -51,10 +51,11 @@ function getStoragePathFromPublicUrl(pdfUrl?: string | null) {
   return decodeURIComponent(pdfUrl.slice(index + marker.length));
 }
 
-function getStoragePathsFromReport(report: { pdf_url?: string | null; html_url?: string | null }) {
+function getStoragePathsFromReport(report: { id?: string; pdf_url?: string | null; html_url?: string | null }) {
   return [...new Set([
     getStoragePathFromPublicUrl(report.pdf_url),
     getStoragePathFromPublicUrl(report.html_url),
+    report.id ? `admin/covers/${report.id}.jpg` : null,
   ].filter(Boolean) as string[])];
 }
 
@@ -239,6 +240,7 @@ Deno.serve(async (req) => {
     const formData = await req.formData();
     const id = String(formData.get("id") || "").trim();
     const file = formData.get("archivo");
+    const cover = formData.get("cover");
     const titulo = String(formData.get("titulo") || "").trim();
     const provincia = cleanLegacyPrivateMarker(String(formData.get("provincia") || "").trim());
     const localidad = cleanLegacyPrivateMarker(String(formData.get("localidad") || "").trim());
@@ -253,6 +255,28 @@ Deno.serve(async (req) => {
     const fileKind = hasReportFile ? getReportFileKind(file as File) : null;
     const reportFile = fileKind ? file as File : null;
     const privateColumnExists = await hasPrivateColumn(supabase);
+
+    if (req.method === "PATCH" && id && cover instanceof File) {
+      if (cover.type !== "image/jpeg" || cover.size < 100 || cover.size > 5 * 1024 * 1024) {
+        return Response.json({ error: "La portada debe ser JPG y pesar hasta 5 MB." }, { status: 400, headers: corsHeaders });
+      }
+      const { data: current, error: currentError } = await supabase.from("radiografias")
+        .select("id,storage_path").eq("id", id).single();
+      if (currentError || !String(current?.storage_path || "").startsWith("admin/")) {
+        return Response.json({ error: "Radiografía no encontrada." }, { status: 404, headers: corsHeaders });
+      }
+      const bytes = await cover.arrayBuffer();
+      const signature = new Uint8Array(bytes);
+      if (signature[0] !== 0xff || signature[1] !== 0xd8 || signature[2] !== 0xff) {
+        return Response.json({ error: "El archivo no es una imagen JPG válida." }, { status: 400, headers: corsHeaders });
+      }
+      const path = `admin/covers/${id}.jpg`;
+      const { error: uploadError } = await supabase.storage.from("radiografias")
+        .upload(path, bytes, { upsert: true, contentType: "image/jpeg", cacheControl: "60" });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = supabase.storage.from("radiografias").getPublicUrl(path);
+      return Response.json({ cover_url: publicData.publicUrl }, { headers: corsHeaders });
+    }
 
     if (isPrivate && !privateColumnExists) {
       return Response.json(

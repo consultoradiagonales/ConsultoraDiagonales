@@ -8,7 +8,7 @@
     <title>Admin | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
     <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20260722-audience-intelligence" />
-    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261019-published-edit" />
+    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261205-file-import" />
     <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" referrerpolicy="no-referrer"></script>
@@ -120,7 +120,7 @@
             <div>
               <p class="admin-flow-step">Editor editorial</p>
               <h2>Cargar y publicar una nota</h2>
-              <p>Armá el texto, las imágenes y las publicaciones sociales. La vista previa usa la misma estructura que verá cada lector.</p>
+              <p>Arrastrá el documento de la nota y cargá la foto de portada por separado. Revisá la vista previa antes de publicar.</p>
             </div>
             <div class="admin-news-editor__state" data-news-editor-state>Borrador nuevo</div>
           </div>
@@ -142,7 +142,7 @@
               </section>
 
               <section class="news-editor-section">
-                <div class="news-editor-section__heading"><span>02</span><div><h3>Foto de portada</h3><p>Usá una imagen horizontal. Cargá un texto alternativo descriptivo y un epígrafe si aporta contexto.</p></div></div>
+                <div class="news-editor-section__heading"><span>02</span><div><h3>Foto de portada</h3><p>Subí la foto por separado del documento. Cargá un texto alternativo y un epígrafe si aporta contexto.</p></div></div>
                 <div class="news-cover-editor">
                   <div class="news-cover-editor__preview" data-news-cover-preview><span>La portada se verá aquí</span></div>
                   <div class="news-cover-editor__fields">
@@ -154,16 +154,26 @@
               </section>
 
               <section class="news-editor-section">
-                <div class="news-editor-section__heading"><span>03</span><div><h3>Cuerpo de la nota</h3><p>Combiná texto, subtítulos, citas, imágenes internas y publicaciones de X o Instagram.</p></div></div>
-                <div class="news-block-toolbar" aria-label="Agregar bloque editorial">
-                  <button type="button" class="secondary-link" data-news-add-block="paragraph">Agregar texto</button>
-                  <button type="button" class="secondary-link" data-news-add-block="heading">Agregar subtítulo</button>
-                  <button type="button" class="secondary-link" data-news-add-block="quote">Agregar cita</button>
-                  <button type="button" class="secondary-link" data-news-add-block="image">Agregar imagen</button>
-                  <button type="button" class="secondary-link" data-news-add-block="embed">Agregar X o Instagram</button>
+                <div class="news-editor-section__heading"><span>03</span><div><h3>Documento de la nota</h3><p>El contenido se convierte al diseño de Perspectivas. La foto de portada se carga arriba.</p></div></div>
+                <div class="news-file-dropzone" data-news-file-dropzone role="button" tabindex="0" aria-label="Arrastrar o seleccionar un archivo HTML, PDF, DOC o DOCX">
+                  <span class="news-file-dropzone__icon" aria-hidden="true">↑</span>
+                  <strong>Arrastrá el archivo acá</strong>
+                  <span>o hacé clic para seleccionar · HTML, PDF, Word DOC o DOCX</span>
+                  <input type="file" accept=".html,.htm,.pdf,.doc,.docx,text/html,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-news-file-input aria-label="Archivo de la nota" />
                 </div>
-                <div class="news-block-list" data-news-block-list></div>
-                <p class="news-block-empty" data-news-block-empty>Empezá con un bloque de texto para redactar la nota.</p>
+                <p class="news-file-import-status" data-news-file-status role="status">El documento se procesa en tu navegador. Podés revisar el resultado antes de publicarlo.</p>
+                <details class="news-import-details" data-news-import-details>
+                  <summary>Revisar o ajustar el texto importado <span data-news-import-count></span></summary>
+                  <div class="news-block-toolbar" aria-label="Agregar bloque editorial">
+                    <button type="button" class="secondary-link" data-news-add-block="paragraph">Agregar texto</button>
+                    <button type="button" class="secondary-link" data-news-add-block="heading">Agregar subtítulo</button>
+                    <button type="button" class="secondary-link" data-news-add-block="quote">Agregar cita</button>
+                    <button type="button" class="secondary-link" data-news-add-block="image">Agregar imagen</button>
+                    <button type="button" class="secondary-link" data-news-add-block="embed">Agregar X o Instagram</button>
+                  </div>
+                  <div class="news-block-list" data-news-block-list></div>
+                  <p class="news-block-empty" data-news-block-empty>Subí un documento para cargar el texto de la nota.</p>
+                </details>
               </section>
 
               <section class="news-editor-section">
@@ -353,9 +363,10 @@
     <script src="../assets/js/admin-audience.js?v=20260722-audience-intelligence"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
     <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
-    <script src="../assets/js/main.js?v=20261204-report-drop"></script>
-    <script src="../assets/js/news-publications.js?v=20261205-share-video"></script>
-    <script src="../assets/js/news-admin.js?v=20261019-published-edit"></script>
+    <script src="../assets/js/main.js?v=20261205-cover"></script>
+    <script src="../assets/js/news-publications.js?v=20261205-file-import"></script>
+    <script src="../assets/js/news-admin.js?v=20261205-file-import"></script>
+    <script src="../assets/js/news-file-import.js?v=20261205"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>
   <script src="../assets/js/mobile-ui.js?v=20261102" defer></script>
 </body>

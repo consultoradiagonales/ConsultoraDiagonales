@@ -314,9 +314,11 @@
       } else if (type === "embed") {
         target.append(renderEmbed(block));
       } else if (type === "paragraph") {
-        const paragraph = document.createElement("p");
-        appendLinkedText(paragraph, block.text);
-        target.append(paragraph);
+        String(block.text || "").split(/\n\s*\n/).filter(Boolean).forEach((text) => {
+          const paragraph = document.createElement("p");
+          appendLinkedText(paragraph, text);
+          target.append(paragraph);
+        });
       }
     });
   }

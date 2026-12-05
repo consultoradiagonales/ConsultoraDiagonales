@@ -3103,8 +3103,51 @@ async function saveRadiografiaReport({ id, pdfFile, htmlFile, titulo, provincia,
     currentId = result.report?.id || currentId;
   }
 
+  if (currentId && hasUploadFile(pdfFile)) {
+    const cover = await reportCoverFromPdf(pdfFile);
+    await uploadRadiografiaCover(currentId, cover);
+  }
+
   if (publicationState === "public" && currentId) return setRadiografiaPublication(currentId, "public");
   return result?.report || result || {};
+}
+
+async function reportCoverFromPdf(file) {
+  const pdfjs = await loadPdfJs();
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  try {
+    const page = await pdf.getPage(1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: 1200 / base.width });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d", { alpha: false }), viewport }).promise;
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("No se pudo generar la portada del PDF.")), "image/jpeg", 0.85));
+    canvas.width = 0;
+    canvas.height = 0;
+    return new File([blob], "portada.jpg", { type: "image/jpeg" });
+  } finally {
+    await pdf.destroy();
+  }
+}
+
+async function uploadRadiografiaCover(id, file) {
+  const formData = new FormData();
+  formData.append("id", id);
+  formData.append("cover", file);
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-upload-report`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
+      "x-admin-key": sessionStorage.getItem(ADMIN_UPLOAD_KEY) || "",
+    },
+    body: formData,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "No se pudo subir la portada de la radiografía.");
+  return data.cover_url;
 }
 
 function renderAdminHtmlPicker(reports) {
