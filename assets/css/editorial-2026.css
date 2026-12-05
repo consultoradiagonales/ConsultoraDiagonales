@@ -637,7 +637,6 @@ body[data-page="noticias"] .news-page__hero .text-link { margin-top: 1rem; }
 .perspectives-heading { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; }
 .perspectives-heading > p { margin: 0 0 .4rem; color: var(--cd-ink-soft); font-size: 1.06rem; line-height: 1.7; }
 .perspectives-news-grid { max-width: none; }
-.perspectives-news-grid .news-archive-card:nth-child(n+5) { display: none; }
 .perspectives-more { margin-top: 2.5rem; }
 .perspectives-method { color: #fff; background: var(--cd-deep); }
 .perspectives-method .eyebrow { color: var(--cd-cyan); }
