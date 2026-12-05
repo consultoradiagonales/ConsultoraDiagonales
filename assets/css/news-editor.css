@@ -460,8 +460,7 @@
 .admin-news-editor .news-editor-section:nth-of-type(4),
 .admin-news-editor .news-import-details,
 .admin-news-editor .news-editor-actions,
-.admin-news-editor .news-editor-preview,
-.admin-news-editor .admin-news-library { display: none !important; }
+.admin-news-editor .news-editor-preview { display: none !important; }
 .admin-news-editor .news-editor-layout { display: block; }
 .admin-news-editor .news-editor-workspace { width: min(100%, 900px); margin-inline: auto; }
 .admin-news-editor .news-file-dropzone { min-height: 280px; border-radius: 18px; }
