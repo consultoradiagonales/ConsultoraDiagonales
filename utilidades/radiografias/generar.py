@@ -272,15 +272,16 @@ def render(record: dict, slug: str, blocks: list[str], texts: list[str], pdf: bo
   <meta property="og:image" content="{DOMAIN}/assets/img/logo-completo.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/img/logo-32.png">
-  <link rel="stylesheet" href="/assets/css/radiografias-publicas.css?v=20261204">
+  <link rel="stylesheet" href="/assets/css/radiografias-publicas.css?v=20261205-nav">
 </head>
 <body>
-  <header class="site-bar"><div class="site-bar__inner"><a href="/" aria-label="Consultora Diagonales: inicio"><img src="/assets/img/logo-completo.png" alt="Consultora Diagonales"></a><a href="/repositorio/">Volver al repositorio</a></div></header>
-  <main>
+  <header class="site-bar"><div class="site-bar__inner"><a class="site-bar__brand" href="/" aria-label="Consultora Diagonales: inicio"><img src="/assets/img/logo-completo.png?v=20261204" alt="Consultora Diagonales"></a><nav class="site-bar__nav" aria-label="Navegación principal"><a href="/">Inicio</a><a href="/servicios/">Servicios</a><a href="/repositorio/" aria-current="page">Radiografías</a><a href="/perspectivas/">Perspectivas</a><a href="/contacto/">Contacto</a><a href="#informe">Informe</a></nav><button class="site-bar__toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="report-mobile-menu" data-report-menu-toggle><span></span><span></span><span></span></button></div><nav class="site-bar__mobile" id="report-mobile-menu" aria-label="Navegación móvil" data-report-mobile-menu hidden><a href="/">Inicio</a><a href="/servicios/">Servicios</a><a href="/repositorio/">Radiografías</a><a href="/perspectivas/">Perspectivas</a><a href="/contacto/">Contacto</a><a href="#informe">Informe</a></nav></header>
+  <main id="informe">
     <div class="report-hero"><div class="report-hero__inner"><p class="eyebrow">Radiografías · Consultora Diagonales</p><h1>{esc(title)}</h1><p class="report-meta">{esc(metadata)}</p><div class="report-actions">{''.join(actions)}</div></div></div>
     <article class="report-body">{''.join(blocks)}</article>
   </main>
   <footer class="report-footer">Consultora Diagonales · Inteligencia territorial para decidir con evidencia. <a href="/repositorio/">Explorar todas las radiografías</a>.</footer>
+  <script src="/assets/js/report-page-nav.js?v=20261205"></script>
 </body>
 </html>
 '''
@@ -335,6 +336,13 @@ def main() -> int:
             out_dir.mkdir(parents=True, exist_ok=True)
             page.write_text(render(row, slug, blocks, texts, bool(row.get("pdf_url")), original is not None), encoding="utf-8")
             if original is not None:
+                original = re.sub(
+                    r"<head>",
+                    '<head><link rel="stylesheet" href="/assets/css/report-original-nav.css?v=20261205"><script src="/assets/js/report-original-nav.js?v=20261205" defer></script>',
+                    original,
+                    count=1,
+                    flags=re.I,
+                )
                 original_out.write_bytes(original.encode("utf-8"))
             if row.get("pdf_url"):
                 shutil.copyfile(pdf_path, pdf_out)

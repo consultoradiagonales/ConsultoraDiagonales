@@ -18,22 +18,28 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://consultoradiagonales.com.ar/assets/img/institucional-consultora-diagonales-poster.jpg" />
     <title>Radiografía | Consultora Diagonales</title>
-    <link rel="stylesheet" href="../assets/css/style.css?v=20261020-report-view" />
+    <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
+    <link rel="stylesheet" href="../assets/css/editorial-2026.css?v=20261205-cover-align" />
     <style>
       html, body { height: 100%; }
       [hidden] { display: none !important; }
-      body { margin: 0; background: #080d14; }
-      .report-view { display: flex; flex-direction: column; height: 100vh; }
-      .report-view__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1.1rem; border-bottom: 1px solid rgba(132,231,246,.28); background: #061a2a; }
-      .report-view__bar div { min-width: 0; }
-      .report-view__bar span { display: block; color: #8de9f6; font-size: .66rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
-      .report-view__bar h1 { display: -webkit-box; margin: .25rem 0 0; overflow: hidden; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-      .report-view__actions { display: flex; flex: none; gap: .5rem; }
-      .report-view__actions a, .report-view__actions button { display: inline-flex; align-items: center; min-height: 38px; padding: 0 .85rem; border: 1px solid rgba(181,243,250,.5); border-radius: 8px; color: #e8fcff; background: transparent; font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; cursor: pointer; }
-      .report-view__frame { flex: 1 1 auto; width: 100%; border: 0; background: #fff; }
+      body { margin: 0; background: #fff; overflow: hidden; }
+      .report-view { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-top: 82px; }
+      .report-view__frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
       .report-view__state { display: grid; flex: 1 1 auto; place-items: center; padding: 2rem; color: #cfe9f3; text-align: center; line-height: 1.6; }
       .report-view__state p { max-width: 560px; margin: 0; }
-      @media (max-width: 600px) { .report-view__bar { flex-wrap: wrap; } .report-view__actions { width: 100%; flex-wrap: wrap; } }
+      .report-view__state { color: #0a1628; }
+      .report-tools { position: relative; }
+      .report-tools summary { display: inline-flex; align-items: center; min-height: 40px; padding: .65rem .82rem; border-radius: 999px; color: #0a1628; font: 650 .88rem/1.2 Inter, sans-serif; list-style: none; cursor: pointer; }
+      .report-tools summary:hover, .report-tools[open] summary { background: #062b3c; color: #fff; }
+      .report-tools summary::-webkit-details-marker { display: none; }
+      .report-tools__panel { position: absolute; top: calc(100% + .6rem); right: 0; display: grid; width: 210px; padding: .55rem; border: 1px solid #c7e3e6; border-radius: 12px; background: #f6fcfc; box-shadow: 0 12px 30px rgba(3,27,45,.12); }
+      .report-tools__panel a, .report-tools__panel button { display: block; width: 100%; padding: .7rem .8rem; border: 0; border-radius: 8px; background: none; color: #0a1628; font: 600 .88rem/1.3 Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+      .report-tools__panel a:hover, .report-tools__panel button:hover { background: #eaf7f9; }
+      .mobile-menu button { width: 100%; min-height: 54px; border: 0; border-radius: 999px; padding: .65rem .82rem; background: none; color: #fff; font: 650 .88rem/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
+      .mobile-menu button:hover { background: #1bbfcc; color: #062b3c; }
+      .mobile-menu__divider { border-top: 1px solid rgba(255,255,255,.28); padding-top: .65rem; }
+      @media (max-width: 900px) { .report-view { padding-top: 70px; } }
     </style>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261102">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo-32.png?v=20261204">
@@ -42,17 +48,43 @@
     <link rel="stylesheet" href="/assets/css/brand-2026.css?v=20261203-transparent">
 </head>
   <body>
+    <header class="site-header is-solid" data-header>
+      <a class="brand" href="../index.html" aria-label="Consultora Diagonales">
+        <img class="brand-full" src="../assets/img/logo-completo.png?v=20261204" alt="Consultora Diagonales" />
+        <img class="brand-mark" src="../assets/img/isotipo.png?v=20261204" alt="" aria-hidden="true" />
+      </a>
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="../index.html">Inicio</a><a href="../servicios/index.html">Servicios</a><a class="is-active" href="../repositorio/index.html">Radiografías</a><a href="../perspectivas/index.html">Perspectivas</a><a href="../contacto/index.html">Contacto</a>
+        <details class="report-tools"><summary>Informe</summary><div class="report-tools__panel"><button type="button" data-report-share hidden>Compartir</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div></details>
+      </nav>
+      <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
+    </header>
+    <div class="mobile-menu" data-mobile-menu aria-hidden="true">
+      <a href="../index.html">Inicio</a><a href="../servicios/index.html">Servicios</a><a href="../repositorio/index.html">Radiografías</a><a href="../perspectivas/index.html">Perspectivas</a><a href="../contacto/index.html">Contacto</a>
+      <div class="mobile-menu__divider"><button type="button" data-report-share hidden>Compartir informe</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
+    </div>
     <div class="report-view">
-      <div class="report-view__bar">
-        <div><span>Radiografía Diagonales</span><h1 data-report-title>Informe completo</h1></div>
-        <div class="report-view__actions"><a href="../index.html">Inicio</a><button type="button" data-report-share hidden>Compartir</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
-      </div>
       <div class="report-view__state" data-report-state>Cargando el informe completo.</div>
       <iframe class="report-view__frame" data-report-frame hidden title="Informe completo" sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
     </div>
     <script src="../assets/js/radiografias-publicas.js?v=20261204-originales"></script>
     <script src="../assets/js/supabase-config.js?v=20261204-report-drop"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
+    <script>
+      const menuToggle = document.querySelector('[data-menu-toggle]');
+      const mobileMenu = document.querySelector('[data-mobile-menu]');
+      function setMenuOpen(open) {
+        menuToggle.classList.toggle('is-open', open);
+        mobileMenu.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        mobileMenu.setAttribute('aria-hidden', String(!open));
+        mobileMenu.inert = !open;
+      }
+      setMenuOpen(false);
+      menuToggle.addEventListener('click', () => setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true'));
+      mobileMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', () => setMenuOpen(false)));
+    </script>
     <script>
       (async function () {
         const params = new URLSearchParams(window.location.search);
@@ -85,39 +117,42 @@
             privateAccess();
             return;
           }
-          const title = document.querySelector("[data-report-title]");
-          title.textContent = report.titulo || "Informe completo";
-          document.title = `${title.textContent} | Consultora Diagonales`;
-          const share = document.querySelector("[data-report-share]");
+          const title = report.titulo || "Informe completo";
+          document.title = `${title} | Consultora Diagonales`;
           const shareUrl = `${config.url}/functions/v1/report-share?report=${encodeURIComponent(reportId)}`;
           const date = /^\d{4}-\d{2}-\d{2}$/.test(String(report.fecha || ""))
             ? new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${report.fecha}T12:00:00Z`))
             : "";
           const place = report.localidad || report.provincia || "";
-          const description = `Consultora Diagonales presenta «${title.textContent}»${place ? `, con foco en ${place}` : ""}${date ? ` y fecha ${date}` : ""}, para explicar actores y escenarios y apoyar decisiones con evidencia.`;
-          share.hidden = false;
-          share.addEventListener("click", async () => {
-            if (navigator.share) {
-              try { await navigator.share({ title: title.textContent, text: description, url: shareUrl }); } catch (error) { if (error?.name !== "AbortError") console.warn(error); }
-              return;
-            }
-            try {
-              await navigator.clipboard.writeText(shareUrl);
-              share.textContent = "Enlace copiado";
-            } catch (_) {
-              window.prompt("Copiá el enlace para compartir", shareUrl);
-            }
+          const description = `Consultora Diagonales presenta «${title}»${place ? `, con foco en ${place}` : ""}${date ? ` y fecha ${date}` : ""}, para explicar actores y escenarios y apoyar decisiones con evidencia.`;
+          document.querySelectorAll("[data-report-share]").forEach(share => {
+            share.hidden = false;
+            share.addEventListener("click", async () => {
+              if (navigator.share) {
+                try { await navigator.share({ title, text: description, url: shareUrl }); } catch (error) { if (error?.name !== "AbortError") console.warn(error); }
+                return;
+              }
+              try {
+                await navigator.clipboard.writeText(shareUrl);
+                share.textContent = "Enlace copiado";
+              } catch (_) {
+                window.prompt("Copiá el enlace para compartir", shareUrl);
+              }
+            });
           });
           if (report.pdf_url) {
-            const pdf = document.querySelector("[data-report-pdf]");
-            pdf.href = `${config.url}/functions/v1/report-access?report=${encodeURIComponent(reportId)}&target=pdf&download=1`;
-            pdf.hidden = false;
+            document.querySelectorAll("[data-report-pdf]").forEach(pdf => {
+              pdf.href = `${config.url}/functions/v1/report-access?report=${encodeURIComponent(reportId)}&target=pdf&download=1`;
+              pdf.hidden = false;
+            });
           }
           const frame = document.querySelector("[data-report-frame]");
           frame.src = await window.CDReportHtml.reportHtmlBlobUrl(reportId, report.html_url);
           frame.hidden = false;
-          document.querySelector("[data-report-print]").hidden = false;
-          document.querySelector("[data-report-print]").addEventListener("click", () => frame.contentWindow?.print());
+          document.querySelectorAll("[data-report-print]").forEach(print => {
+            print.hidden = false;
+            print.addEventListener("click", () => frame.contentWindow?.print());
+          });
           state.remove();
         } catch (_) {
           state.textContent = "No se pudo abrir el informe. Recargá la página para volver a intentarlo.";
