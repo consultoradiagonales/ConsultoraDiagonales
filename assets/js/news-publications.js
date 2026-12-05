@@ -648,6 +648,10 @@
 
   function renderFeatured(item, container) {
     if (!item) {
+      if (container.querySelector("[data-static-news]")) {
+        container.hidden = false;
+        return;
+      }
       container.hidden = true;
       container.innerHTML = "";
       return;
@@ -671,11 +675,12 @@
   }
 
   function renderArchive(items, container) {
+    const staticCards = [...container.querySelectorAll("[data-static-news]")].map((card) => card.outerHTML).join("");
     if (!items.length) {
-      container.innerHTML = '<div class="empty-state">Las notas publicadas aparecerán aquí.</div>';
+      container.innerHTML = staticCards || '<div class="empty-state">Las notas publicadas aparecerán aquí.</div>';
       return;
     }
-    container.innerHTML = items.map((item) => `
+    container.innerHTML = staticCards + items.map((item) => `
       <article class="news-archive-card">
         <a class="news-archive-card__image${item.imagen_url ? "" : " is-empty"}" href="${escapeAttribute(articleUrl(item.slug))}">
           ${item.imagen_url ? `<img src="${escapeAttribute(absoluteImageUrl(item))}" alt="${escapeAttribute(item.imagen_alt || item.titulo)}" loading="lazy" decoding="async" />` : "<span>Diagonales</span>"}
