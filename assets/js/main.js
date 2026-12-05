@@ -2026,7 +2026,7 @@ function sanitizeHtmlReportForViewer(html, sourceUrl) {
 
   output = output.replace(
     /src=(["'])(?:\.\/)?(?:LOGO%20consultora|LOGO consultora)\.png\1/gi,
-    `src="${siteAssets}logo-completo.png"`
+    `src="${siteAssets}logo-completo.png?v=20261204"`
   );
   output = output.replace(
     /src=(["'])(?:\.\/)?(?:XK3Y2GCMVL7G45EJEBLR462TBE|javier-milei-y-la-ministra-de-seguridad-patricia-bullrich-durante-un-acto-de-campana-foto-afp-CAWLGEFH2JFQDK2AOUMY37ZIJA)\.avif\1/gi,

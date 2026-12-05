@@ -81,12 +81,13 @@ body[data-page="home"] .site-header:not(.is-scrolled) {
 
 .brand img {
   max-width: clamp(205px, 20vw, 310px);
-  max-height: 52px;
+  max-height: 68px;
   filter: none;
 }
 
 .site-header.is-scrolled .brand-full { display: block; }
 .site-header.is-scrolled .brand-mark { display: none !important; }
+@media (max-width: 900px) { .site-header.is-scrolled .brand-mark { display: block !important; } }
 .site-header.is-scrolled .brand { min-width: 220px; }
 
 .desktop-nav { gap: clamp(.2rem, 1.15vw, 1.15rem); margin: 0; }
