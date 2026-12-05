@@ -63,7 +63,7 @@
       nav.top ul { display: flex !important; flex: 1 1 auto !important; gap: 2px !important; min-width: 0 !important; width: 100% !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; white-space: nowrap !important; scrollbar-width: thin !important; }
       nav.top a { display: inline-flex !important; align-items: center !important; min-height: 50px !important; padding: 0 12px !important; color: #0a1628 !important; font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-decoration: none !important; }
       nav.top a:hover, nav.top a.active, nav.top a[aria-current] { color: #0d6068 !important; background: #eaf7f9 !important; }
-      .sb { border: 0 !important; border-top: 2px solid #0d6068 !important; border-right: 3px solid #0d6068 !important; border-radius: 0 9px 0 0 !important; box-shadow: 5px -5px 12px rgba(4,49,74,.07) !important; }
+      .sb { border: 0 !important; border-bottom: 3px solid #0d6068 !important; border-right: 2px solid #0d6068 !important; border-radius: 0 0 9px 0 !important; box-shadow: 5px 5px 12px rgba(4,49,74,.07) !important; }
       .sb.t { border-right-color: #1bbfcc !important; }
       @media (max-width: 600px) { nav.top { padding-inline: 8px !important; } nav.top a { padding-inline: 11px !important; font-size: 13px !important; } }
     `;

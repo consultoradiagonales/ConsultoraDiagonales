@@ -24,7 +24,9 @@
       html, body { height: 100%; }
       [hidden] { display: none !important; }
       body { margin: 0; background: #fff; overflow: hidden; }
-      .report-view { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-top: 82px; }
+      .report-view { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-top: 68px; }
+      .report-sharebar { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; height: 68px; align-items: center; justify-content: space-between; padding: 0 clamp(1rem,5vw,4rem); background: rgba(246,252,252,.96); box-shadow: 0 2px 12px rgba(3,27,45,.07); backdrop-filter: blur(16px); }
+      .report-sharebar img { display: block; width: 145px; height: 58px; object-fit: contain; object-position: left center; }
       .report-view__frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
       .report-view__state { display: grid; flex: 1 1 auto; place-items: center; padding: 2rem; color: #cfe9f3; text-align: center; line-height: 1.6; }
       .report-view__state p { max-width: 560px; margin: 0; }
@@ -33,13 +35,11 @@
       .report-tools summary { display: inline-flex; align-items: center; min-height: 40px; padding: .65rem .82rem; border-radius: 999px; color: #0a1628; font: 650 .88rem/1.2 Inter, sans-serif; list-style: none; cursor: pointer; }
       .report-tools summary:hover, .report-tools[open] summary { background: #062b3c; color: #fff; }
       .report-tools summary::-webkit-details-marker { display: none; }
-      .report-tools__panel { position: absolute; top: calc(100% + .6rem); right: 0; display: grid; width: 210px; padding: .55rem; border: 1px solid #c7e3e6; border-radius: 12px; background: #f6fcfc; box-shadow: 0 12px 30px rgba(3,27,45,.12); }
-      .report-tools__panel a, .report-tools__panel button { display: block; width: 100%; padding: .7rem .8rem; border: 0; border-radius: 8px; background: none; color: #0a1628; font: 600 .88rem/1.3 Inter, sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
-      .report-tools__panel a:hover, .report-tools__panel button:hover { background: #eaf7f9; }
-      .mobile-menu button { width: 100%; min-height: 54px; border: 0; border-radius: 999px; padding: .65rem .82rem; background: none; color: #fff; font: 650 .88rem/1.3 Inter, sans-serif; text-align: left; cursor: pointer; }
-      .mobile-menu button:hover { background: #1bbfcc; color: #062b3c; }
-      .mobile-menu__divider { border-top: 1px solid rgba(255,255,255,.28); padding-top: .65rem; }
-      @media (max-width: 900px) { .report-view { padding-top: 70px; } }
+      .report-tools__panel { position: absolute; top: calc(100% + .6rem); right: 0; display: grid; width: min(340px, calc(100vw - 32px)); gap: .35rem; padding: .7rem; border: 1px solid #c7e3e6; border-radius: 12px; background: #f6fcfc; box-shadow: 0 12px 30px rgba(3,27,45,.12); }
+      .report-tools__panel a { display: block; padding: .7rem .8rem; border-radius: 8px; color: #0a1628; font: 600 .88rem/1.3 Inter, sans-serif; text-decoration: none; }
+      .report-tools__panel a:hover { background: #eaf7f9; }
+      .report-tools__url { display: block; overflow-wrap: anywhere; color: #3d4f63; font: 400 .76rem/1.45 Inter, sans-serif; }
+      @media (max-width: 600px) { .report-view { padding-top: 62px; } .report-sharebar { height: 62px; padding-inline: 12px; } .report-sharebar img { width: 125px; height: 54px; } }
     </style>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261102">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo-32.png?v=20261204">
@@ -48,21 +48,7 @@
     <link rel="stylesheet" href="/assets/css/brand-2026.css?v=20261203-transparent">
 </head>
   <body>
-    <header class="site-header is-solid" data-header>
-      <a class="brand" href="../index.html" aria-label="Consultora Diagonales">
-        <img class="brand-full" src="../assets/img/logo-completo.png?v=20261204" alt="Consultora Diagonales" />
-        <img class="brand-mark" src="../assets/img/isotipo.png?v=20261204" alt="" aria-hidden="true" />
-      </a>
-      <nav class="desktop-nav" aria-label="Navegación principal">
-        <a href="../index.html">Inicio</a><a href="../servicios/index.html">Servicios</a><a class="is-active" href="../repositorio/index.html">Radiografías</a><a href="../perspectivas/index.html">Perspectivas</a><a href="../contacto/index.html">Contacto</a>
-        <details class="report-tools"><summary>Informe</summary><div class="report-tools__panel"><button type="button" data-report-share hidden>Compartir</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div></details>
-      </nav>
-      <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
-    </header>
-    <div class="mobile-menu" data-mobile-menu aria-hidden="true">
-      <a href="../index.html">Inicio</a><a href="../servicios/index.html">Servicios</a><a href="../repositorio/index.html">Radiografías</a><a href="../perspectivas/index.html">Perspectivas</a><a href="../contacto/index.html">Contacto</a>
-      <div class="mobile-menu__divider"><button type="button" data-report-share hidden>Compartir informe</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
-    </div>
+    <header class="report-sharebar"><a href="#" aria-label="Consultora Diagonales"><img src="../assets/img/logo-completo.png?v=20261204" alt="Consultora Diagonales" /></a><details class="report-tools"><summary>COMPARTIR</summary><div class="report-tools__panel"><a data-report-html-share href="#" target="_blank" rel="noopener"><strong>HTML · lectura en la consultora</strong><span class="report-tools__url" data-report-html-url></span></a></div></details></header>
     <div class="report-view">
       <div class="report-view__state" data-report-state>Cargando el informe completo.</div>
       <iframe class="report-view__frame" data-report-frame hidden title="Informe completo" sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
@@ -70,21 +56,6 @@
     <script src="../assets/js/radiografias-publicas.js?v=20261204-originales"></script>
     <script src="../assets/js/supabase-config.js?v=20261204-report-drop"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
-    <script>
-      const menuToggle = document.querySelector('[data-menu-toggle]');
-      const mobileMenu = document.querySelector('[data-mobile-menu]');
-      function setMenuOpen(open) {
-        menuToggle.classList.toggle('is-open', open);
-        mobileMenu.classList.toggle('is-open', open);
-        menuToggle.setAttribute('aria-expanded', String(open));
-        menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-        mobileMenu.setAttribute('aria-hidden', String(!open));
-        mobileMenu.inert = !open;
-      }
-      setMenuOpen(false);
-      menuToggle.addEventListener('click', () => setMenuOpen(menuToggle.getAttribute('aria-expanded') !== 'true'));
-      mobileMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', () => setMenuOpen(false)));
-    </script>
     <script>
       (async function () {
         const params = new URLSearchParams(window.location.search);
@@ -119,40 +90,18 @@
           }
           const title = report.titulo || "Informe completo";
           document.title = `${title} | Consultora Diagonales`;
-          const shareUrl = `${config.url}/functions/v1/report-share?report=${encodeURIComponent(reportId)}`;
+          const shareUrl = new URL(`/radiografias/ver.html?report=${encodeURIComponent(reportId)}`, window.location.origin).href;
           const date = /^\d{4}-\d{2}-\d{2}$/.test(String(report.fecha || ""))
             ? new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${report.fecha}T12:00:00Z`))
             : "";
           const place = report.localidad || report.provincia || "";
           const description = `Consultora Diagonales presenta «${title}»${place ? `, con foco en ${place}` : ""}${date ? ` y fecha ${date}` : ""}, para explicar actores y escenarios y apoyar decisiones con evidencia.`;
-          document.querySelectorAll("[data-report-share]").forEach(share => {
-            share.hidden = false;
-            share.addEventListener("click", async () => {
-              if (navigator.share) {
-                try { await navigator.share({ title, text: description, url: shareUrl }); } catch (error) { if (error?.name !== "AbortError") console.warn(error); }
-                return;
-              }
-              try {
-                await navigator.clipboard.writeText(shareUrl);
-                share.textContent = "Enlace copiado";
-              } catch (_) {
-                window.prompt("Copiá el enlace para compartir", shareUrl);
-              }
-            });
-          });
-          if (report.pdf_url) {
-            document.querySelectorAll("[data-report-pdf]").forEach(pdf => {
-              pdf.href = `${config.url}/functions/v1/report-access?report=${encodeURIComponent(reportId)}&target=pdf&download=1`;
-              pdf.hidden = false;
-            });
-          }
+          const htmlShare = document.querySelector("[data-report-html-share]");
+          htmlShare.href = shareUrl;
+          document.querySelector("[data-report-html-url]").textContent = shareUrl;
           const frame = document.querySelector("[data-report-frame]");
           frame.src = await window.CDReportHtml.reportHtmlBlobUrl(reportId, report.html_url);
           frame.hidden = false;
-          document.querySelectorAll("[data-report-print]").forEach(print => {
-            print.hidden = false;
-            print.addEventListener("click", () => frame.contentWindow?.print());
-          });
           state.remove();
         } catch (_) {
           state.textContent = "No se pudo abrir el informe. Recargá la página para volver a intentarlo.";

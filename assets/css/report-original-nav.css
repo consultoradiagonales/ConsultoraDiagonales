@@ -11,6 +11,6 @@
 body > nav.top, body > header.top { top: 82px !important; }
 nav.top .brand { display: none !important; }
 nav.top ul { min-width: 0 !important; margin-left: 0 !important; overflow-x: auto !important; }
-.sb { border: 0 !important; border-top: 2px solid #0d6068 !important; border-right: 3px solid #0d6068 !important; border-radius: 0 9px 0 0 !important; box-shadow: 5px -5px 12px rgba(4,49,74,.07) !important; }
+.sb { border: 0 !important; border-bottom: 3px solid #0d6068 !important; border-right: 2px solid #0d6068 !important; border-radius: 0 0 9px 0 !important; box-shadow: 5px 5px 12px rgba(4,49,74,.07) !important; }
 .sb.t { border-right-color: #1bbfcc !important; }
 @media (max-width: 900px) { .cd-site-bar__inner { height: 70px; padding: 0 16px; } .cd-site-bar__brand img { width: 130px; } .cd-site-bar__nav { display: none; } .cd-site-bar__toggle { display: block; } .cd-site-bar__mobile.is-open { display: grid; position: absolute; top: 70px; left: 0; right: 0; gap: 3px; padding: 12px 16px 20px; background: #062b3c; box-shadow: 0 18px 30px rgba(3,27,45,.18); } .cd-site-bar__mobile a { color: #fff; min-height: 48px; } .cd-site-bar__mobile a:hover { color: #0a1628; background: #1bbfcc; } body > nav.top, body > header.top { top: 70px !important; } }
