@@ -84,7 +84,7 @@
     let url = repositoryUrl("website_share", title);
     if (!privateReport && publicPage?.html) {
       url = new URL(publicPage.html, window.location.origin).href;
-    } else if (!privateReport && report?.id && String(report.storage_path || "").startsWith("admin/")) {
+    } else if (!privateReport && report?.id && report.html_url && String(report.storage_path || "").startsWith("admin/")) {
       const base = window.CD_SUPABASE?.url;
       if (base) url = `${base}/functions/v1/report-share?report=${encodeURIComponent(report.id)}`;
     } else if (!privateReport && (reportLink || card.dataset.graphsUrl)) {
