@@ -10,11 +10,11 @@
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';
     doc.head.append(robots);
-    const imageReplacements = { 'LOGO consultora.png': 'logo-completo.png', 'drCdm1JPm_720x0__1.jpg': 'drCdm1JPm_720x0__1.jpg' };
+    const imageReplacements = { 'LOGO consultora.png': 'logo-completo.png?v=20261204', 'drCdm1JPm_720x0__1.jpg': 'drCdm1JPm_720x0__1.jpg' };
     doc.querySelectorAll('img[src]').forEach(img => {
       const value = img.getAttribute('src');
       if (/^(?:Isotipo )?Consultora Diagonales$/i.test(img.alt.trim()) || /(?:logo-completo|isotipo|LOGO(?:%20| )consultora)\.png(?:\?|$)/i.test(value)) {
-        img.src = `${assetsOrigin}/assets/img/logo-completo.png?v=20261203`;
+        img.src = `${assetsOrigin}/assets/img/logo-completo.png?v=20261204`;
         img.removeAttribute('srcset');
         return;
       }
@@ -29,7 +29,7 @@
     doc.head.append(brandStyle);
     const brandIcon = doc.createElement('link');
     brandIcon.rel = 'icon';
-    brandIcon.href = `${assetsOrigin}/assets/img/logo-32.png?v=20261203`;
+    brandIcon.href = `${assetsOrigin}/assets/img/logo-32.png?v=20261204`;
     doc.head.append(brandIcon);
     if (!doc.querySelector('meta[name="viewport"]')) {
       const viewport = doc.createElement('meta');

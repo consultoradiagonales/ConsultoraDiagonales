@@ -78,7 +78,7 @@ input {
 
 .brand img {
   display: block;
-  max-height: 60px;
+  max-height: 68px;
   max-width: clamp(220px, 25vw, 420px);
   object-fit: contain;
   filter: drop-shadow(0 8px 16px rgba(2, 18, 31, 0.24));
@@ -240,7 +240,7 @@ input {
   left: clamp(1.35rem, 5vw, 3.5rem);
   width: min(58vw, 250px);
   height: 56px;
-  background: url("../img/logo-completo.png") left center / contain no-repeat;
+  background: url("../img/logo-completo.png?v=20261204") left center / contain no-repeat;
   filter: drop-shadow(0 8px 18px rgba(2, 18, 31, 0.22));
 }
 
@@ -2256,8 +2256,8 @@ table {
 
   .brand {
     flex: 0 0 auto;
-    min-width: clamp(72px, 21vw, 92px);
-    width: clamp(72px, 21vw, 92px);
+    min-width: clamp(105px, 29vw, 125px);
+    width: clamp(105px, 29vw, 125px);
     height: 60px;
     justify-content: flex-start;
   }
@@ -2269,10 +2269,10 @@ table {
 
   .brand-mark {
     display: block !important;
-    width: clamp(46px, 13vw, 58px);
+    width: clamp(100px, 28vw, 115px);
     height: auto;
-    aspect-ratio: 1 / 1;
-    max-height: 58px;
+    aspect-ratio: 3 / 2;
+    max-height: 70px;
     object-fit: contain;
   }
 
@@ -2283,7 +2283,7 @@ table {
   }
 
   .site-header.is-scrolled .brand {
-    min-width: clamp(72px, 21vw, 92px);
+    min-width: clamp(105px, 29vw, 125px);
   }
 
   .desktop-nav a::after {

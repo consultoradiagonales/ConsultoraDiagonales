@@ -2093,14 +2093,14 @@ function sanitizeHtmlReportForViewer(html, sourceUrl) {
 
   output = output.replace(/<img\b[^>]*>/gi, (tag) => {
     if (!/alt=["'](?:Isotipo )?Consultora Diagonales["']/i.test(tag) && !/(?:logo-completo|isotipo|LOGO(?:%20| )consultora)\.png/i.test(tag)) return tag;
-    return tag.replace(/\s+srcset=(["'])[^"']*\1/gi, '').replace(/src=(["'])[^"']*\1/i, `src="${siteAssets}logo-completo.png?v=20261203"`);
+    return tag.replace(/\s+srcset=(["'])[^"']*\1/gi, '').replace(/src=(["'])[^"']*\1/i, `src="${siteAssets}logo-completo.png?v=20261204"`);
   });
   output = output.replace(/<link\b[^>]*rel=["'](?:shortcut icon|icon|apple-touch-icon)["'][^>]*>/gi, '');
-  output = output.replace(/<\/head>/i, `<link rel="icon" href="${siteAssets}logo-32.png?v=20261203"><link rel="stylesheet" href="${new URL('/assets/css/brand-2026.css?v=20261203-transparent', window.location.origin).href}"></head>`);
+  output = output.replace(/<\/head>/i, `<link rel="icon" href="${siteAssets}logo-32.png?v=20261204"><link rel="stylesheet" href="${new URL('/assets/css/brand-2026.css?v=20261203-transparent', window.location.origin).href}"></head>`);
 
   output = output.replace(
     /src=(["'])(?:\.\/)?(?:LOGO%20consultora|LOGO consultora)\.png\1/gi,
-    `src="${siteAssets}logo-completo.png"`
+    `src="${siteAssets}logo-completo.png?v=20261204"`
   );
   output = output.replace(
     /src=(["'])(?:\.\/)?(?:XK3Y2GCMVL7G45EJEBLR462TBE|javier-milei-y-la-ministra-de-seguridad-patricia-bullrich-durante-un-acto-de-campana-foto-afp-CAWLGEFH2JFQDK2AOUMY37ZIJA)\.avif\1/gi,
