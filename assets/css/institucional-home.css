@@ -1,0 +1,85 @@
+.home-institucional-band {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(130, 218, 226, .23);
+  color: #f3fcfd;
+  background: radial-gradient(circle at 76% 47%, rgba(0, 177, 189, .17), transparent 37%), #071e2d;
+}
+
+.home-institucional-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 7rem);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+
+.home-institucional-copy { max-width: 34rem; }
+.home-institucional-copy .eyebrow { color: #53d8dc; }
+.home-institucional-copy h2 {
+  max-width: 16ch;
+  margin: 1.25rem 0 1.5rem;
+  font-size: clamp(20pt, 3vw, 24pt);
+  font-weight: 750;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.home-institucional-copy > p:not(.eyebrow) {
+  max-width: 55ch;
+  color: #d2e6e9;
+  font-size: 12pt;
+  line-height: 1.75;
+}
+.home-institucional-copy .secondary-link {
+  margin-top: 2rem;
+  border-color: rgba(211, 240, 242, .65);
+  color: #f3fcfd;
+}
+.home-institucional-copy .secondary-link:hover,
+.home-institucional-copy .secondary-link:focus-visible {
+  border-color: #53d8dc;
+  color: #071e2d;
+  background: #53d8dc;
+}
+
+.home-institucional-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid rgba(153, 215, 221, .2);
+  background: linear-gradient(145deg, rgba(230, 251, 252, .06), rgba(230, 251, 252, .01));
+}
+.home-institucional-screen {
+  width: min(100%, 360px);
+  background: #061520;
+}
+.home-institucional-screen video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: #061520;
+}
+.home-institucional-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 360px;
+  margin: 1rem 0 0;
+  color: #b9d7dd;
+  font-size: 12pt;
+  line-height: 1.45;
+}
+
+@media (max-width: 800px) {
+  .home-institucional-layout { grid-template-columns: 1fr; }
+  .home-institucional-copy { max-width: 40rem; }
+  .home-institucional-stage { width: 100%; max-width: 560px; justify-self: center; }
+}
+
+@media (max-width: 420px) {
+  .home-institucional-caption { flex-direction: column; gap: .15rem; }
+}
