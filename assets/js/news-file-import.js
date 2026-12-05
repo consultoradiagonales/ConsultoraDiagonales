@@ -23,33 +23,63 @@
   }
 
   function linkText(element) {
-    let result = "";
-    for (const node of element.childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) result += node.textContent;
-      else if (node.nodeType === Node.ELEMENT_NODE) {
-        const child = node;
-        if (child.tagName === "BR") result += " ";
-        else if (child.tagName === "A") {
-          const label = normalize(child.textContent);
-          const url = child.getAttribute("href") || "";
-          result += /^https?:\/\/[^\s)]+$/i.test(url) && label ? `[${label}](${url})` : label;
-        } else result += linkText(child);
-      }
+    return normalize(wrapInline(element, inlineText(element)));
+  }
+
+  function inlineText(element) {
+    return [...element.childNodes].map((node) => {
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+      if (node.nodeType !== Node.ELEMENT_NODE) return "";
+      if (node.tagName === "BR") return " ";
+      return wrapInline(node, inlineText(node));
+    }).join("");
+  }
+
+  function wrapInline(element, content) {
+    if (element.tagName === "A") {
+      const url = element.getAttribute("href") || "";
+      return /^https?:\/\/[^\s)]+$/i.test(url) && content ? `[${content}](${url})` : content;
     }
-    return normalize(result);
+    if (["STRONG", "B"].includes(element.tagName)) return `**${content}**`;
+    if (element.tagName === "MARK") return `==${content}==`;
+    if (["EM", "I"].includes(element.tagName)) return `*${content}*`;
+    return content;
+  }
+
+  function imageSource(image) {
+    return image?.currentSrc || image?.getAttribute("src") || "";
+  }
+
+  function imageMetadata(image, figure, title) {
+    const source = imageSource(image);
+    if (!source) return null;
+    const metadata = {
+      alt: normalize(image.getAttribute("alt") || title),
+      caption: normalize(figure?.querySelector("figcaption")?.textContent || ""),
+    };
+    if (/^data:image\/(?:png|jpeg|webp|avif);base64,/i.test(source)) return { ...metadata, dataUrl: source };
+    if (/^data:/i.test(source)) return { ...metadata, unresolved: "imagen incrustada en un formato no admitido" };
+    if (/^https:\/\//i.test(source) || source.startsWith("//") || source.startsWith("/")) {
+      return { ...metadata, url: new URL(source, window.location.origin).href };
+    }
+    return { ...metadata, unresolved: source };
   }
 
   function htmlContent(source, filename) {
     const doc = new DOMParser().parseFromString(source, "text/html");
-    doc.querySelectorAll("script,style,noscript,nav,aside,footer,form,button,iframe,video,svg,figure").forEach((node) => node.remove());
+    doc.querySelectorAll("script,style,noscript,nav,aside,form,button,iframe,video,svg,.news-share-tools,.news-comments").forEach((node) => node.remove());
     const root = doc.querySelector("article.news-article, article, main") || doc.body;
     const headline = normalize(root.querySelector("h1")?.textContent || doc.title.split("|")[0] || documentTitle(filename));
     const deck = normalize(doc.querySelector('meta[name="description"]')?.content || root.querySelector(".news-article__header > p, .deck, .subtitulo")?.textContent || "");
-    const body = root.querySelector(".news-article__body") || root;
+    const body = root.querySelector(".article-body, .news-article__body") || root;
     const blocks = [];
+    const coverFigure = root.querySelector("figure.cover, figure.news-article__cover, .news-article__image, [data-news-cover]");
+    const coverImage = coverFigure?.querySelector("img") || (coverFigure?.tagName === "IMG" ? coverFigure : null);
+    const cover = imageMetadata(coverImage, coverFigure, headline);
+    const unresolvedImages = [];
     const visit = (parent) => {
       for (const child of parent.children) {
-        if (child.matches("header, .news-share-tools, .news-complete-report")) continue;
+        if (child.matches("header, .news-share-tools, .news-complete-report, .report-cta, .engagement, figure.cover, figure.news-article__cover, .news-article__image, [data-news-cover]")) continue;
         const tag = child.tagName;
         if (tag === "H1") continue;
         if (["H2", "H3", "H4"].includes(tag)) {
@@ -58,14 +88,36 @@
         } else if (tag === "BLOCKQUOTE") {
           const text = linkText(child);
           if (text) blocks.push({ type: "quote", text });
-        } else if (["P", "LI", "PRE"].includes(tag)) {
+        } else if (tag === "TABLE") {
+          const headers = [...child.querySelectorAll("thead th")].map((cell) => linkText(cell));
+          const rows = [...child.querySelectorAll("tbody tr")].map((row) => [...row.querySelectorAll("th, td")].map((cell) => linkText(cell)));
+          if (!headers.length) {
+            const firstRow = rows.shift();
+            if (firstRow) headers.push(...firstRow);
+          }
+          if (headers.length && rows.length) blocks.push({ type: "table", headers, rows });
+        } else if (tag === "OL" || tag === "UL") {
+          const items = [...child.children].filter((item) => item.tagName === "LI").map((item) => linkText(item)).filter(Boolean);
+          if (items.length) blocks.push({ type: "list", ordered: tag === "OL", items });
+        } else if (tag === "FIGURE" || tag === "IMG") {
+          const image = tag === "IMG" ? child : child.querySelector("img");
+          const metadata = imageMetadata(image, tag === "FIGURE" ? child : null, headline);
+          if (metadata?.unresolved) unresolvedImages.push(metadata.unresolved);
+          else if (metadata) blocks.push({ type: "image", ...metadata });
+        } else if (["P", "PRE"].includes(tag)) {
           const text = linkText(child);
-          if (text) blocks.push({ type: "paragraph", text: tag === "LI" ? `• ${text}` : text });
+          if (text) blocks.push({ type: "paragraph", text });
         } else visit(child);
       }
     };
     visit(body);
-    return { title: headline, description: deck || blocks.find((block) => block.type === "paragraph" && block.text.length >= 40)?.text || "", blocks };
+    const reportCta = root.querySelector(".report-cta, .news-complete-report");
+    reportCta?.querySelectorAll("h2, h3, p, a").forEach((node) => {
+      if (node.tagName === "A" && node.closest("p")) return;
+      const text = linkText(node);
+      if (text) blocks.push({ type: node.matches("h2, h3") ? "heading" : "paragraph", text });
+    });
+    return { title: headline, description: deck || blocks.find((block) => block.type === "paragraph" && block.text.length >= 40)?.text || "", blocks, cover, unresolvedImages };
   }
 
   function markdownContent(source, filename) {
@@ -166,6 +218,25 @@
   function sizedBlocks(blocks) {
     const result = [];
     for (const block of blocks) {
+      if (block.type === "image") {
+        if (block.file || block.url) result.push(block);
+        continue;
+      }
+      if (block.type === "list") {
+        const items = (block.items || []).map(normalize).filter(Boolean);
+        if (items.length > 100 || items.some((item) => item.length > 2_000)) throw new Error("Una lista supera los límites de carga admitidos.");
+        if (items.length) result.push({ type: "list", ordered: Boolean(block.ordered), items });
+        continue;
+      }
+      if (block.type === "table") {
+        const headers = (block.headers || []).map(normalize);
+        const rows = (block.rows || []).map((row) => row.map(normalize));
+        if (headers.length > 12 || rows.length > 100 || headers.some((cell) => cell.length > 200) || rows.some((row) => row.length !== headers.length || row.some((cell) => cell.length > 2_000))) {
+          throw new Error("Una tabla supera los límites admitidos (12 columnas, 100 filas y celdas acotadas). No se importó para evitar perder datos.");
+        }
+        if (headers.length && rows.length) result.push({ type: "table", headers, rows });
+        continue;
+      }
       const max = block.type === "heading" ? 220 : block.type === "quote" ? 1200 : 16000;
       const text = normalize(block.text);
       if (!text) continue;
@@ -176,7 +247,7 @@
     }
     if (!result.length) throw new Error("El archivo no contiene texto seleccionable. Si es un PDF escaneado, convertí primero su texto mediante OCR.");
     if (result.length <= 80) return result;
-    const total = result.reduce((sum, block) => sum + block.text.length, 0);
+    const total = result.reduce((sum, block) => sum + String(block.text || JSON.stringify(block)).length, 0);
     const target = Math.max(1600, Math.ceil(total / 65));
     const compact = [];
     for (const block of result) {
@@ -198,10 +269,33 @@
     const result = extension === "html" || extension === "htm"
       ? htmlContent(await file.text(), file.name)
       : extension === "pdf" ? await pdfContent(file) : await officeContent(file);
+    if (result.unresolvedImages?.length) {
+      throw new Error(`El documento contiene imágenes que no se pueden recuperar (${result.unresolvedImages.slice(0, 3).join(", ")}). Incrustalas en el HTML o usá direcciones HTTPS antes de importarlo.`);
+    }
+    const toImageFile = async (dataUrl, filenameBase) => {
+      const blob = await (await fetch(dataUrl)).blob();
+      const extensionByMime = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+      const extension = extensionByMime[blob.type];
+      if (!extension) throw new Error("Una imagen incrustada tiene un formato no compatible.");
+      if (blob.size > 10 * 1024 * 1024) throw new Error("Una imagen supera el límite de 10 MB.");
+      return new File([blob], `${filenameBase}.${extension}`, { type: blob.type });
+    };
+    if (result.cover?.dataUrl) {
+      result.cover.file = await toImageFile(result.cover.dataUrl, "portada-importada");
+      delete result.cover.dataUrl;
+    }
+    for (const [index, block] of result.blocks.entries()) {
+      if (block.type === "image" && block.dataUrl) {
+        block.file = await toImageFile(block.dataUrl, `imagen-${index + 1}`);
+        delete block.dataUrl;
+      }
+    }
     const blocks = sizedBlocks(result.blocks);
     window.CDNewsImport.apply(blocks, result);
     input.value = "";
-    show(`${file.name}: publicando en Perspectivas y en la última nota del inicio…`, "success");
+    show(result.cover?.unresolved
+      ? `${file.name}: contenido importado para revisar. No se pudo recuperar la portada (${result.cover.unresolved}); seleccioná el archivo en el editor antes de guardar.`
+      : `${file.name}: importado para revisar. Verificá formato y portada; después guardá el borrador o publicalo desde el editor.`, result.cover?.unresolved ? "error" : "success");
   }
 
   zone.addEventListener("click", (event) => { if (event.target !== input) input.click(); });

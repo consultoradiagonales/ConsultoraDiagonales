@@ -91,6 +91,30 @@ function normalizeContent(value: unknown, allowIncomplete = false) {
       if (!text && !allowIncomplete) throw new Error(`La cita ${index + 1} está vacía.`);
       return { type, text, ...(cite ? { cite } : {}) };
     }
+    if (type === "list") {
+      const ordered = Boolean(block.ordered);
+      const rawItems = Array.isArray(block.items) ? block.items : [];
+      if (rawItems.length > 100 || rawItems.some((item) => String(item || "").length > 2_000)) {
+        throw new Error(`La lista ${index + 1} supera los límites admitidos.`);
+      }
+      const items = rawItems.map((item) => cleanText(item, 2_000)).filter(Boolean);
+      if (!items.length && !allowIncomplete) throw new Error(`La lista ${index + 1} está vacía.`);
+      return { type, ordered, items };
+    }
+    if (type === "table") {
+      const rawHeaders = Array.isArray(block.headers) ? block.headers : [];
+      const rawRows = Array.isArray(block.rows) ? block.rows : [];
+      if (rawHeaders.length > 12 || rawRows.length > 100 || rawHeaders.some((cell) => String(cell || "").length > 200)) {
+        throw new Error(`La tabla ${index + 1} supera los límites admitidos.`);
+      }
+      if (rawRows.some((row) => !Array.isArray(row) || row.length !== rawHeaders.length || row.some((cell) => String(cell || "").length > 2_000))) {
+        throw new Error(`La tabla ${index + 1} tiene filas incompletas o celdas demasiado extensas.`);
+      }
+      const headers = rawHeaders.map((item) => cleanText(item, 200));
+      const rows = rawRows.map((row) => row.map((cell) => cleanText(cell, 2_000)));
+      if ((!headers.length || !rows.length) && !allowIncomplete) throw new Error(`La tabla ${index + 1} necesita encabezados y filas.`);
+      return { type, headers, rows };
+    }
     if (type === "image") {
       const url = safeHttpsUrl(block.url);
       const alt = cleanText(block.alt, 300);
@@ -110,8 +134,15 @@ function normalizeContent(value: unknown, allowIncomplete = false) {
 
 function plainTextFromContent(content: Array<JsonRecord>) {
   return content
-    .filter((block) => ["paragraph", "heading", "quote"].includes(String(block.type)))
-    .map((block) => String(block.text || ""))
+    .map((block) => {
+      if (["paragraph", "heading", "quote"].includes(String(block.type))) return String(block.text || "");
+      if (block.type === "list" && Array.isArray(block.items)) return block.items.map(String).join("\n");
+      if (block.type === "table" && Array.isArray(block.headers) && Array.isArray(block.rows)) {
+        return [block.headers, ...block.rows].map((row) => Array.isArray(row) ? row.map(String).join(" | ") : "").join("\n");
+      }
+      return "";
+    })
+    .filter(Boolean)
     .join("\n\n")
     .slice(0, 12_000);
 }

@@ -13,12 +13,15 @@
     "updated_at": "2026-12-05T12:00:00-03:00",
     "autor": "Consultora Diagonales",
     "lectura_minutos": 8,
+    "radiografia_id": "810a9f12-686e-47fe-826e-240f13813dd7",
+    "report_url": "https://consultoradiagonales.com.ar/radiografias/ver.html?report=810a9f12-686e-47fe-826e-240f13813dd7&title=Peronismo+opositor+rumbo+a+2027",
     "imagen_url": "/assets/img/noticias/kicillof-interna-peronista-2027/portada-16x9.webp",
     "imagen_alt": "Axel Kicillof y dirigentes peronistas, imagen de portada de la nota sobre la interna presidencial de 2027.",
+    "imagen_epigrafe": "Imagen de portada de la nota sobre la interna peronista rumbo a 2027.",
     "seo_title": "Axel Kicillof lidera la interna peronista rumbo a 2027",
-    "seo_description": "El gobernador bonaerense obtuvo el 47,5% entre afines al peronismo. Qué muestran los balotajes frente a Milei y qué acuerdos pesan en la interna."
-  },
-  {
+    "seo_description": "El gobernador bonaerense obtuvo el 47,5% entre afines al peronismo. Qué muestran los balotajes frente a Milei y qué acuerdos pesan en la interna.",
+    "seo_keywords": ["Axel Kicillof", "interna peronista 2027", "peronismo opositor", "elecciones presidenciales 2027", "Sergio Massa", "Cristina Kirchner", "encuestas Argentina", "Consultora Diagonales"]
+  },  {
     "id": "editorial-bullrich-milei-votos-20261128",
     "slug": "milei-bullrich-votos-senado-paso-elecciones-2027",
     "canonical_path": "/perspectivas/milei-bullrich-votos-senado-paso-elecciones-2027.html",

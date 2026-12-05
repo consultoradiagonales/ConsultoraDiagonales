@@ -112,13 +112,16 @@
   }
 
   function blockText(item) {
-    return Array.isArray(item?.contenido)
-      ? item.contenido
-        .filter((block) => ["paragraph", "heading", "quote"].includes(String(block?.type || "")))
-        .map((block) => String(block?.text || ""))
-        .join(" ")
-        .slice(0, 12_000)
-      : String(item?.cuerpo || "").slice(0, 12_000);
+    if (!Array.isArray(item?.contenido)) return String(item?.cuerpo || "").slice(0, 12_000);
+    return item.contenido.map((block) => {
+      const type = String(block?.type || "");
+      if (["paragraph", "heading", "quote"].includes(type)) return String(block?.text || "");
+      if (type === "list" && Array.isArray(block.items)) return block.items.map(String).join(" ");
+      if (type === "table" && Array.isArray(block.headers) && Array.isArray(block.rows)) {
+        return [block.headers, ...block.rows].map((row) => Array.isArray(row) ? row.map(String).join(" ") : "").join(" ");
+      }
+      return "";
+    }).filter(Boolean).join(" ").slice(0, 12_000);
   }
 
   function updateArticleSeo(item) {
@@ -197,12 +200,12 @@
   }
 
   function appendBoldText(target, value) {
-    const pattern = /\*\*([^*\n]+)\*\*|==([^=\n]+)==/g;
+    const pattern = /==([^=\n]+)==|\*\*([^*\n]+)\*\*|(?<!\*)\*([^*\n]+)\*(?!\*)/g;
     let cursor = 0;
     for (const match of String(value || '').matchAll(pattern)) {
       target.append(document.createTextNode(value.slice(cursor, match.index)));
-      const emphasis = document.createElement(match[1] ? 'strong' : 'mark');
-      emphasis.textContent = match[1] || match[2];
+      const emphasis = document.createElement(match[1] ? 'mark' : match[2] ? 'strong' : 'em');
+      appendBoldText(emphasis, match[1] || match[2] || match[3]);
       target.append(emphasis);
       cursor = match.index + match[0].length;
     }
@@ -265,12 +268,12 @@
       const type = String(block?.type || "");
       if (type === "heading") {
         const heading = document.createElement("h2");
-        heading.textContent = String(block.text || "");
+        appendLinkedText(heading, String(block.text || ""));
         target.append(heading);
       } else if (type === "quote") {
         const quote = document.createElement("blockquote");
         quote.className = "news-article__quote";
-        quote.textContent = String(block.text || "");
+        appendLinkedText(quote, String(block.text || ""));
         if (block.cite) {
           const cite = document.createElement("cite");
           cite.textContent = String(block.cite);
@@ -311,6 +314,45 @@
           figure.append(caption);
         }
         target.append(figure);
+      } else if (type === "list") {
+        const list = document.createElement(block.ordered ? "ol" : "ul");
+        list.className = "news-article__list";
+        (Array.isArray(block.items) ? block.items : []).forEach((value) => {
+          const item = document.createElement("li");
+          appendLinkedText(item, String(value || ""));
+          list.append(item);
+        });
+        if (list.children.length) target.append(list);
+      } else if (type === "table") {
+        const headers = Array.isArray(block.headers) ? block.headers : [];
+        const rows = Array.isArray(block.rows) ? block.rows : [];
+        if (!headers.length) return;
+        const wrap = document.createElement("div");
+        wrap.className = "news-article__table-scroll";
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headingRow = document.createElement("tr");
+        headers.forEach((value) => {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          appendLinkedText(cell, String(value || ""));
+          headingRow.append(cell);
+        });
+        thead.append(headingRow);
+        table.append(thead);
+        const tbody = document.createElement("tbody");
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+          headers.forEach((_, index) => {
+            const cell = document.createElement("td");
+            appendLinkedText(cell, String(row?.[index] || ""));
+            tr.append(cell);
+          });
+          tbody.append(tr);
+        });
+        table.append(tbody);
+        wrap.append(table);
+        target.append(wrap);
       } else if (type === "embed") {
         target.append(renderEmbed(block));
       } else if (type === "paragraph") {
@@ -704,7 +746,14 @@
     try {
       if (featured) renderFeatured(await featuredNews(), featured);
       if (archive) renderArchive(await archivedNews(), archive);
-      if (article) renderArticle(await articleBySlug(currentSlug(article)), article);
+      if (article) {
+        const item = await articleBySlug(currentSlug(article));
+        if (item?.source_file && item.canonical_path && new URL(item.canonical_path, window.location.origin).pathname !== window.location.pathname) {
+          window.location.replace(articleUrl(item.slug));
+          return;
+        }
+        renderArticle(item, article);
+      }
     } catch (_) {
       if (featured) { featured.hidden = true; featured.innerHTML = ""; }
       if (archive) archive.innerHTML = '<div class="empty-state">No se pudieron cargar las noticias.</div>';
