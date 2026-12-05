@@ -5,7 +5,7 @@
   const count = document.querySelector("[data-news-import-count]");
   if (!zone || !input || !status) return;
 
-  const supported = new Set(["html", "htm", "pdf", "doc", "docx"]);
+  const supported = new Set(["html", "htm"]);
   let officePromise;
   let pdfPromise;
 
@@ -192,7 +192,7 @@
   async function importFile(file) {
     if (!file) return;
     const extension = file.name.split(".").pop().toLowerCase();
-    if (!supported.has(extension)) throw new Error("Elegí un archivo HTML, PDF, DOC o DOCX.");
+    if (!supported.has(extension)) throw new Error("Elegí un archivo HTML listo para publicar.");
     if (file.size > 25 * 1024 * 1024) throw new Error("El archivo supera 25 MB.");
     show(`Procesando ${file.name}…`);
     const result = extension === "html" || extension === "htm"
@@ -201,7 +201,7 @@
     const blocks = sizedBlocks(result.blocks);
     window.CDNewsImport.apply(blocks, result);
     input.value = "";
-    show(`${file.name} importado: ${blocks.length} bloques. Revisá la vista previa y cargá la foto de portada por separado.`, "success");
+    show(`${file.name}: publicando en Perspectivas y en la última nota del inicio…`, "success");
   }
 
   zone.addEventListener("click", (event) => { if (event.target !== input) input.click(); });

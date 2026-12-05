@@ -451,3 +451,18 @@
   .news-editor-block > header > div:last-child { flex-wrap: wrap; }
   .news-editor-preview__canvas { padding: 0.85rem; }
 }
+
+/* Carga directa de HTML ya maquetado. */
+.admin-news-editor .admin-news-editor__heading,
+.admin-news-editor .news-editor-section__heading,
+.admin-news-editor .news-editor-section:nth-of-type(1),
+.admin-news-editor .news-editor-section:nth-of-type(2),
+.admin-news-editor .news-editor-section:nth-of-type(4),
+.admin-news-editor .news-import-details,
+.admin-news-editor .news-editor-actions,
+.admin-news-editor .news-editor-preview,
+.admin-news-editor .admin-news-library { display: none !important; }
+.admin-news-editor .news-editor-layout { display: block; }
+.admin-news-editor .news-editor-workspace { width: min(100%, 900px); margin-inline: auto; }
+.admin-news-editor .news-file-dropzone { min-height: 280px; border-radius: 18px; }
+.admin-news-editor .news-file-import-status:empty { display: none; }
