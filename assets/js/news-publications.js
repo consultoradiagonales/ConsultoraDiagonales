@@ -9,7 +9,7 @@
 
   function publishedFileNotes() {
     if (!fileNotesPromise) {
-      fileNotesPromise = fetch('/assets/data/editorial-notes.json?v=20261128-paso')
+      fileNotesPromise = fetch('/assets/data/editorial-notes.json?v=20261205-kicillof')
         .then((response) => response.ok ? response.json() : [])
         .then((items) => {
           fileNotes = Array.isArray(items) ? items.filter((item) => ['featured', 'archived'].includes(item.estado)) : [];
