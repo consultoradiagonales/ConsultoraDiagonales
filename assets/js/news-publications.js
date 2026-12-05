@@ -717,7 +717,10 @@
   }
 
   function renderArchive(items, container) {
-    const staticCards = [...container.querySelectorAll("[data-static-news]")].map((card) => card.outerHTML).join("");
+    const dynamicUrls = new Set(items.map((item) => new URL(articleUrl(item.slug), window.location.origin).href));
+    const staticCards = [...container.querySelectorAll("[data-static-news]")]
+      .filter((card) => !dynamicUrls.has(card.querySelector("a[href]")?.href))
+      .map((card) => card.outerHTML).join("");
     if (!items.length) {
       container.innerHTML = staticCards || '<div class="empty-state">Las notas publicadas aparecerán aquí.</div>';
       return;
