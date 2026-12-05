@@ -2696,8 +2696,8 @@ table {
 
 /* Motion system: crossfade, shared navigation elements and focus guidance. */
 @keyframes cd-page-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes cd-shimmer-in {
@@ -2710,8 +2710,7 @@ body { animation: cd-page-in 520ms cubic-bezier(.2,.75,.25,1) both; }
 body.cd-page-leaving {
   animation: none;
   opacity: 0;
-  transform: translateY(-8px);
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition: opacity 220ms ease;
 }
 
 [data-reveal] {
