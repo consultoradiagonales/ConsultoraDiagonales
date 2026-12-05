@@ -17,10 +17,17 @@ h1 { max-width: 32ch; margin: 12px 0 18px; font-size: clamp(24px, 4vw, 32px); }
 h2 { margin: 2.3em 0 .7em; font-size: 20pt; }
 h3 { margin: 2em 0 .6em; font-size: 16pt; }
 .report-meta { margin: 0; font-size: 16px; }
+.report-deck { max-width: 65ch; margin: 1.25rem 0 0; color: #2b5263; font-size: 16pt; line-height: 1.5; }
 .report-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .report-actions a { display: inline-block; padding: 10px 20px; border: 1px solid var(--teal); border-radius: 999px; font-weight: 700; text-decoration: none; }
 .report-actions a:first-child { background: var(--teal); color: #fff; }
 .report-body { padding: 48px 0 72px; }
+.report-institutional { padding: clamp(2rem, 5vw, 4rem) 24px; background: #082333; color: #e8f8fa; }
+.report-institutional__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); width: min(100%, 900px); margin: auto; }
+.report-institutional h2 { margin: .5rem 0 1rem; color: #fff; font-size: 24pt; line-height: 1.18; }
+.report-institutional p { max-width: 55ch; line-height: 1.7; }
+.report-institutional .eyebrow { color: #64dce0; }
+.report-institutional video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #061520; }
 .report-body p, .report-body li { max-width: 70ch; margin: 0 0 1.2em; overflow-wrap: anywhere; }
 .report-body ul { padding-left: 1.5em; }
 .report-table { max-width: 100%; overflow-x: auto; margin: 1.5em 0; }
@@ -28,4 +35,4 @@ table { border-collapse: collapse; width: 100%; }
 th, td { padding: .55em .7em; border: 1px solid #c7e3e6; text-align: left; vertical-align: top; }
 th { background: var(--wash); color: var(--navy); }
 .report-footer { border-top: 1px solid #c7e3e6; padding: 24px 0 48px; font-size: 12pt; line-height: 1.6; }
-@media (max-width: 600px) { .site-bar__inner { padding: 16px; } .site-bar__inner > a:last-child { font-size: 12px; } .report-hero { padding: 42px 20px; } .report-body, .report-footer { width: calc(100% - 40px); } }
+@media (max-width: 600px) { .site-bar__inner { padding: 16px; } .site-bar__inner > a:last-child { font-size: 12px; } .report-hero { padding: 42px 20px; } .report-body, .report-footer { width: calc(100% - 40px); } .report-deck { font-size: 12pt; line-height: 1.65; } .report-institutional__inner { grid-template-columns: 1fr; } .report-institutional video { max-width: 320px; margin: auto; } }

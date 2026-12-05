@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
+    <meta name="description" content="Radiografías de Consultora Diagonales: análisis de actores, territorios y escenarios para decidir con evidencia." />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Consultora Diagonales" />
+    <meta property="og:title" content="Radiografía | Consultora Diagonales" />
+    <meta property="og:description" content="Radiografías de Consultora Diagonales: análisis de actores, territorios y escenarios para decidir con evidencia." />
+    <meta property="og:image" content="https://consultoradiagonales.com.ar/assets/img/institucional-consultora-diagonales-poster.jpg" />
+    <meta property="og:video" content="https://consultoradiagonales.com.ar/assets/video/institucional-consultora-diagonales.mp4" />
+    <meta property="og:video:secure_url" content="https://consultoradiagonales.com.ar/assets/video/institucional-consultora-diagonales.mp4" />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="720" />
+    <meta property="og:video:height" content="1280" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://consultoradiagonales.com.ar/assets/img/institucional-consultora-diagonales-poster.jpg" />
     <title>Radiografía | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261020-report-view" />
     <style>
@@ -20,6 +33,7 @@
       .report-view__frame { flex: 1 1 auto; width: 100%; border: 0; background: #fff; }
       .report-view__state { display: grid; flex: 1 1 auto; place-items: center; padding: 2rem; color: #cfe9f3; text-align: center; line-height: 1.6; }
       .report-view__state p { max-width: 560px; margin: 0; }
+      @media (max-width: 600px) { .report-view__bar { flex-wrap: wrap; } .report-view__actions { width: 100%; flex-wrap: wrap; } }
     </style>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261102">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo-32.png?v=20261204">
@@ -31,7 +45,7 @@
     <div class="report-view">
       <div class="report-view__bar">
         <div><span>Radiografía Diagonales</span><h1 data-report-title>Informe completo</h1></div>
-        <div class="report-view__actions"><a href="../index.html">Inicio</a><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
+        <div class="report-view__actions"><a href="../index.html">Inicio</a><button type="button" data-report-share hidden>Compartir</button><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
       </div>
       <div class="report-view__state" data-report-state>Cargando el informe completo.</div>
       <iframe class="report-view__frame" data-report-frame hidden title="Informe completo" sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
@@ -63,7 +77,7 @@
         try {
           const url = new URL("/rest/v1/radiografias", config.url);
           url.searchParams.set("id", `eq.${reportId}`);
-          url.searchParams.set("select", "titulo,html_url,pdf_url,storage_path,is_private,publication_state");
+          url.searchParams.set("select", "titulo,provincia,localidad,fecha,html_url,pdf_url,storage_path,is_private,publication_state");
           const response = await fetch(url, { headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` } });
           const rows = await response.json();
           const report = Array.isArray(rows) ? rows[0] : null;
@@ -74,6 +88,26 @@
           const title = document.querySelector("[data-report-title]");
           title.textContent = report.titulo || "Informe completo";
           document.title = `${title.textContent} | Consultora Diagonales`;
+          const share = document.querySelector("[data-report-share]");
+          const shareUrl = `${config.url}/functions/v1/report-share?report=${encodeURIComponent(reportId)}`;
+          const date = /^\d{4}-\d{2}-\d{2}$/.test(String(report.fecha || ""))
+            ? new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${report.fecha}T12:00:00Z`))
+            : "";
+          const place = report.localidad || report.provincia || "";
+          const description = `Consultora Diagonales presenta «${title.textContent}»${place ? `, con foco en ${place}` : ""}${date ? ` y fecha ${date}` : ""}, para explicar actores y escenarios y apoyar decisiones con evidencia.`;
+          share.hidden = false;
+          share.addEventListener("click", async () => {
+            if (navigator.share) {
+              try { await navigator.share({ title: title.textContent, text: description, url: shareUrl }); } catch (error) { if (error?.name !== "AbortError") console.warn(error); }
+              return;
+            }
+            try {
+              await navigator.clipboard.writeText(shareUrl);
+              share.textContent = "Enlace copiado";
+            } catch (_) {
+              window.prompt("Copiá el enlace para compartir", shareUrl);
+            }
+          });
           if (report.pdf_url) {
             const pdf = document.querySelector("[data-report-pdf]");
             pdf.href = `${config.url}/functions/v1/report-access?report=${encodeURIComponent(reportId)}&target=pdf&download=1`;

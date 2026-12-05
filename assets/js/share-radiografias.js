@@ -3,6 +3,7 @@
   const SHARE_LABEL = "Compartir radiografia";
   const SLOGAN = "Data Analytics aplicado al territorio, opinion publica y escenarios de poder.";
   const MODAL_ID = "radiografia-share-panel";
+  const VIDEO_URL = "https://consultoradiagonales.com.ar/assets/video/institucional-consultora-diagonales.mp4";
 
   const observer = new MutationObserver(addShareLinks);
   document.addEventListener("click", handleShareActivation, true);
@@ -37,7 +38,7 @@
     const actions = card.querySelector(".report-actions, .repo-list-actions");
     if (!actions) return;
 
-    actions.insertAdjacentHTML("beforeend", buildShareAnchor(title, `${SHARE_CLASS}--card`));
+    actions.insertAdjacentHTML("beforeend", buildShareAnchor(shareContext(card, title), `${SHARE_CLASS}--card`));
   }
 
   function addListShareLink(row) {
@@ -54,6 +55,7 @@
     const pdfLink = pdfHref && pdfHref !== "#"
       ? `<a class="latest-report-row__pdf" href="${escapeAttribute(row.href)}" ${copyDataAttributes(row)}>${pdfLabel}</a>`
       : `<span class="latest-report-row__pdf latest-report-row__pdf--disabled" aria-disabled="true">${pdfLabel || "PDF no disponible"}</span>`;
+    const context = shareContext(row, title);
     const replacement = document.createElement("div");
     replacement.className = "latest-report-row";
     replacement.dataset.shareEnhanced = "true";
@@ -62,7 +64,7 @@
       <span>${row.querySelector("span")?.innerHTML || escapeAttribute(title)}</span>
       ${graphsLink}
       ${pdfLink}
-      <a class="radiografia-share-link radiografia-share-link--list" href="${escapeAttribute(buildWhatsappHref(title))}" target="_blank" rel="noopener" aria-label="${escapeAttribute(`${SHARE_LABEL}: ${title}`)}" data-share-title="${escapeAttribute(title)}">${shareIcon()}</a>
+      ${buildShareAnchor(context, `${SHARE_CLASS}--list`)}
     `;
     row.replaceWith(replacement);
   }
@@ -73,8 +75,36 @@
     return titleNode?.textContent?.trim() || "Radiografia de Consultora Diagonales";
   }
 
-  function buildShareAnchor(title, modifierClass) {
-    return `<a class="radiografia-share-link ${modifierClass}" href="${escapeAttribute(repositoryUrl())}" aria-label="${escapeAttribute(`${SHARE_LABEL}: ${title}`)}" data-share-title="${escapeAttribute(title)}">${shareIcon()}</a>`;
+  function shareContext(card, title) {
+    const reportLink = card.querySelector('[data-repository-report="html"], .repo-list-actions a[href*="/radiografias/"], .latest-report-row__graphs');
+    const indexValue = reportLink?.dataset.reportIndex ?? card.dataset.reportIndex;
+    const report = indexValue !== undefined ? window.CD_REPORTS?.[Number(indexValue)] : null;
+    const privateReport = report?.is_private === true || Boolean(card.querySelector(".report-privacy-badge"));
+    const publicPage = report && window.CD_PUBLIC_REPORT_PAGES?.[report.id];
+    let url = repositoryUrl("website_share", title);
+    if (!privateReport && publicPage?.html) {
+      url = new URL(publicPage.html, window.location.origin).href;
+    } else if (!privateReport && report?.id && String(report.storage_path || "").startsWith("admin/")) {
+      const base = window.CD_SUPABASE?.url;
+      if (base) url = `${base}/functions/v1/report-share?report=${encodeURIComponent(report.id)}`;
+    } else if (!privateReport && (reportLink || card.dataset.graphsUrl)) {
+      const linkUrl = new URL(reportLink?.href || card.dataset.graphsUrl, window.location.origin);
+      if (linkUrl.origin === window.location.origin && /^\/radiografias\/(?!acceso\.html|informe\.html|ver\.html)/.test(linkUrl.pathname)) url = linkUrl.href;
+    }
+
+    const place = String(report?.localidad || report?.provincia || card.querySelector(".report-meta span")?.textContent || card.querySelector(".repo-list-copy small")?.textContent?.split(" · ")[0] || "").trim();
+    const dateValue = report?.fecha || card.querySelector("time")?.getAttribute("datetime") || "";
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(dateValue))
+      ? new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${dateValue}T12:00:00Z`))
+      : "";
+    const description = privateReport ? "Informe con acceso restringido." :
+      `Consultora Diagonales presenta «${title}»${place ? `, con foco en ${place}` : ""}${date ? ` y fecha ${date}` : ""}, para explicar actores y escenarios y apoyar decisiones con evidencia.`;
+    return { title, url, description };
+  }
+
+  function buildShareAnchor(context, modifierClass) {
+    const { title, url, description } = context;
+    return `<a class="radiografia-share-link ${modifierClass}" href="${escapeAttribute(buildWhatsappHref(title, description, url))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttribute(`${SHARE_LABEL}: ${title}`)}" data-share-title="${escapeAttribute(title)}" data-share-url="${escapeAttribute(url)}" data-share-description="${escapeAttribute(description)}">${shareIcon()}</a>`;
   }
 
   function handleShareActivation(event) {
@@ -99,7 +129,7 @@
   }
 
   function openWhatsappShare(share) {
-    window.location.href = buildWhatsappHref(getShareTitle(share));
+    window.location.href = buildWhatsappHref(getShareTitle(share), share.dataset.shareDescription || "", share.dataset.shareUrl || "");
   }
 
   function copyDataAttributes(row) {
@@ -120,8 +150,8 @@
 
     panel.dataset.shareTitle = title;
     if (titleTarget) titleTarget.textContent = title;
-    if (linkTarget) linkTarget.value = repositoryUrl("copied_link", title);
-    if (whatsapp) whatsapp.href = buildWhatsappHref(title);
+    if (linkTarget) linkTarget.value = share.dataset.shareUrl || repositoryUrl("copied_link", title);
+    if (whatsapp) whatsapp.href = buildWhatsappHref(title, share.dataset.shareDescription || "", share.dataset.shareUrl || "");
     if (form) form.elements.interest.value = `Compartio o pidio seguimiento: ${title}`;
     if (status) status.textContent = "";
 
@@ -164,7 +194,7 @@
             <a class="share-panel__button share-panel__button--ghost" href="#" target="_blank" rel="noopener" data-share-whatsapp>WhatsApp</a>
           </div>
           <label class="share-panel__link-label">
-            Enlace de repositorio
+            Enlace de radiografía
             <input type="text" readonly data-share-panel-link value="${escapeAttribute(repositoryUrl())}" />
           </label>
           <form class="share-panel__form" data-share-lead-form>
@@ -207,7 +237,7 @@
 
     try {
       await navigator.clipboard.writeText(input.value);
-      if (status) status.textContent = "Enlace copiado. La persona entra al repositorio sin perder la pagina.";
+      if (status) status.textContent = "Enlace de la radiografía copiado.";
       window.trackEvent?.("share_link_copied", { title });
     } catch (_) {
       input.select();
@@ -247,13 +277,14 @@
     }
   }
 
-  function buildWhatsappHref(title) {
+  function buildWhatsappHref(title, description = "", url = "") {
     const message = [
       "Consultora Diagonales",
-      SLOGAN,
-      "",
       title,
-      repositoryUrl("whatsapp", title),
+      description || SLOGAN,
+      "",
+      url || repositoryUrl("whatsapp", title),
+      "Video institucional: " + VIDEO_URL,
     ].join("\n");
     return `https://wa.me/?text=${encodeURIComponent(message)}`;
   }

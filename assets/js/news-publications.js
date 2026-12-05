@@ -364,7 +364,8 @@
 
   function createShare(item, preview) {
     const shareUrl = articleUrl(item.slug);
-    const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${item.titulo}\n\n${shareUrl}`)}`;
+    const institutionalVideo = "https://consultoradiagonales.com.ar/assets/video/institucional-consultora-diagonales.mp4";
+    const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${item.titulo}\n\n${shareUrl}\n\nConocé a Consultora Diagonales: ${institutionalVideo}`)}`;
     const twitter = `https://x.com/intent/post?text=${encodeURIComponent(`${item.titulo}\n\n${shareUrl}`)}`;
     const aside = document.createElement("aside");
     aside.className = "news-share-tools";
