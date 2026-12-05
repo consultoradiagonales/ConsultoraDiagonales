@@ -97,6 +97,7 @@ Deno.serve(async (req) => {
     const target = String(url.searchParams.get("target") || "pdf").trim().toLowerCase();
     const embed = String(url.searchParams.get("embed") || "").trim() === "1";
     const jsonResponse = String(url.searchParams.get("format") || "").trim().toLowerCase() === "json";
+    const download = url.searchParams.get("download") === "1";
     if (!reportId || !["pdf", "html"].includes(target)) {
       return Response.json({ error: "report y target son requeridos" }, { status: 400, headers: corsHeaders });
     }
@@ -189,7 +190,7 @@ Deno.serve(async (req) => {
 
     const { data: signed, error: signedError } = await supabase.storage
       .from("radiografias")
-      .createSignedUrl(storagePath, 600);
+      .createSignedUrl(storagePath, 600, download ? { download: true } : {});
 
     if (signedError) throw signedError;
     if (jsonResponse) {

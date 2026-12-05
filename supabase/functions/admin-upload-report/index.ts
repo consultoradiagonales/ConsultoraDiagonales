@@ -51,6 +51,13 @@ function getStoragePathFromPublicUrl(pdfUrl?: string | null) {
   return decodeURIComponent(pdfUrl.slice(index + marker.length));
 }
 
+function getStoragePathsFromReport(report: { pdf_url?: string | null; html_url?: string | null }) {
+  return [...new Set([
+    getStoragePathFromPublicUrl(report.pdf_url),
+    getStoragePathFromPublicUrl(report.html_url),
+  ].filter(Boolean) as string[])];
+}
+
 function cleanLegacyPrivateMarker(value: string) {
   return String(value || "")
     .replaceAll("[[CD_PRIVATE]]", "")
@@ -148,7 +155,7 @@ async function uploadReportFile(supabase: Awaited<ReturnType<typeof getSupabaseC
   if (!fileKind) throw new Error("archivo PDF o HTML requerido");
 
   const cleanName = slugifyFileName(file.name || `radiografia.${fileKind.kind}`);
-  const path = `${fecha}/${crypto.randomUUID()}-${cleanName}`;
+  const path = `admin/${fecha}/${crypto.randomUUID()}-${cleanName}`;
   const originalBytes = await file.arrayBuffer();
   const bytes = fileKind.kind === "pdf"
     ? await sanitizePdfMetadata(originalBytes, titulo)
@@ -198,7 +205,7 @@ Deno.serve(async (req) => {
 
       const { data: current, error: currentError } = await supabase
         .from("radiografias")
-        .select("id, titulo, provincia, localidad, pdf_url, storage_path, file_name")
+        .select("id, titulo, provincia, localidad, pdf_url, html_url, storage_path, file_name")
         .eq("id", id)
         .single();
 
@@ -207,9 +214,10 @@ Deno.serve(async (req) => {
       const { error: deleteError } = await supabase.from("radiografias").delete().eq("id", id);
       if (deleteError) throw deleteError;
 
-      const storagePath = current?.storage_path || getStoragePathFromPublicUrl(current?.pdf_url);
-      if (storagePath) {
-        await supabase.storage.from("radiografias").remove([storagePath]);
+      const storagePaths = getStoragePathsFromReport(current || {});
+      if (current?.storage_path && !storagePaths.includes(current.storage_path)) storagePaths.push(current.storage_path);
+      if (storagePaths.length) {
+        await supabase.storage.from("radiografias").remove(storagePaths);
       }
 
       await supabase.from("admin_upload_events").insert({
@@ -219,7 +227,7 @@ Deno.serve(async (req) => {
         pdf_url: current?.pdf_url,
         radiografia_id: current?.id,
         action: "delete",
-        storage_path: storagePath,
+        storage_path: current?.storage_path || null,
         file_name: current?.file_name,
         uploaded_by: "edge_admin_delete",
         user_agent: req.headers.get("user-agent"),
@@ -236,6 +244,9 @@ Deno.serve(async (req) => {
     const localidad = cleanLegacyPrivateMarker(String(formData.get("localidad") || "").trim());
     const fecha = String(formData.get("fecha") || "").trim();
     const rawIsPrivate = formData.get("is_private");
+    const rawPublicationState = String(formData.get("publication_state") || "").trim().toLowerCase();
+    const hasPublicationStateUpdate = rawPublicationState.length > 0;
+    const publicationState = rawPublicationState === "public" ? "public" : "draft";
     const hasPrivacyUpdate = rawIsPrivate !== null;
     const isPrivate = ["true", "1", "si", "sí", "yes"].includes(String(rawIsPrivate || "").trim().toLowerCase());
     const hasReportFile = file instanceof File && file.size > 0;
@@ -248,6 +259,29 @@ Deno.serve(async (req) => {
         { error: "La base de datos todavia no tiene la columna is_private. Ejecuta la migracion antes de marcar radiografias privadas." },
         { status: 409, headers: corsHeaders },
       );
+    }
+
+    if (req.method === "PATCH" && id && hasPublicationStateUpdate && !titulo && !provincia && !fecha && !hasReportFile) {
+      const { data: report, error: updateError } = await supabase
+        .from("radiografias")
+        .update({ publication_state: publicationState })
+        .eq("id", id)
+        .select(reportSelect(privateColumnExists))
+        .single();
+      if (updateError) throw updateError;
+      await supabase.from("admin_upload_events").insert({
+        titulo: report?.titulo || null,
+        provincia: report?.provincia || null,
+        localidad: report?.localidad || null,
+        pdf_url: report?.pdf_url || null,
+        radiografia_id: id,
+        action: publicationState === "public" ? "publish_pdf" : "unpublish_pdf",
+        storage_path: report?.storage_path || null,
+        file_name: report?.file_name || null,
+        uploaded_by: "edge_admin",
+        user_agent: req.headers.get("user-agent"),
+      });
+      return Response.json({ report }, { headers: corsHeaders });
     }
 
     if (req.method === "PATCH" && id && hasPrivacyUpdate && !titulo && !provincia && !fecha && !hasReportFile) {
@@ -336,7 +370,7 @@ Deno.serve(async (req) => {
         file_name: reportFile.name,
         file_size: reportFile.size,
         mime_type: uploaded.contentType,
-        publication_state: "draft",
+        publication_state: publicationState,
       };
       if (privateColumnExists) insertPayload.is_private = isPrivate;
 
@@ -388,8 +422,7 @@ Deno.serve(async (req) => {
     let mime_type: string | undefined;
     let oldStoragePath: string | null = null;
     if (reportFile && fileKind) {
-      const currentKind = String(current?.mime_type || "").includes("html") ? "html" : String(current?.mime_type || "").includes("pdf") ? "pdf" : null;
-      oldStoragePath = currentKind === fileKind.kind ? storage_path || getStoragePathFromPublicUrl(fileKind.kind === "pdf" ? pdf_url : html_url) : null;
+      oldStoragePath = getStoragePathFromPublicUrl(fileKind.kind === "pdf" ? pdf_url : html_url);
       const uploaded = await uploadReportFile(supabase, reportFile, fecha, titulo);
       if (uploaded.kind === "html") html_url = uploaded.public_url;
       if (uploaded.kind === "pdf") pdf_url = uploaded.public_url;

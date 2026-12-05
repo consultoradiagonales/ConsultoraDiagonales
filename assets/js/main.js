@@ -191,7 +191,7 @@ async function initHomeReportSample() {
   try {
     let { data, error } = await supabaseClient
       .from("radiografias")
-      .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, is_private, publication_state, created_at")
+      .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, storage_path, is_private, publication_state, created_at")
       .order("fecha", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(8);
@@ -205,7 +205,9 @@ async function initHomeReportSample() {
 
     const place = cleanLegacyPrivateMarker(report.localidad || report.provincia || "Territorio");
     const access = isPrivateReport(report) ? "Acceso con registro" : "Acceso público";
-    const detailUrl = (isConfirmedPublicReport(report) && PUBLIC_REPORT_PAGES[report.id]?.html) || `radiografias/informe.html?report=${encodeURIComponent(report.id)}&title=${encodeURIComponent(report.titulo || "Radiografía territorial")}`;
+    const detailUrl = isAdminUploadedReport(report)
+      ? `radiografias/ver.html?report=${encodeURIComponent(report.id)}`
+      : (isConfirmedPublicReport(report) && PUBLIC_REPORT_PAGES[report.id]?.html) || `radiografias/informe.html?report=${encodeURIComponent(report.id)}&title=${encodeURIComponent(report.titulo || "Radiografía territorial")}`;
     container.setAttribute("aria-busy", "false");
     container.innerHTML = `<article class="featured-report__card"><div class="featured-report__meta"><span>${escapeHtml(place)}</span><time datetime="${escapeAttribute(String(report.fecha || ""))}">${escapeHtml(formatDate(report.fecha))}</time></div><h3>${escapeHtml(report.titulo || "Radiografía territorial")}</h3><p>${access}. Consultá la ficha para ver los formatos disponibles.</p><a class="primary-link" href="${escapeAttribute(detailUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Ver radiografía (se abre en una pestaña nueva)">Ver radiografía</a></article>`;
   } catch (error) {
@@ -1209,7 +1211,7 @@ async function loadReports() {
     if (supabaseClient) {
       let { data, error } = await supabaseClient
         .from("radiografias")
-        .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, is_private, publication_state, created_at")
+        .select("id, titulo, provincia, localidad, fecha, html_url, pdf_url, storage_path, is_private, publication_state, created_at")
         .order("fecha", { ascending: false })
         .order("created_at", { ascending: false });
 
@@ -1217,7 +1219,7 @@ async function loadReports() {
       reports = (data || []).map(normalizeReportRecord).filter(isPubliclyListedReport);
     } else {
       const url = new URL('/rest/v1/radiografias', SUPABASE_URL);
-      url.searchParams.set('select', 'id,titulo,provincia,localidad,fecha,html_url,pdf_url,is_private,publication_state,created_at');
+      url.searchParams.set('select', 'id,titulo,provincia,localidad,fecha,html_url,pdf_url,storage_path,is_private,publication_state,created_at');
       url.searchParams.set('order', 'fecha.desc,created_at.desc');
       const response = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -1266,7 +1268,7 @@ function renderReports(reports, container, count) {
       const reportHref = escapeAttribute(publicPage?.html || getRepositoryResourceHref(report, "html", graphsUrl));
       const pdfHref = escapeAttribute(publicPage?.pdf || getRepositoryResourceHref(report, "pdf", report.pdf_url));
       const privacyBadge = isPrivateReport(report) ? '<em class="report-privacy-badge">Privado</em>' : "";
-      const pdfLabel = needsRegistration ? "Registrarse para acceder al PDF" : `Abrir PDF: ${title}`;
+      const pdfLabel = needsRegistration ? "Registrarse para acceder al PDF" : isAdminUploadedReport(report) ? "Descargar PDF" : `Abrir PDF: ${title}`;
       const reportIndexAttribute = ` data-report-index="${index}"`;
 
       if (isCompactList) {
@@ -1393,7 +1395,11 @@ function isPrivateReport(report) {
 function isPubliclyListedReport(report) {
   const state = String(report?.publication_state || "").toLowerCase();
   if (state !== "public" || RESTRICTED_REPORT_IDS.has(String(report?.id || ""))) return false;
-  return isPrivateReport(report) || (isConfirmedPublicReport(report) && Boolean(PUBLIC_REPORT_PAGES[report.id]?.html));
+  return isPrivateReport(report) || (isConfirmedPublicReport(report) && Boolean(PUBLIC_REPORT_PAGES[report.id]?.html || (isAdminUploadedReport(report) && report.html_url)));
+}
+
+function isAdminUploadedReport(report) {
+  return String(report?.storage_path || "").startsWith("admin/");
 }
 
 function isConfirmedPublicReport(report) {
@@ -1419,7 +1425,8 @@ function getRepositoryResourceHref(report, target, url) {
   if (!url) return "#";
   const confirmedPublic = isConfirmedPublicReport(report);
   if (!confirmedPublic) return buildAuthenticatedReportLink(report, target);
-  return buildReportAccessLink(report, target, false);
+  const href = buildReportAccessLink(report, target, false);
+  return target === "pdf" && isAdminUploadedReport(report) ? `${href}&download=1` : href;
 }
 
 function buildAuthenticatedReportLink(report, target = "pdf") {
@@ -2474,15 +2481,11 @@ function initAdmin() {
   const refresh = document.querySelector("[data-admin-refresh]");
   const range = document.querySelector("[data-admin-range]");
   const cancelEdit = document.querySelector("[data-admin-cancel-edit]");
-  const htmlPicker = document.querySelector("[data-admin-html-picker]");
-  const htmlSelect = document.querySelector("[data-admin-html-select]");
-  const htmlSelectAction = document.querySelector("[data-admin-html-select-action]");
   if (!form) return;
 
   const unlockAdmin = () => {
     login?.classList.add("is-hidden");
     form.classList.remove("is-hidden");
-    htmlPicker?.classList.remove("is-hidden");
     dashboard?.classList.remove("is-hidden");
     loadAdminDashboard();
   };
@@ -2558,8 +2561,8 @@ function initAdmin() {
     const publicationState = event.submitter?.dataset.publicationState === "public" ? "public" : "draft";
     const activeSubmit = event.submitter?.matches?.("button[type=submit]") ? event.submitter : submit;
 
-    if (!id && !hasUploadFile(pdfFile) && !hasUploadFile(htmlFile)) {
-      status.textContent = "Selecciona un archivo PDF o HTML válido.";
+    if (!id && !hasUploadFile(htmlFile)) {
+      status.textContent = "Seleccioná el informe HTML para crear la radiografía.";
       return;
     }
 
@@ -2571,7 +2574,7 @@ function initAdmin() {
     submit.disabled = true;
     if (submitPublic) submitPublic.disabled = true;
     if (hasUploadFile(htmlFile) && !isHtmlFile(htmlFile)) {
-      status.textContent = "El archivo HTML de gráficos debe ser .html o .htm.";
+      status.textContent = "El informe HTML debe ser .html o .htm.";
       submit.disabled = false;
       if (submitPublic) submitPublic.disabled = false;
       return;
@@ -2602,10 +2605,6 @@ function initAdmin() {
   refresh?.addEventListener("click", loadAdminDashboard);
   range?.addEventListener("change", loadAdminDashboard);
   cancelEdit?.addEventListener("click", resetAdminForm);
-  htmlSelectAction?.addEventListener("click", () => {
-    const report = adminReports.find((item) => item.id === htmlSelect?.value);
-    if (report) fillAdminEditForm(report, "html");
-  });
 
   document.querySelector("[data-admin-reports]")?.addEventListener("click", async (event) => {
     const editButton = event.target.closest("[data-admin-edit]");
@@ -2647,7 +2646,7 @@ function initAdmin() {
     if (!deleteButton) return;
     const report = adminReports.find((item) => item.id === deleteButton.dataset.adminDelete);
     if (!report) return;
-    const confirmed = window.confirm(`¿Borrar "${report.titulo || "esta radiografía"}"? Esta acción elimina la metadata y el PDF del bucket.`);
+    const confirmed = window.confirm(`¿Borrar "${report.titulo || "esta radiografía"}"? Esta acción elimina el HTML, el PDF y los datos del informe.`);
     if (!confirmed) return;
 
     deleteButton.disabled = true;
@@ -2698,22 +2697,25 @@ function fillAdminEditForm(report, mode = "full") {
   form.elements.localidad.value = cleanLegacyPrivateMarker(report.localidad);
   form.elements.fecha.value = report.fecha || "";
   if (form.elements.is_private) form.elements.is_private.checked = isPrivateReport(report);
+  form.elements.html_archivo.value = "";
+  form.elements.pdf_archivo.value = "";
+  window.CDReportDropzone?.refresh(form);
   form.querySelector('[name="pdf_archivo"]')?.removeAttribute("required");
   form.querySelector('[name="html_archivo"]')?.removeAttribute("required");
   if (submit) submit.textContent = "Actualizar radiografía";
   const submitPublic = document.querySelector("[data-submit-public]");
   if (submitPublic) submitPublic.textContent = "Publicar en repositorio";
-  if (status) status.textContent = "Editando radiografía: podés cambiar el título/datos o seleccionar otro PDF para reemplazar el archivo actual.";
+  if (status) status.textContent = "Editando radiografía: podés cambiar los datos o arrastrar otro HTML o PDF.";
   if (mode === "html") {
-    if (submit) submit.textContent = "Guardar HTML de gráficos";
-    if (status) status.textContent = "Cargá el HTML de gráficos para esta radiografía. El PDF existente se conserva.";
+    if (submit) submit.textContent = "Guardar informe HTML";
+    if (status) status.textContent = "Arrastrá el informe HTML. El PDF existente se conserva.";
   } else if (status) {
-    status.textContent = "Editando radiografía: podés cambiar datos, reemplazar el PDF o agregar/reemplazar el HTML de gráficos.";
+    status.textContent = "Editando radiografía: podés cambiar datos o reemplazar el HTML o PDF.";
   }
   cancelEdit?.classList.remove("is-hidden");
   form.scrollIntoView({ behavior: "smooth", block: "center" });
   window.setTimeout(() => {
-    form.querySelector(mode === "html" ? '[name="html_archivo"]' : '[name="pdf_archivo"]')?.focus();
+    form.querySelector("[data-report-dropzone]")?.focus();
   }, 350);
 }
 
@@ -2755,7 +2757,6 @@ async function loadAdminDashboard() {
     const selectedRange = document.querySelector("[data-admin-range]")?.value || "30d";
     const data = await fetchAdminDashboard(undefined, selectedRange);
     adminReports = data.reports || [];
-    renderAdminHtmlPicker(adminReports);
     setAdminTotal("reports", data.totals?.reports ?? adminReports.length);
     setAdminTotal("downloads", data.totals?.downloads ?? data.downloads?.length ?? 0);
     setAdminTotal("contacts", data.totals?.identified ?? data.totals?.audience ?? data.totals?.contacts ?? data.contacts?.length ?? 0);
@@ -2839,12 +2840,12 @@ function renderAdminReportItem(item) {
       ${item.file_name ? `<span>Archivo: ${escapeHtml(item.file_name)}</span>` : ""}
       <small>${escapeHtml(item.fecha ? formatDate(item.fecha) : formatAdminDateTime(item.created_at))}</small>
       <div class="admin-list-actions">
-        ${item.html_url ? `<a class="admin-action-button" href="${escapeAttribute(item.html_url)}" target="_blank" rel="noopener">Abrir HTML</a>` : ""}
-        ${item.pdf_url ? `<a class="admin-action-button" href="${escapeAttribute(item.pdf_url)}" target="_blank" rel="noopener">Abrir PDF</a>` : ""}
-        ${item.pdf_url ? `<button class="admin-action-button" type="button" data-admin-add-html="${escapeAttribute(item.id || "")}">${item.html_url ? "Reemplazar HTML de gráficos" : "Agregar HTML de gráficos"}</button>` : ""}
+        ${item.html_url && item.publication_state === "public" && isAdminUploadedReport(item) ? `<a class="admin-action-button" href="../radiografias/ver.html?report=${encodeURIComponent(item.id)}" target="_blank" rel="noopener">Ver informe</a>` : ""}
+        ${item.pdf_url && item.publication_state === "public" && isAdminUploadedReport(item) ? `<a class="admin-action-button" href="${escapeAttribute(buildReportAccessLink(item, "pdf"))}&download=1" target="_blank" rel="noopener">Descargar PDF</a>` : ""}
+        <button class="admin-action-button" type="button" data-admin-add-html="${escapeAttribute(item.id || "")}">${item.html_url ? "Reemplazar informe HTML" : "Agregar informe HTML"}</button>
         <button class="admin-action-button" type="button" data-admin-privacy="${escapeAttribute(item.id || "")}" data-private-next="${isPrivate ? "false" : "true"}">${privacyButtonLabel}</button>
         <button class="admin-action-button" type="button" data-admin-edit="${escapeAttribute(item.id || "")}">Modificar datos / reemplazar archivo</button>
-        <button class="admin-action-button is-danger" type="button" data-admin-delete="${escapeAttribute(item.id || "")}">Borrar archivo</button>
+        <button class="admin-action-button is-danger" type="button" data-admin-delete="${escapeAttribute(item.id || "")}">Borrar informe</button>
       </div>
     </div>
   `;
@@ -3084,8 +3085,8 @@ function formatAdminPage(pageValue, pathValue) {
 
 async function saveRadiografiaReport({ id, pdfFile, htmlFile, titulo, provincia, localidad, fecha, isPrivate, publicationState = "draft" }) {
   const uploads = [
-    hasUploadFile(pdfFile) ? pdfFile : null,
     hasUploadFile(htmlFile) ? htmlFile : null,
+    hasUploadFile(pdfFile) ? pdfFile : null,
   ].filter(Boolean);
 
   if (!uploads.length && id) {
@@ -3098,7 +3099,7 @@ async function saveRadiografiaReport({ id, pdfFile, htmlFile, titulo, provincia,
   for (const file of uploads.length ? uploads : [null]) {
     result = currentId
       ? await updateRadiografiaReport({ id: currentId, file, titulo, provincia, localidad, fecha, isPrivate })
-      : await uploadRadiografiaFile({ file, titulo, provincia, localidad, fecha, isPrivate, publicationState });
+      : await uploadRadiografiaFile({ file, titulo, provincia, localidad, fecha, isPrivate, publicationState: "draft" });
     currentId = result.report?.id || currentId;
   }
 

@@ -364,6 +364,7 @@
       }
     </style>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261102">
+  <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo-32.png?v=20261204">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/logo-192.png?v=20261204">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/logo-180.png?v=20261204">
@@ -385,15 +386,25 @@
     </header>
 
     <main>
-      <h1>Gestion de radiografias PDF.</h1>
+      <h1>Gestion de radiografias e informes.</h1>
       <p class="lead">
-        Panel conectado a Supabase. Desde aca podes cargar un PDF, modificar datos, reemplazar el archivo o eliminar una radiografia.
+        Subi un informe HTML desde este panel, sin cargarlo al repositorio de codigo. Podes agregar un PDF para descarga directa.
       </p>
 
       <section class="grid">
         <form class="panel" data-form>
           <div class="panel-body">
             <input name="id" type="hidden" />
+            <div class="cd-report-dropzone" data-report-dropzone role="button" tabindex="0" aria-label="Seleccionar o soltar informe HTML y PDF">
+              <input type="file" accept=".html,.htm,.pdf,text/html,application/pdf" multiple hidden data-report-drop-input />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+              <strong>Arrastrá aquí tu informe</strong>
+              <span>o hacé clic para elegir el archivo</span>
+              <small>HTML principal · PDF opcional para descarga</small>
+              <div class="cd-report-dropzone__files" data-report-drop-summary aria-live="polite"></div>
+            </div>
+            <input name="html_archivo" type="file" accept=".html,.htm,text/html" hidden />
+            <input name="pdf_archivo" type="file" accept=".pdf,application/pdf" hidden />
             <label>
               Titulo
               <input name="titulo" type="text" placeholder="Radiografia politica de..." required />
@@ -410,17 +421,14 @@
               Fecha
               <input name="fecha" type="date" required />
             </label>
-            <label>
-              Archivo PDF
-              <input name="archivo" type="file" accept=".pdf,application/pdf" />
-            </label>
+            <p>Si el HTML usa imágenes o estilos, incluilos en el archivo o usá direcciones web absolutas.</p>
             <label class="checkbox-field">
               <input name="is_private" type="checkbox" value="true" />
-              <span>Privado: pedir registro de datos antes de abrir el PDF o HTML.</span>
+              <span>Privado: pedir registro de datos antes de abrir el informe o descargar el PDF.</span>
             </label>
             <div class="actions">
               <button type="submit" data-submit data-publication-state="draft">Guardar como borrador</button>
-              <button type="submit" data-submit-public data-publication-state="public">Publicar PDF en repositorio</button>
+              <button type="submit" data-submit-public data-publication-state="public">Publicar informe</button>
               <button class="hidden" type="button" data-cancel>Cancelar modificacion</button>
             </div>
             <p class="status" data-status></p>
@@ -441,6 +449,7 @@
     </main>
 
     <script src="../assets/js/supabase-config.js?v=admin-gestion"></script>
+    <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
     <script>
       const SUPABASE_URL = window.CD_SUPABASE?.url || "";
       const SUPABASE_ANON_KEY = window.CD_SUPABASE?.anonKey || "";
@@ -503,7 +512,7 @@
         form.reset();
         form.elements.id.value = "";
         submit.textContent = "Guardar como borrador";
-        submitPublic.textContent = "Publicar PDF en repositorio";
+        submitPublic.textContent = "Publicar informe";
         submitPublic.classList.remove("hidden");
         cancel.classList.add("hidden");
         setStatus("");
@@ -524,8 +533,11 @@
             const publicationLabel = isDraft ? "Borrador" : "Publicado";
             const privacyButton = isPrivate ? "Hacer publico" : "Hacer privado";
             const place = [cleanLegacyPrivateMarker(report.localidad), cleanLegacyPrivateMarker(report.provincia)].filter(Boolean).join(", ");
-            const pdf = report.pdf_url
-              ? `<a class="button" href="${escapeHtml(report.pdf_url)}" target="_blank" rel="noopener">Abrir PDF</a>`
+            const html = report.html_url && !isDraft
+              ? `<a class="button" href="../radiografias/ver.html?report=${encodeURIComponent(report.id)}" target="_blank" rel="noopener">Ver informe</a>`
+              : "";
+            const pdf = report.pdf_url && !isDraft
+              ? `<a class="button" href="${escapeHtml(window.CD_SUPABASE.url)}/functions/v1/report-access?report=${encodeURIComponent(report.id)}&target=pdf&download=1" target="_blank" rel="noopener">Descargar PDF</a>`
               : "";
             return `
               <article class="report-row">
@@ -540,8 +552,9 @@
                   </div>
                 </div>
                 <div class="actions report-actions">
+                  ${html}
                   ${pdf}
-                  ${isDraft ? `<button type="button" data-publish="${escapeHtml(report.id)}">Publicar PDF</button>` : ""}
+                  ${isDraft ? `<button type="button" data-publish="${escapeHtml(report.id)}">Publicar informe</button>` : ""}
                   <button type="button" data-privacy="${escapeHtml(report.id)}" data-private-next="${isPrivate ? "false" : "true"}">${privacyButton}</button>
                   <button type="button" data-edit="${escapeHtml(report.id)}">Modificar</button>
                   <button class="danger" type="button" data-delete="${escapeHtml(report.id)}">Eliminar</button>
@@ -567,36 +580,56 @@
       async function saveReport(event) {
         event.preventDefault();
         const id = form.elements.id.value.trim();
-        const file = form.elements.archivo.files[0];
-        if (!id && !file) {
-          setStatus("Selecciona un PDF para cargar.");
+        const htmlFile = form.elements.html_archivo.files[0];
+        const pdfFile = form.elements.pdf_archivo.files[0];
+        if (!id && !htmlFile) {
+          setStatus("Selecciona el informe HTML para crear la radiografia.");
           return;
         }
 
-        const body = new FormData(form);
         const publicationState = event.submitter?.dataset.publicationState || "draft";
-        body.set("publication_state", publicationState);
-        body.set("provincia", cleanLegacyPrivateMarker(form.elements.provincia.value));
-        body.set("localidad", cleanLegacyPrivateMarker(form.elements.localidad.value));
-        body.set("is_private", form.elements.is_private.checked ? "true" : "false");
-        if (!file) body.delete("archivo");
-
-        submit.disabled = true;
-        submitPublic.disabled = true;
-        submit.textContent = id ? "Actualizando..." : "Guardando...";
-        submitPublic.textContent = "Publicando...";
-        setStatus(id ? "Actualizando radiografia..." : publicationState === "public" ? "Subiendo y publicando PDF..." : "Subiendo PDF al borrador...");
-
-        try {
+        const files = [htmlFile, pdfFile].filter(Boolean);
+        const send = async (reportId, file, state) => {
+          const body = new FormData();
+          if (reportId) body.set("id", reportId);
+          body.set("titulo", form.elements.titulo.value.trim());
+          body.set("provincia", cleanLegacyPrivateMarker(form.elements.provincia.value));
+          body.set("localidad", cleanLegacyPrivateMarker(form.elements.localidad.value));
+          body.set("fecha", form.elements.fecha.value);
+          body.set("is_private", form.elements.is_private.checked ? "true" : "false");
+          if (state) body.set("publication_state", state);
+          if (file) body.set("archivo", file);
           const response = await fetch(`${endpoint}/admin-upload-report`, {
-            method: id ? "PATCH" : "POST",
+            method: reportId ? "PATCH" : "POST",
             headers: headers(),
             body,
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "No se pudo guardar.");
+          return data.report?.id || reportId;
+        };
+
+        submit.disabled = true;
+        submitPublic.disabled = true;
+        submit.textContent = id ? "Actualizando..." : "Guardando...";
+        submitPublic.textContent = "Publicando...";
+        setStatus(id ? "Actualizando radiografia..." : "Subiendo informe HTML...");
+
+        try {
+          let reportId = id;
+          for (const file of files.length ? files : [null]) {
+            reportId = await send(reportId, file, !reportId && files.length > 1 ? "draft" : publicationState);
+          }
+          if (publicationState === "public" && files.length > 1 && !id) {
+            const body = new FormData();
+            body.set("id", reportId);
+            body.set("publication_state", "public");
+            const response = await fetch(`${endpoint}/admin-upload-report`, { method: "PATCH", headers: headers(), body });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Los archivos se cargaron, pero no se pudo publicar.");
+          }
           resetForm();
-          setStatus(id ? "Radiografia modificada." : publicationState === "public" ? "PDF publicado en el repositorio. Podés cargar el HTML más adelante." : "PDF cargado como borrador.");
+          setStatus(id ? "Radiografia modificada." : publicationState === "public" ? "Informe publicado en el repositorio." : "Informe cargado como borrador.");
           await loadReports();
         } catch (error) {
           setStatus(error.message);
@@ -604,7 +637,7 @@
           submit.disabled = false;
           submitPublic.disabled = false;
           submit.textContent = form.elements.id.value ? "Actualizar radiografia" : "Guardar como borrador";
-          submitPublic.textContent = "Publicar PDF en repositorio";
+          submitPublic.textContent = "Publicar informe";
         }
       }
 
@@ -616,12 +649,14 @@
         form.elements.provincia.value = cleanLegacyPrivateMarker(report.provincia);
         form.elements.localidad.value = cleanLegacyPrivateMarker(report.localidad);
         form.elements.fecha.value = report.fecha || "";
-        form.elements.archivo.value = "";
+        form.elements.html_archivo.value = "";
+        form.elements.pdf_archivo.value = "";
+        window.CDReportDropzone?.refresh(form);
         form.elements.is_private.checked = isPrivateReport(report);
         submit.textContent = "Actualizar radiografia";
         submitPublic.classList.add("hidden");
         cancel.classList.remove("hidden");
-        setStatus("Modificando: cambia los datos o selecciona un PDF nuevo para reemplazar el actual.");
+        setStatus("Modificando: cambia los datos o selecciona un HTML o PDF nuevo para reemplazar el actual.");
         form.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
@@ -630,13 +665,13 @@
         body.append("id", id);
         body.append("publication_state", "public");
         button.disabled = true;
-        setListStatus("Publicando PDF en el repositorio...");
+        setListStatus("Publicando informe en el repositorio...");
         try {
           const response = await fetch(`${endpoint}/admin-upload-report`, { method: "PATCH", headers: headers(), body });
           const data = await response.json().catch(() => ({}));
-          if (!response.ok) throw new Error(data.error || "No se pudo publicar el PDF.");
+          if (!response.ok) throw new Error(data.error || "No se pudo publicar el informe.");
           await loadReports();
-          setListStatus("PDF publicado en el repositorio.");
+          setListStatus("Informe publicado en el repositorio.");
         } finally {
           button.disabled = false;
         }

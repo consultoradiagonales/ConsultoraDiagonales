@@ -15,6 +15,7 @@ assert(!source.includes('await import('), 'la prueba no debe acceder a la red');
 let handler;
 let currentReport;
 let storedAccesses = 0;
+let signedOptions;
 const validUser = { email: 'verified@example.invalid', email_confirmed_at: '2026-01-01T00:00:00Z' };
 const client = {
   from() {
@@ -31,7 +32,7 @@ const client = {
     from() {
       return {
         async download() { storedAccesses++; return { data: new Blob(['<h1>Informe</h1>']) }; },
-        async createSignedUrl() { storedAccesses++; return { data: { signedUrl: 'https://example.invalid/signed' } }; },
+        async createSignedUrl(_path, _seconds, options) { storedAccesses++; signedOptions = options; return { data: { signedUrl: 'https://example.invalid/signed' } }; },
       };
     },
   },
@@ -81,6 +82,10 @@ async function request(report, target, token, extra = '') {
   response = await request(privateReport, 'pdf', 'valid', '&format=json');
   assert.equal(response.status, 200);
   assert.equal((await response.json()).url, 'https://example.invalid/signed');
+
+  response = await request(base, 'pdf', null, '&download=1');
+  assert.equal(response.status, 302, 'PDF público descargable');
+  assert.equal(signedOptions.download, true, 'la URL firmada fuerza la descarga');
 
   const unlisted = { ...base, publication_state: 'unlisted' };
   assert.equal((await request(unlisted, 'html')).status, 403, 'no listado requiere identidad');

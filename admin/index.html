@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../assets/css/style.css?v=20260919-news-pdf" />
     <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20260722-audience-intelligence" />
     <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261019-published-edit" />
+    <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" referrerpolicy="no-referrer"></script>
   <link rel="stylesheet" href="../assets/css/responsive.css?v=20261102">
@@ -53,7 +54,7 @@
           <p class="eyebrow">Panel admin</p>
           <h1 class="page-title">Radiografías y publicaciones.</h1>
           <p class="mt-6 max-w-xl text-base leading-8 text-slate-300">
-            Cargá PDF y HTML juntos o por separado. Cada recurso puede completarse más tarde; al publicar, la radiografía queda disponible en el repositorio.
+            Arrastrá el informe HTML a la caja para publicarlo sin agregarlo al repositorio de código. Si tenés un PDF, arrastralo también para ofrecer una descarga directa.
           </p>
         </div>
 
@@ -66,23 +67,19 @@
           <p class="form-status" data-admin-login-status role="status"></p>
         </form>
 
-        <section class="admin-form is-hidden" data-admin-html-picker>
-          <div>
-            <p class="eyebrow">Gr&aacute;ficos</p>
-            <h2 class="admin-helper-title">Agregar HTML a una radiograf&iacute;a cargada</h2>
-            <p class="admin-helper-copy">Eleg&iacute; la radiograf&iacute;a PDF existente y despu&eacute;s carg&aacute; el archivo HTML de gr&aacute;ficos.</p>
-          </div>
-          <label>
-            <span>Radiograf&iacute;a existente</span>
-            <select name="radiografia_html_target" data-admin-html-select>
-              <option value="">Cargando radiograf&iacute;as...</option>
-            </select>
-          </label>
-          <button class="secondary-link justify-center" type="button" data-admin-html-select-action>Agregar HTML a esta radiograf&iacute;a</button>
-        </section>
-
         <form class="admin-form is-hidden" data-admin-form>
           <input name="id" type="hidden" />
+          <h2 class="admin-helper-title">Subir radiografía o informe HTML</h2>
+          <div class="cd-report-dropzone" data-report-dropzone role="button" tabindex="0" aria-label="Seleccionar o soltar informe HTML y PDF">
+            <input type="file" accept=".html,.htm,.pdf,text/html,application/pdf" multiple hidden data-report-drop-input />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+            <strong>Arrastrá aquí tu informe</strong>
+            <span>o hacé clic para elegir el archivo</span>
+            <small>HTML principal · PDF opcional para descarga</small>
+            <div class="cd-report-dropzone__files" data-report-drop-summary aria-live="polite"></div>
+          </div>
+          <input name="html_archivo" type="file" accept=".html,.htm,text/html" hidden />
+          <input name="pdf_archivo" type="file" accept=".pdf,application/pdf" hidden />
           <label>
             <span>Título</span>
             <input name="titulo" type="text" placeholder="Radiografía política de..." required />
@@ -94,7 +91,7 @@
             </label>
             <label>
               <span>Localidad</span>
-              <input name="localidad" type="text" placeholder="La Plata" required />
+              <input name="localidad" type="text" placeholder="La Plata (opcional)" />
             </label>
           </div>
           <div class="grid gap-5 md:grid-cols-2">
@@ -103,16 +100,7 @@
               <input name="fecha" type="date" required />
             </label>
           </div>
-          <div class="grid gap-5 md:grid-cols-2">
-            <label>
-              <span>PDF principal</span>
-              <input name="pdf_archivo" type="file" accept=".pdf,application/pdf" />
-            </label>
-            <label>
-              <span>HTML de gr&aacute;ficos</span>
-              <input name="html_archivo" type="file" accept=".html,.htm,text/html" />
-            </label>
-          </div>
+          <p class="text-sm leading-6 text-slate-400">Si el HTML usa imágenes o estilos, incluilos en el archivo o usá direcciones web absolutas.</p>
           <label class="admin-checkbox-line">
             <input name="is_private" type="checkbox" value="true" />
             <span>Privado: pedir registro de datos antes de abrir el PDF o HTML</span>
@@ -364,7 +352,8 @@
     <script src="../assets/js/supabase-config.js?v=20260528-admincrud8"></script>
     <script src="../assets/js/admin-audience.js?v=20260722-audience-intelligence"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
-    <script src="../assets/js/main.js?v=20261203-brand"></script>
+    <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
+    <script src="../assets/js/main.js?v=20261204-report-drop"></script>
     <script src="../assets/js/news-publications.js?v=20261102-mobile"></script>
     <script src="../assets/js/news-admin.js?v=20261019-published-edit"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../assets/css/style.css?v=20261020-report-view" />
     <style>
       html, body { height: 100%; }
+      [hidden] { display: none !important; }
       body { margin: 0; background: #080d14; }
       .report-view { display: flex; flex-direction: column; height: 100vh; }
       .report-view__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1.1rem; border-bottom: 1px solid rgba(132,231,246,.28); background: #061a2a; }
@@ -15,7 +16,8 @@
       .report-view__bar span { display: block; color: #8de9f6; font-size: .66rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
       .report-view__bar h1 { display: -webkit-box; margin: .25rem 0 0; overflow: hidden; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
       .report-view__actions { display: flex; flex: none; gap: .5rem; }
-      .report-view__actions a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 .85rem; border: 1px solid rgba(181,243,250,.5); border-radius: 8px; color: #e8fcff; font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; }
+      .report-view__actions a, .report-view__actions button { display: inline-flex; align-items: center; min-height: 38px; padding: 0 .85rem; border: 1px solid rgba(181,243,250,.5); border-radius: 8px; color: #e8fcff; background: transparent; font-size: .68rem; font-weight: 900; letter-spacing: .06em; text-decoration: none; text-transform: uppercase; cursor: pointer; }
+      .report-view__frame { flex: 1 1 auto; width: 100%; border: 0; background: #fff; }
       .report-view__state { display: grid; flex: 1 1 auto; place-items: center; padding: 2rem; color: #cfe9f3; text-align: center; line-height: 1.6; }
       .report-view__state p { max-width: 560px; margin: 0; }
     </style>
@@ -29,13 +31,16 @@
     <div class="report-view">
       <div class="report-view__bar">
         <div><span>Radiografía Diagonales</span><h1 data-report-title>Informe completo</h1></div>
-        <div class="report-view__actions"><a href="../index.html">Inicio</a><a data-report-pdf hidden href="#" target="_blank" rel="noopener noreferrer">PDF</a></div>
+        <div class="report-view__actions"><a href="../index.html">Inicio</a><a data-report-pdf hidden href="#">Descargar PDF</a><button type="button" data-report-print hidden>Guardar como PDF</button></div>
       </div>
       <div class="report-view__state" data-report-state>Cargando el informe completo.</div>
+      <iframe class="report-view__frame" data-report-frame hidden title="Informe completo" sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
     </div>
     <script src="../assets/js/radiografias-publicas.js?v=20261204-originales"></script>
+    <script src="../assets/js/supabase-config.js?v=20261204-report-drop"></script>
+    <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
     <script>
-      (function () {
+      (async function () {
         const params = new URLSearchParams(window.location.search);
         const reportId = params.get("report");
         const state = document.querySelector("[data-report-state]");
@@ -48,10 +53,41 @@
           window.location.replace(publicReport.original || publicReport.html);
           return;
         }
-        const access = new URL("/radiografias/acceso.html", window.location.origin);
-        access.searchParams.set("report", reportId);
-        access.searchParams.set("target", "html");
-        window.location.replace(access.href);
+        const privateAccess = () => {
+          const access = new URL("/radiografias/acceso.html", window.location.origin);
+          access.searchParams.set("report", reportId);
+          access.searchParams.set("target", "html");
+          window.location.replace(access.href);
+        };
+        const config = window.CD_SUPABASE || {};
+        try {
+          const url = new URL("/rest/v1/radiografias", config.url);
+          url.searchParams.set("id", `eq.${reportId}`);
+          url.searchParams.set("select", "titulo,html_url,pdf_url,storage_path,is_private,publication_state");
+          const response = await fetch(url, { headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` } });
+          const rows = await response.json();
+          const report = Array.isArray(rows) ? rows[0] : null;
+          if (!response.ok || !report || report.is_private !== false || report.publication_state !== "public" || !String(report.storage_path || "").startsWith("admin/") || !report.html_url) {
+            privateAccess();
+            return;
+          }
+          const title = document.querySelector("[data-report-title]");
+          title.textContent = report.titulo || "Informe completo";
+          document.title = `${title.textContent} | Consultora Diagonales`;
+          if (report.pdf_url) {
+            const pdf = document.querySelector("[data-report-pdf]");
+            pdf.href = `${config.url}/functions/v1/report-access?report=${encodeURIComponent(reportId)}&target=pdf&download=1`;
+            pdf.hidden = false;
+          }
+          const frame = document.querySelector("[data-report-frame]");
+          frame.src = await window.CDReportHtml.reportHtmlBlobUrl(reportId, report.html_url);
+          frame.hidden = false;
+          document.querySelector("[data-report-print]").hidden = false;
+          document.querySelector("[data-report-print]").addEventListener("click", () => frame.contentWindow?.print());
+          state.remove();
+        } catch (_) {
+          state.textContent = "No se pudo abrir el informe. Recargá la página para volver a intentarlo.";
+        }
       })();
     </script>
   <script src="../assets/js/report-responsive.js?v=20261102" defer></script>
