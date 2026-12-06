@@ -8,6 +8,8 @@ window.CD_ADMIN = {
 };
 
 window.setTimeout(() => {
+  if (document.body.dataset.page === "admin") return;
+  if (typeof buildVisitorEvent === "function" && typeof persistVisitorEvent === "function") return;
   const config = window.CD_SUPABASE || {};
   if (!config.url || !config.anonKey || typeof trackEvent !== "function") return;
   if (String(trackEvent).includes("track-visitor-event")) return;

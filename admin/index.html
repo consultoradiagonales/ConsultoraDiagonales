@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <title>Admin | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
-    <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20260722-audience-intelligence" />
+    <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20261205-crm" />
     <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261205-preserve-html-v2" />
     <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
@@ -246,10 +246,21 @@
                   <option value="all">Todo el historial</option>
                 </select>
               </label>
+              <label class="admin-range-filter">
+                <span>Excluir IP del análisis</span>
+                <input type="text" inputmode="text" placeholder="IPv4 o IPv6" data-admin-exclude-ip autocomplete="off" />
+              </label>
               <a class="secondary-link" href="gestion.html">Gestor simple</a>
               <button class="secondary-link" type="button" data-admin-export-excel>Exportar Excel</button>
               <button class="secondary-link" type="button" data-admin-refresh>Actualizar</button>
             </div>
+          </div>
+
+          <div class="admin-view-tabs" role="group" aria-label="Vistas del panel">
+            <button type="button" class="is-active" data-admin-view-tab="resumen" aria-pressed="true">Resumen</button>
+            <button type="button" data-admin-view-tab="audiencia" aria-pressed="false">Audiencia</button>
+            <button type="button" data-admin-view-tab="diagnostico" aria-pressed="false">Diagnóstico</button>
+            <button type="button" data-admin-view-tab="catalogo" aria-pressed="false">Catálogo</button>
           </div>
 
           <div class="admin-segment-filters" data-admin-segment-filters>
@@ -261,70 +272,71 @@
           </div>
 
           <div class="admin-metrics">
-            <article><span data-admin-total="reports">0</span><small>Radiografías</small></article>
+            <article data-admin-metric-detail><span data-admin-total="reports">0</span><small>Radiografías</small></article>
             <article><span data-admin-total="downloads">0</span><small>Consumos PDF</small></article>
             <article><span data-admin-total="contacts">0</span><small>Personas identificadas</small></article>
             <article><span data-admin-total="events">0</span><small>Visitas registradas</small></article>
-            <article><span data-admin-total="pages">0</span><small>Paginas recorridas</small></article>
-            <article><span data-admin-total="locations">0</span><small>Zonas detectadas</small></article>
-            <article><span data-admin-total="sessions">0</span><small>Sesiones</small></article>
+            <article data-admin-metric-detail><span data-admin-total="pages">0</span><small>Paginas recorridas</small></article>
+            <article data-admin-metric-detail><span data-admin-total="locations">0</span><small>Zonas detectadas</small></article>
+            <article data-admin-metric-detail><span data-admin-total="sessions">0</span><small>Sesiones</small></article>
             <article><span data-admin-total="visitors">0</span><small>Visitantes unicos</small></article>
-            <article><span data-admin-total="returning">0</span><small>Sesiones recurrentes</small></article>
-            <article><span data-admin-total="actions">0</span><small>Interacciones con contenido</small></article>
-            <article><span data-admin-total="bots">0</span><small>Sesiones automatizadas</small></article>
+            <article data-admin-metric-detail><span data-admin-total="returning">0</span><small>Sesiones recurrentes</small></article>
+            <article data-admin-metric-detail><span data-admin-total="actions">0</span><small>Interacciones con contenido</small></article>
+            <article data-admin-metric-detail><span data-admin-total="bots">0</span><small>Sesiones automatizadas</small></article>
           </div>
 
           <div class="admin-data-grid">
-            <article class="admin-reports-panel">
+            <article class="admin-consumption-panel" data-admin-view="resumen">
+              <h3>Crecimiento por nota y radiografía · 7 días frente a los 7 anteriores</h3>
+              <div class="admin-list" data-admin-trends></div>
+            </article>
+            <article class="admin-consumption-panel" data-admin-view="resumen">
+              <h3>Recorrido de conversión</h3>
+              <p class="admin-panel-note">Visitantes únicos por acción. Las etapas no implican un recorrido obligatorio.</p>
+              <div class="admin-list" data-admin-funnel></div>
+            </article>
+            <article class="admin-reports-panel" data-admin-view="catalogo">
               <h3>Radiografías/PDF cargados</h3>
               <div class="admin-list" data-admin-reports></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="diagnostico">
               <h3>Paginas mas recorridas</h3>
               <div class="admin-list" data-admin-pages></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="resumen">
               <h3>Contenidos mas consumidos</h3>
               <div class="admin-list" data-admin-content></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="diagnostico">
               <h3>Origen por ciudad o zona</h3>
               <div class="admin-list" data-admin-locations></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="diagnostico">
               <h3>Canales de adquisicion</h3>
               <div class="admin-list" data-admin-acquisition></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="diagnostico">
               <h3>Dispositivos, navegadores y sistemas</h3>
               <div class="admin-list" data-admin-devices></div>
             </article>
-            <article class="admin-audience-panel admin-territory-panel">
+            <article class="admin-audience-panel admin-territory-panel" data-admin-view="diagnostico">
               <h3>Interes por radiografia y zona</h3>
               <div class="admin-list" data-admin-territory-content></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="diagnostico">
               <h3>Campañas, anuncios y terminos UTM</h3>
               <div class="admin-list" data-admin-campaigns></div>
             </article>
-            <article class="admin-consumption-panel">
+            <article class="admin-consumption-panel" data-admin-view="audiencia">
               <h3>Sesiones recientes</h3>
               <div class="admin-list" data-admin-sessions></div>
             </article>
-            <article class="admin-consumption-panel">
-              <h3>Preguntas para producto</h3>
-              <div class="admin-list">
-                <div class="admin-list-item">
-                  <strong>Que informe retiene mas lectura</strong>
-                  <span>Priorizar actualizaciones, anexos y ofertas sobre los contenidos con mas recorridos y descargas.</span>
-                </div>
-                <div class="admin-list-item">
-                  <strong>Desde que ciudades llegan</strong>
-                  <span>Ajustar productos, territorios y pauta segun zonas con demanda real, no solo por intuicion.</span>
-                </div>
-              </div>
+            <article class="admin-consumption-panel" data-admin-view="audiencia">
+              <h3>Actividad agrupada por IP</h3>
+              <p class="admin-panel-note">Una IP puede corresponder a varias personas. Fechas y materiales son actividad de la conexión, no identidad personal.</p>
+              <div class="admin-list" data-admin-ip-summary></div>
             </article>
-            <article class="admin-audience-panel">
+            <article class="admin-audience-panel" data-admin-view="audiencia">
               <div class="admin-audience-heading">
                 <h3>Personas y radiografías consultadas</h3>
                 <label class="admin-ip-filter">
@@ -338,11 +350,11 @@
               </div>
               <div class="admin-list" data-admin-contacts></div>
             </article>
-            <article>
+            <article data-admin-view="audiencia">
               <h3>Aperturas y descargas de PDF</h3>
               <div class="admin-list" data-admin-downloads></div>
             </article>
-            <article class="admin-events-panel">
+            <article class="admin-events-panel" data-admin-view="audiencia">
               <div class="admin-audience-heading">
                 <h3>Actividad reciente, IP y zona</h3>
                 <label class="admin-ip-filter">
@@ -362,11 +374,11 @@
     </main>
 
     <script src="../assets/js/supabase-config.js?v=20260528-admincrud8"></script>
-    <script src="../assets/js/admin-audience.js?v=20260722-audience-intelligence"></script>
+    <script src="../assets/js/admin-audience.js?v=20261205-crm"></script>
     <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
     <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
-    <script src="../assets/js/main.js?v=20261205-cover"></script>
-    <script src="../assets/js/news-publications.js?v=20261205-preserve-html-v2"></script>
+    <script src="../assets/js/main.js?v=20261205-crm"></script>
+    <script src="../assets/js/news-publications.js?v=20261205-crm"></script>
     <script src="../assets/js/news-admin.js?v=20261205-preserve-html-v2"></script>
     <script src="../assets/js/news-file-import.js?v=20261205-preserve-html-v2"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>

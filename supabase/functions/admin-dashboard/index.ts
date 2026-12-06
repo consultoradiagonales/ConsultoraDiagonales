@@ -114,10 +114,17 @@ Deno.serve(async (req) => {
     const requestedRange = requestUrl.searchParams.get("range") || "30d";
     const selectedRange = ["7d", "30d", "90d", "365d", "all"].includes(requestedRange) ? requestedRange : "30d";
     const since = rangeStart(selectedRange);
+    const excludedIp = (requestUrl.searchParams.get("exclude_ip") || "").trim();
+    const validExcludedIp = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(excludedIp) || (excludedIp.includes(":") && /^[a-f\d:]+$/i.test(excludedIp))
+      ? excludedIp : "";
+    const eventSince = selectedRange === "7d"
+      ? new Date(Date.now() - 14 * 86_400_000).toISOString()
+      : since;
 
     const dateFiltered = (query: any, column = "created_at") => since ? query.gte(column, since) : query;
+    const eventDateFiltered = (query: any) => eventSince ? query.gte("created_at", eventSince) : query;
 
-    const [reports, downloads, contacts, profiles, events, metrics] = await Promise.all([
+    const [reports, downloads, contacts, profiles, events, metrics, news] = await Promise.all([
       fetchReports(supabase),
       fetchPagedRows((from, to) => dateFiltered(
         supabase
@@ -135,24 +142,46 @@ Deno.serve(async (req) => {
         .select("visitor_id, auth_user_id, email, phone, full_name, organization, social_provider, first_seen_at, last_seen_at, visit_count, tags")
         .order("last_seen_at", { ascending: false })
         .range(from, to), 10_000),
-      fetchPagedRows((from, to) => dateFiltered(
+      fetchPagedRows((from, to) => eventDateFiltered(
         supabase
           .from("visitor_events")
           .select("id, client_event_id, visitor_id, session_id, event_type, page, path, metadata, user_agent, ip_address, geo_city, geo_region, geo_country, geo_country_code, geo_timezone, capture_method, referrer, referrer_host, landing_page, traffic_source, traffic_medium, traffic_campaign, traffic_campaign_id, traffic_content, traffic_term, click_id_type, click_id, device_type, browser_name, browser_version, os_name, os_version, language, client_timezone, viewport_width, viewport_height, screen_width, screen_height, connection_type, connection_downlink, is_returning, isp, network_org, asn, created_at")
-          .order("created_at", { ascending: false }),
+          .order("created_at", { ascending: false })
       ).range(from, to), 50_000),
       supabase
         .from("pdf_download_metrics")
         .select("radiografia_id, titulo, lugar, provincia, localidad, dia, descargas, usuarios_unicos, telefonos_unicos, ultima_descarga")
         .order("ultima_descarga", { ascending: false })
         .limit(12),
+      fetchPagedRows((from, to) => supabase.from("noticias")
+        .select("id, slug, titulo, estado")
+        .in("estado", ["featured", "archived"])
+        .order("published_at", { ascending: false })
+        .range(from, to), 10_000),
     ]);
 
-    for (const result of [reports, downloads, contacts, profiles, events, metrics]) {
+    for (const result of [reports, downloads, contacts, profiles, events, metrics, news]) {
       if (result.error) throw result.error;
     }
 
-    const allEvents = events.data || [];
+    const trendEvents = (events.data || []).filter((event: Record<string, unknown>) =>
+      !validExcludedIp || String(event.ip_address || "") !== validExcludedIp
+    );
+    const allEvents = since
+      ? trendEvents.filter((event: Record<string, unknown>) => String(event.created_at || "") >= since)
+      : trendEvents;
+    const excludedVisitorIds = new Set((events.data || [])
+      .filter((event: Record<string, unknown>) => validExcludedIp && String(event.ip_address || "") === validExcludedIp)
+      .map((event: Record<string, unknown>) => String(event.visitor_id || ""))
+      .filter(Boolean));
+    const retainedVisitorIds = new Set(allEvents.map((event: Record<string, unknown>) => String(event.visitor_id || "")).filter(Boolean));
+    const isRetained = (row: Record<string, unknown>) => {
+      const id = String(row.visitor_id || "");
+      return !id || !excludedVisitorIds.has(id) || retainedVisitorIds.has(id);
+    };
+    const filteredDownloads = (downloads.data || []).filter(isRetained);
+    const filteredContacts = (contacts.data || []).filter(isRetained);
+    const filteredProfiles = (profiles.data || []).filter(isRetained);
     const enrichedEvents = enrichEvents(allEvents, reports.data || []);
     const sessions = buildSessions(enrichedEvents);
     const humanSessions = sessions.filter((session) => session.device_type !== "bot");
@@ -160,19 +189,22 @@ Deno.serve(async (req) => {
     const humanVisitorIds = new Set(humanSessions.map((session) => String(session.visitor_id || "")).filter(Boolean));
     const audience = buildAudience({
       reports: reports.data || [],
-      contacts: contacts.data || [],
-      profiles: profiles.data || [],
+      contacts: filteredContacts,
+      profiles: filteredProfiles,
       events: enrichedEvents,
-      downloads: downloads.data || [],
+      downloads: filteredDownloads,
     });
-    const enrichedDownloads = enrichDownloads(downloads.data || [], reports.data || []);
+    const enrichedDownloads = enrichDownloads(filteredDownloads, reports.data || []);
     const pageConsumption = buildPageConsumption(humanEvents);
-    const contentConsumption = buildContentConsumption(humanEvents, downloads.data || [], reports.data || []);
+    const contentConsumption = buildContentConsumption(humanEvents, filteredDownloads, reports.data || []);
     const locationConsumption = buildLocationConsumption(humanEvents);
     const acquisitionConsumption = buildAcquisitionConsumption(humanSessions);
     const deviceConsumption = buildDeviceConsumption(sessions);
     const territoryContentConsumption = buildTerritoryContentConsumption(enrichedEvents, reports.data || []);
     const campaignConsumption = buildCampaignConsumption(humanSessions);
+    const contentTrends = buildContentTrends(trendEvents, reports.data || [], news.data || []);
+    const ipSummary = buildIpSummary(humanEvents.filter((event) => !event.network_inferred), reports.data || []);
+    const funnel = buildFunnel(humanEvents);
     const identifiedCount = audience.filter((person) => person.full_name || person.phone || person.email).length;
     const visitCount = humanEvents.filter((event) => event.event_type === "page_view").length;
     const returningCount = humanSessions.filter((session) => session.is_returning).length;
@@ -188,6 +220,9 @@ Deno.serve(async (req) => {
         deviceConsumption,
         territoryContentConsumption,
         sessions,
+        contentTrends,
+        ipSummary,
+        funnel,
       ), {
         headers: {
           ...corsHeaders,
@@ -203,13 +238,16 @@ Deno.serve(async (req) => {
       {
         reports: reports.data || [],
         downloads: enrichedDownloads.slice(0, 40),
-        contacts: (contacts.data || []).slice(0, 250),
-        profiles: (profiles.data || []).slice(0, 250),
+        contacts: filteredContacts.slice(0, 250),
+        profiles: filteredProfiles.slice(0, 250),
         audience,
         events: enrichedEvents.slice(0, 40),
         sessions: sessions.slice(0, 60),
         page_consumption: pageConsumption,
         content_consumption: contentConsumption,
+        content_trends: contentTrends,
+        ip_summary: ipSummary.slice(0, 250),
+        funnel,
         location_consumption: locationConsumption,
         acquisition_consumption: acquisitionConsumption,
         device_consumption: deviceConsumption,
@@ -218,16 +256,18 @@ Deno.serve(async (req) => {
         metrics: metrics.data || [],
         coverage: {
           range: selectedRange,
+          excluded_ip: validExcludedIp || null,
           since,
           events_loaded: allEvents.length,
           events_truncated: Boolean(events.truncated),
-          downloads_loaded: downloads.data?.length || 0,
+          downloads_loaded: filteredDownloads.length,
+          ip_groups_total: ipSummary.length,
           generated_at: new Date().toISOString(),
         },
         totals: {
           reports: reports.data?.length || 0,
-          downloads: downloads.data?.length || 0,
-          contacts: contacts.data?.length || 0,
+          downloads: filteredDownloads.length,
+          contacts: filteredContacts.length,
           identified: identifiedCount,
           audience: identifiedCount,
           all_audience: audience.length,
@@ -599,6 +639,151 @@ function buildCampaignConsumption(sessions: Record<string, unknown>[]) {
   return Array.from(groups.values())
     .sort((a, b) => Number(b.sessions || 0) - Number(a.sessions || 0))
     .slice(0, 40);
+}
+
+function buildContentTrends(events: Record<string, unknown>[], reports: Record<string, unknown>[], news: Record<string, unknown>[]) {
+  const titles = new Map(reports.map((report) => [String(report.id || ""), String(report.titulo || "")]));
+  const now = Date.now();
+  const newsBySlug = new Map(news.map((item) => [String(item.slug || ""), String(item.id || "")]));
+  const currentStart = now - 7 * 86_400_000;
+  const previousStart = now - 14 * 86_400_000;
+  const groups = new Map<string, Record<string, unknown>>();
+  const ensureGroup = (key: string, title: string, kind: string) => {
+    if (!groups.has(key)) groups.set(key, {
+      key, title, kind, current_views: 0, previous_views: 0,
+      current_visitors: new Set<string>(), previous_visitors: new Set<string>(),
+    });
+    return groups.get(key)!;
+  };
+  for (const report of reports) {
+    if (report.id && report.titulo) ensureGroup(`report:${report.id}`, String(report.titulo), "radiografia");
+  }
+  for (const item of news) {
+    if (item.id && item.titulo) ensureGroup(`note:${item.id}`, String(item.titulo), "nota");
+  }
+  for (const event of events) {
+    if (eventField(event, "device_type") === "bot") continue;
+    const at = Date.parse(String(event.created_at || ""));
+    if (!Number.isFinite(at) || at < previousStart) continue;
+    const type = String(event.event_type || "");
+    const path = pagePath(event);
+    const metadata = eventMetadata(event);
+    const reportId = String(metadata.radiografia_id || "");
+    const isDynamicNote = type === "article_view";
+    const isStaticNote = type === "page_view" && /^\/noticias\/[^/]+\.html/i.test(path) && !/\/(?:nota|index)\.html$/i.test(path);
+    const isNote = isDynamicNote || isStaticNote;
+    const isReport = type === "report_open" && Boolean(reportId || metadata.title);
+    if (!isNote && !isReport) continue;
+    const slug = String(metadata.news_slug || path.split("/").pop()?.replace(/\.html$/, "") || "");
+    const noteId = String(metadata.news_id || newsBySlug.get(slug) || metadata.news_slug || "");
+    const key = isReport ? `report:${reportId || String(metadata.title)}`
+      : (isDynamicNote || noteId) ? `note:${noteId || String(metadata.title)}`
+      : `note:${path}:${pageTitle(event)}`;
+    const group = ensureGroup(key,
+      isReport ? String(titles.get(reportId) || metadata.title || "Radiografía") : String(metadata.title || pageTitle(event)),
+      isReport ? "radiografia" : "nota");
+    const period = at >= currentStart ? "current" : "previous";
+    group[`${period}_views`] = Number(group[`${period}_views`] || 0) + 1;
+    if (event.visitor_id) (group[`${period}_visitors`] as Set<string>).add(String(event.visitor_id));
+  }
+  return Array.from(groups.values()).map((group) => {
+    const current = Number(group.current_views || 0);
+    const previous = Number(group.previous_views || 0);
+    return {
+      key: group.key,
+      title: group.title,
+      kind: group.kind,
+      current_views: current,
+      previous_views: previous,
+      current_visitors: (group.current_visitors as Set<string>).size,
+      previous_visitors: (group.previous_visitors as Set<string>).size,
+      growth_percent: previous ? Math.round((current - previous) / previous * 100) : null,
+    };
+  }).sort((a, b) => b.current_views - a.current_views || String(a.title).localeCompare(String(b.title)));
+}
+
+function buildIpSummary(events: Record<string, unknown>[], reports: Record<string, unknown>[]) {
+  const titles = new Map(reports.map((report) => [String(report.id || ""), String(report.titulo || "")]));
+  const groups = new Map<string, Record<string, unknown>>();
+  for (const event of events) {
+    const ip = String(event.ip_address || "");
+    if (!ip) continue;
+    if (!groups.has(ip)) groups.set(ip, {
+      ip_address: ip,
+      location: geoLabel(event) || "Zona no disponible",
+      sources: new Set<string>(),
+      dates: new Set<string>(),
+      materials: new Set<string>(),
+      visitors: new Set<string>(),
+      page_views: 0,
+      report_opens: 0,
+      pdf_actions: 0,
+      last_at: null,
+    });
+    const group = groups.get(ip)!;
+    const type = String(event.event_type || "");
+    const at = String(event.created_at || "");
+    if (at) {
+      (group.dates as Set<string>).add(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at)));
+      if (!group.last_at || at > String(group.last_at)) group.last_at = at;
+    }
+    if (event.visitor_id) (group.visitors as Set<string>).add(String(event.visitor_id));
+    if (event.traffic_source) (group.sources as Set<string>).add(String(event.traffic_source));
+    if (type === "page_view") group.page_views = Number(group.page_views || 0) + 1;
+    if (type === "report_open") group.report_opens = Number(group.report_opens || 0) + 1;
+    if (["request_pdf", "download_report"].includes(type)) group.pdf_actions = Number(group.pdf_actions || 0) + 1;
+    const metadata = eventMetadata(event);
+    const reportId = String(metadata.radiografia_id || "");
+    const path = pagePath(event);
+    if (type === "report_open" || type === "download_report" || type === "request_pdf") {
+      const title = String(titles.get(reportId) || metadata.title || "");
+      if (title) (group.materials as Set<string>).add(title);
+    } else if (type === "article_view") {
+      if (metadata.title) (group.materials as Set<string>).add(String(metadata.title));
+    } else if (type === "page_view" && /^\/noticias\//i.test(path) && !/\/(?:nota|index)\.html$/i.test(path)) {
+      (group.materials as Set<string>).add(pageTitle(event));
+    }
+  }
+  return Array.from(groups.values()).map((group) => ({
+    ip_address: group.ip_address,
+    location: group.location,
+    sources: Array.from(group.sources as Set<string>).slice(0, 5),
+    dates: Array.from(group.dates as Set<string>).sort().reverse(),
+    materials: Array.from(group.materials as Set<string>),
+    visitor_ids: (group.visitors as Set<string>).size,
+    page_views: group.page_views,
+    report_opens: group.report_opens,
+    pdf_actions: group.pdf_actions,
+    last_at: group.last_at,
+  })).sort((a, b) => String(b.last_at).localeCompare(String(a.last_at)));
+}
+
+function buildFunnel(events: Record<string, unknown>[]) {
+  const byVisitor = new Map<string, Record<string, unknown>>();
+  for (const event of events) {
+    const id = String(event.visitor_id || "");
+    if (!id) continue;
+    if (!byVisitor.has(id)) byVisitor.set(id, { pages: new Set<string>(), report: false, pdf_request: false, pdf: false, contact: false, brief: false });
+    const item = byVisitor.get(id)!;
+    const type = String(event.event_type || "");
+    if (type === "page_view") (item.pages as Set<string>).add(pagePath(event) || String(event.page || ""));
+    if (type === "report_open") item.report = true;
+    if (["request_pdf", "report_access_requested"].includes(type)) item.pdf_request = true;
+    if (type === "download_report") item.pdf = true;
+    if (["lead_form_submitted", "share_lead_submitted"].includes(type)) item.contact = true;
+    if (type === "request_brief_generated") item.brief = true;
+  }
+  const items = Array.from(byVisitor.values());
+  const count = (predicate: (item: Record<string, unknown>) => boolean) => items.filter(predicate).length;
+  return [
+    { label: "Visitó el sitio", visitors: count((item) => (item.pages as Set<string>).size > 0) },
+    { label: "Vio 2 o más páginas", visitors: count((item) => (item.pages as Set<string>).size >= 2) },
+    { label: "Abrió una radiografía", visitors: count((item) => Boolean(item.report)) },
+    { label: "Pidió un PDF", visitors: count((item) => Boolean(item.pdf_request)) },
+    { label: "Abrió o descargó PDF", visitors: count((item) => Boolean(item.pdf)) },
+    { label: "Dejó contacto", visitors: count((item) => Boolean(item.contact)) },
+    { label: "Generó solicitud", visitors: count((item) => Boolean(item.brief)) },
+  ];
 }
 
 function buildPageConsumption(events: Record<string, unknown>[]) {
@@ -1225,6 +1410,9 @@ function buildAudienceWorkbook(
   devices: Record<string, unknown>[] = [],
   territoryContent: Record<string, unknown>[] = [],
   sessions: Record<string, unknown>[] = [],
+  trends: Record<string, unknown>[] = [],
+  ipSummary: Record<string, unknown>[] = [],
+  funnel: Record<string, unknown>[] = [],
 ) {
   const audienceRows = audience.map((person) => {
     const reports = ((person.interested_reports || []) as Record<string, unknown>[])
@@ -1293,6 +1481,28 @@ function buildAudienceWorkbook(
     Number(item.download_report || 0),
     item.last_at || "",
   ]);
+
+  const trendRows = trends.map((item) => [
+    item.title || "",
+    item.kind || "",
+    Number(item.current_views || 0),
+    Number(item.previous_views || 0),
+    item.growth_percent === null ? "Nuevo o sin base anterior" : Number(item.growth_percent),
+    Number(item.current_visitors || 0),
+  ]);
+  const ipRows = ipSummary.map((item) => [
+    item.ip_address || "",
+    item.location || "",
+    (item.sources as string[] || []).join(" | "),
+    (item.dates as string[] || []).join(" | "),
+    (item.materials as string[] || []).join(" | "),
+    Number(item.visitor_ids || 0),
+    Number(item.page_views || 0),
+    Number(item.report_opens || 0),
+    Number(item.pdf_actions || 0),
+    item.last_at || "",
+  ]);
+  const funnelRows = funnel.map((item) => [item.label || "", Number(item.visitors || 0)]);
 
   const locationRows = locations.map((item) => [
     item.label || "",
@@ -1435,6 +1645,13 @@ function buildAudienceWorkbook(
     "Consumos PDF",
     "Ultima actividad",
   ], contentRows, [1, 2, 3, 4, 5, 6])}
+ ${buildWorksheet("Crecimiento 7 dias", [
+    "Contenido", "Tipo", "Ultimos 7 dias", "7 dias anteriores", "Variacion %", "Visitantes ultimos 7 dias",
+  ], trendRows, [2, 3, 5])}
+ ${buildWorksheet("Actividad por IP", [
+    "IP", "Zona aproximada", "Fuentes", "Fechas", "Materiales", "Identificadores de navegador", "Vistas", "Aperturas", "Acciones PDF", "Ultima actividad",
+  ], ipRows, [5, 6, 7, 8])}
+ ${buildWorksheet("Conversion", ["Accion", "Visitantes unicos"], funnelRows, [1])}
  ${buildWorksheet("Origen", [
     "Zona",
     "Ciudad",

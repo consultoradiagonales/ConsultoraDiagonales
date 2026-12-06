@@ -2481,6 +2481,22 @@ function initAdmin() {
   const refresh = document.querySelector("[data-admin-refresh]");
   const range = document.querySelector("[data-admin-range]");
   const cancelEdit = document.querySelector("[data-admin-cancel-edit]");
+  const viewTabs = document.querySelectorAll("[data-admin-view-tab]");
+  viewTabs.forEach((tab) => tab.addEventListener("click", () => {
+    const view = tab.dataset.adminViewTab;
+    viewTabs.forEach((candidate) => {
+      const active = candidate === tab;
+      candidate.classList.toggle("is-active", active);
+      candidate.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-admin-view]").forEach((panel) => {
+      panel.hidden = panel.dataset.adminView !== view;
+    });
+    document.querySelectorAll("[data-admin-metric-detail]").forEach((metric) => {
+      metric.hidden = view !== "diagnostico";
+    });
+  }));
+  document.querySelector('[data-admin-view-tab="resumen"]')?.click();
   if (!form) return;
 
   const unlockAdmin = () => {
@@ -2727,6 +2743,9 @@ async function loadAdminDashboard() {
     reports: document.querySelector("[data-admin-reports]"),
     pages: document.querySelector("[data-admin-pages]"),
     content: document.querySelector("[data-admin-content]"),
+    trends: document.querySelector("[data-admin-trends]"),
+    funnel: document.querySelector("[data-admin-funnel]"),
+    ipSummary: document.querySelector("[data-admin-ip-summary]"),
     locations: document.querySelector("[data-admin-locations]"),
     acquisition: document.querySelector("[data-admin-acquisition]"),
     devices: document.querySelector("[data-admin-devices]"),
@@ -2771,13 +2790,16 @@ async function loadAdminDashboard() {
     renderAdminList(containers.reports, data.reports || [], "Todavía no hay radiografías cargadas.", renderAdminReportItem);
     renderAdminList(containers.pages, data.page_consumption || [], "Todavia no hay recorridos de paginas.", window.renderAdminPageConsumptionItemEnhanced || renderAdminPageConsumptionItem);
     renderAdminList(containers.content, data.content_consumption || [], "Todavia no hay consumos de contenidos.", window.renderAdminContentConsumptionItemEnhanced || renderAdminContentConsumptionItem);
+    renderAdminList(containers.trends, data.content_trends || [], "Todavía no hay notas o radiografías con actividad en los últimos 14 días.", window.renderAdminTrendItem || renderGenericAdminItem);
+    renderAdminList(containers.funnel, data.funnel || [], "Todavía no hay acciones registradas.", window.renderAdminFunnelItem || renderGenericAdminItem);
+    renderAdminList(containers.ipSummary, data.ip_summary || [], "Todavía no hay conexiones con IP registrada.", window.renderAdminIpSummaryItem || renderGenericAdminItem);
     renderAdminList(containers.locations, data.location_consumption || [], "Todavia no hay origen geografico.", window.renderAdminLocationConsumptionItemEnhanced || renderAdminLocationConsumptionItem);
     renderAdminList(containers.acquisition, data.acquisition_consumption || [], "Todavia no hay fuentes de trafico.", window.renderAdminAcquisitionItem || renderGenericAdminItem);
     renderAdminList(containers.devices, data.device_consumption || [], "Todavia no hay dispositivos detectados.", window.renderAdminDeviceItem || renderGenericAdminItem);
     renderAdminList(containers.territoryContent, data.territory_content_consumption || [], "Todavia no hay cruces entre territorio y contenido.", window.renderAdminTerritoryContentItem || renderGenericAdminItem);
     renderAdminList(containers.campaigns, data.campaign_consumption || [], "Todavia no hay campañas o terminos UTM.", window.renderAdminCampaignItem || renderGenericAdminItem);
     renderAdminList(containers.sessions, data.sessions || [], "Todavia no hay sesiones registradas.", window.renderAdminSessionItem || renderGenericAdminItem);
-    const coverageNote = data.coverage?.events_truncated ? " Limite de seguridad alcanzado: exporta para revisar la cobertura." : "";
+    const coverageNote = data.coverage?.events_truncated ? " Datos parciales: se alcanzó el límite de eventos." : "";
     setAdminDashboardStatus(`${adminReports.length} radiografía${adminReports.length === 1 ? "" : "s"}/PDF cargado${adminReports.length === 1 ? "" : "s"}. ${data.totals?.sessions || 0} sesiones, ${data.totals?.unique_visitors || 0} visitantes y ${data.location_consumption?.length || 0} zonas en el periodo.${coverageNote}`);
     renderAdminList(containers.downloads, data.downloads || [], "Todavía no hay descargas registradas.", window.renderAdminDownloadItemEnhanced || renderAdminDownloadItem);
     renderAdminList(containers.contacts, data.audience || data.contacts || [], "Todavía no hay contactos o intereses registrados.", window.renderAdminAudienceItemEnhanced || renderAdminAudienceItem);
@@ -2797,6 +2819,7 @@ function setAdminDashboardStatus(message) {
 async function fetchAdminDashboard(adminKey = sessionStorage.getItem(ADMIN_UPLOAD_KEY) || "", range = document.querySelector("[data-admin-range]")?.value || "30d") {
   const endpoint = new URL(`${SUPABASE_URL}/functions/v1/admin-dashboard`);
   endpoint.searchParams.set("range", range);
+  endpoint.searchParams.set("exclude_ip", localStorage.getItem("cd:admin_excluded_ip") || "");
   const response = await fetch(endpoint, {
     headers: {
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,

@@ -3,14 +3,24 @@
     if (!value) return "Fecha no disponible";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return String(value);
-    return new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Argentina/Buenos_Aires" }).format(date).replace(",", " ·") + " hs";
+    return new Intl.DateTimeFormat("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "America/Argentina/Buenos_Aires",
+    }).format(date).replace(",", " ·") + " hs";
   }
 
   function phone(value) {
     const raw = String(value || "").trim();
     if (!raw) return "";
     const digits = raw.replace(/\D/g, "");
-    if (digits.startsWith("549") && digits.length >= 12) return `+54 9 ${digits.slice(3, 6)} ${digits.slice(6, 9)}-${digits.slice(9)}`;
+    if (digits.startsWith("549") && digits.length >= 12) {
+      return `+54 9 ${digits.slice(3, 6)} ${digits.slice(6, 9)}-${digits.slice(9)}`;
+    }
     return raw;
   }
 
@@ -23,6 +33,7 @@
   function eventName(value) {
     const labels = {
       page_view: "Visita a una página",
+      article_view: "Abrió una nota",
       session_start: "Inicio de sesión",
       engagement_ping: "Lectura activa",
       ui_click: "Clic en la interfaz",
@@ -41,7 +52,14 @@
   }
 
   function pageName(pageValue, pathValue) {
-    const labels = { home: "Inicio", repo: "Repositorio de radiografías", analisis: "Análisis", registro: "Registro de acceso", contacto: "Contacto", servicios: "Servicios" };
+    const labels = {
+      home: "Inicio",
+      repo: "Repositorio de radiografías",
+      analisis: "Análisis",
+      registro: "Registro de acceso",
+      contacto: "Contacto",
+      servicios: "Servicios",
+    };
     return labels[pageValue] || pathValue || "Página no identificada";
   }
 
@@ -96,6 +114,39 @@
         <span>${total} consumos | ${visitors} visitantes</span>
         <span>Informe ${Number(item.report_open || 0)} | Graficos ${Number(item.open_graph || 0)} | PDF ${Number(item.download_report || 0)} | Pedidos ${Number(item.request_pdf || 0)}</span>
         <small>${escapeHtml(dateTime(item.last_at))}</small>
+      </div>
+    `;
+  };
+
+  window.renderAdminTrendItem = function (item) {
+    const growth = item.growth_percent === null
+      ? (Number(item.current_views || 0) ? "Nuevo en los últimos 7 días" : "Sin actividad reciente")
+      : `${item.growth_percent > 0 ? "+" : ""}${Number(item.growth_percent)}% frente a los 7 días anteriores`;
+    return `
+      <div class="admin-list-item admin-trend-row" data-dashboard-filterable data-filter-report="${escapeAttribute(item.title || "")}">
+        <strong>${escapeHtml(item.title || "Contenido")}</strong>
+        <span>${item.kind === "nota" ? "Nota" : "Radiografía"} · ${Number(item.current_views || 0)} ${item.kind === "nota" ? "visitas" : "aperturas"} · ${Number(item.current_visitors || 0)} visitantes</span>
+        <small>${escapeHtml(growth)} · período anterior: ${Number(item.previous_views || 0)}</small>
+      </div>
+    `;
+  };
+
+  window.renderAdminFunnelItem = function (item) {
+    return `<div class="admin-list-item admin-funnel-row"><strong>${escapeHtml(item.label || "Acción")}</strong><span>${Number(item.visitors || 0)} visitantes</span></div>`;
+  };
+
+  window.renderAdminIpSummaryItem = function (item) {
+    const allDates = item.dates || [];
+    const allMaterials = item.materials || [];
+    const dates = allDates.slice(0, 15).join(" · ") + (allDates.length > 15 ? ` · +${allDates.length - 15} más en Excel` : "");
+    const materials = allMaterials.slice(0, 10).map((title) => `<span class="admin-report-tag">${escapeHtml(title)}</span>`).join("");
+    return `
+      <div class="admin-list-item admin-ip-summary-row" data-dashboard-filterable data-filter-location="${escapeAttribute(item.location || "")}" data-filter-report="${escapeAttribute((item.materials || []).join(" | "))}" data-filter-source="${escapeAttribute((item.sources || []).join(" | "))}">
+        <strong>${escapeHtml(item.ip_address || "IP")}</strong>
+        <span>${escapeHtml(item.location || "Zona no disponible")} · ${Number(item.visitor_ids || 0)} identificadores de navegador</span>
+        <span>${Number(item.page_views || 0)} vistas · ${Number(item.report_opens || 0)} aperturas · ${Number(item.pdf_actions || 0)} acciones PDF</span>
+        <small>Fechas: ${escapeHtml(dates || "Sin fechas")}</small>
+        <div class="admin-report-tags">${materials || '<span class="admin-report-tag">Sin material identificado</span>'}${allMaterials.length > 10 ? `<span class="admin-report-tag">+${allMaterials.length - 10} más en Excel</span>` : ""}</div>
       </div>
     `;
   };
@@ -180,7 +231,14 @@
     const person = item.full_name || item.email || item.phone || "Visitante sin nombre registrado";
     const report = item.radiografia_title || "Radiografía no identificada";
     const formattedPhone = phone(item.phone);
-    return `<div class="admin-list-item"><strong>${escapeHtml(person)}</strong><span>Radiografía: ${escapeHtml(report)}</span>${formattedPhone ? `<span>Teléfono: ${escapeHtml(formattedPhone)}</span>` : ""}<small>${escapeHtml(dateTime(item.downloaded_at || item.created_at))}</small></div>`;
+    return `
+      <div class="admin-list-item">
+        <strong>${escapeHtml(person)}</strong>
+        <span>Radiografía: ${escapeHtml(report)}</span>
+        ${formattedPhone ? `<span>Teléfono: ${escapeHtml(formattedPhone)}</span>` : ""}
+        <small>${escapeHtml(dateTime(item.downloaded_at || item.created_at))}</small>
+      </div>
+    `;
   };
 
   window.renderAdminAudienceItemEnhanced = function (item) {
@@ -260,6 +318,16 @@
   const locationFilter = document.querySelector("[data-admin-filter-location]");
   const reportFilter = document.querySelector("[data-admin-filter-report]");
   const filterReset = document.querySelector("[data-admin-filter-reset]");
+  const excludeIp = document.querySelector("[data-admin-exclude-ip]");
+  if (excludeIp) excludeIp.value = localStorage.getItem("cd:admin_excluded_ip") || "";
+  excludeIp?.addEventListener("change", () => {
+    const value = excludeIp.value.trim();
+    const valid = !value || /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) || (value.includes(":") && /^[a-f\d:]+$/i.test(value));
+    excludeIp.setCustomValidity(valid ? "" : "Ingresá una dirección IPv4 o IPv6 válida.");
+    if (!excludeIp.reportValidity()) return;
+    localStorage.setItem("cd:admin_excluded_ip", value);
+    document.querySelector("[data-admin-refresh]")?.click();
+  });
 
   function normalized(value) {
     return String(value || "").trim().toLocaleLowerCase("es-AR");
@@ -317,19 +385,30 @@
   function applyIpFilter() {
     if (!filter || !audience) return;
     const value = filter.value;
-    audience.querySelectorAll("[data-has-ip]").forEach((card) => { const hasIp = card.dataset.hasIp === "true"; card.hidden = value === "with-ip" ? !hasIp : value === "without-ip" ? hasIp : false; });
+    audience.querySelectorAll("[data-has-ip]").forEach((card) => {
+      const hasIp = card.dataset.hasIp === "true";
+      card.hidden = value === "with-ip" ? !hasIp : value === "without-ip" ? hasIp : false;
+    });
+  }
+
+  filter?.addEventListener("change", applyIpFilter);
+  if (audience) {
+    new MutationObserver(applyIpFilter).observe(audience, { childList: true });
   }
 
   function applyEventsIpFilter() {
     if (!eventsFilter || !events) return;
     const value = eventsFilter.value;
-    events.querySelectorAll("[data-event-has-ip]").forEach((event) => { const hasIp = event.dataset.eventHasIp === "true"; event.hidden = value === "with-ip" ? !hasIp : value === "without-ip" ? hasIp : false; });
+    events.querySelectorAll("[data-event-has-ip]").forEach((event) => {
+      const hasIp = event.dataset.eventHasIp === "true";
+      event.hidden = value === "with-ip" ? !hasIp : value === "without-ip" ? hasIp : false;
+    });
   }
 
-  filter?.addEventListener("change", applyIpFilter);
-  if (audience) new MutationObserver(applyIpFilter).observe(audience, { childList: true });
   eventsFilter?.addEventListener("change", applyEventsIpFilter);
-  if (events) new MutationObserver(applyEventsIpFilter).observe(events, { childList: true });
+  if (events) {
+    new MutationObserver(applyEventsIpFilter).observe(events, { childList: true });
+  }
 
   exportButton?.addEventListener("click", async () => {
     const config = window.CD_SUPABASE || {};
@@ -338,11 +417,13 @@
       if (dashboardStatus) dashboardStatus.textContent = "Volvé a ingresar al panel para exportar.";
       return;
     }
+
     exportButton.disabled = true;
     if (dashboardStatus) dashboardStatus.textContent = "Generando archivo Excel...";
     try {
       const range = document.querySelector("[data-admin-range]")?.value || "30d";
-      const response = await fetch(`${config.url}/functions/v1/admin-dashboard?export=audience&range=${encodeURIComponent(range)}`, {
+      const excludedIp = localStorage.getItem("cd:admin_excluded_ip") || "";
+      const response = await fetch(`${config.url}/functions/v1/admin-dashboard?export=audience&range=${encodeURIComponent(range)}&exclude_ip=${encodeURIComponent(excludedIp)}`, {
         headers: {
           Authorization: `Bearer ${config.anonKey}`,
           apikey: config.anonKey,
@@ -351,16 +432,15 @@
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
+      const link = document.createElement("a");
       const disposition = response.headers.get("content-disposition") || "";
       const fileName = disposition.match(/filename="([^"]+)"/)?.[1] || "audiencia-consultora-diagonales.xls";
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
+      link.href = URL.createObjectURL(blob);
       link.download = fileName;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(objectUrl);
+      URL.revokeObjectURL(link.href);
       if (dashboardStatus) dashboardStatus.textContent = "Archivo Excel generado.";
     } catch (_) {
       if (dashboardStatus) dashboardStatus.textContent = "No se pudo generar el archivo Excel.";

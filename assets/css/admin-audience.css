@@ -17,13 +17,67 @@
   text-transform: uppercase;
 }
 
-.admin-range-filter select {
+.admin-range-filter select,
+.admin-range-filter input {
   min-height: 42px;
   border: 1px solid rgba(139, 207, 241, 0.34);
   border-radius: 8px;
   padding: 0 2rem 0 0.75rem;
   color: #fff;
   background: #062b40;
+}
+
+.admin-range-filter input {
+  width: 190px;
+  padding: 0 0.75rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.admin-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.admin-view-tabs button {
+  min-height: 42px;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(139, 207, 241, 0.34);
+  border-radius: 8px;
+  background: rgba(3, 27, 45, 0.48);
+  color: #e2f0f8;
+  font-size: 12pt;
+  cursor: pointer;
+}
+
+.admin-view-tabs button.is-active {
+  background: #0d5677;
+  border-color: #8bcff1;
+  color: #fff;
+}
+
+.admin-data-grid [data-admin-view][hidden] {
+  display: none !important;
+}
+
+.admin-metrics [data-admin-metric-detail][hidden] {
+  display: none !important;
+}
+
+.admin-panel-note {
+  max-width: 68ch;
+  color: rgba(226, 240, 248, 0.75);
+  font-size: 12pt;
+  line-height: 1.5;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.admin-trend-row,
+.admin-ip-summary-row,
+.admin-funnel-row {
+  gap: 0.35rem;
 }
 
 .admin-segment-filters {
@@ -96,13 +150,13 @@
   padding: 0.75rem 1rem;
 }
 
+.admin-events-panel .admin-audience-heading h3 {
+  color: var(--blue);
+}
+
 .admin-audience-heading h3 {
   border: 0;
   padding: 0;
-}
-
-.admin-events-panel .admin-audience-heading h3 {
-  color: var(--blue);
 }
 
 .admin-ip-filter {

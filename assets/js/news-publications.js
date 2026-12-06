@@ -645,7 +645,16 @@
     }
     container.replaceChildren(article);
     paintHeadlineLines(headline);
-    if (!options.preview) updateArticleSeo(item);
+    if (!options.preview) {
+      updateArticleSeo(item);
+      if (container.matches("[data-news-article]")) {
+        window.trackEvent?.("article_view", {
+          news_id: item.id || null,
+          news_slug: item.slug || null,
+          title: item.titulo || "",
+        });
+      }
+    }
     return article;
   }
 
