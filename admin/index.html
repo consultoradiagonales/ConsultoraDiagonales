@@ -8,7 +8,7 @@
     <title>Admin | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
     <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20261205-crm" />
-    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261205-preserve-html-v2" />
+    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261213-upload" />
     <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" referrerpolicy="no-referrer"></script>
@@ -120,7 +120,7 @@
             <div>
               <p class="admin-flow-step">Editor editorial</p>
               <h2>Cargar y publicar una nota</h2>
-              <p>Arrastrá el documento de la nota y cargá la foto de portada por separado. Revisá la vista previa antes de publicar.</p>
+              <p>Arrastrá el HTML: completamos el título, la bajada y la portada cuando está incluida. Después guardá el borrador o publicá en Perspectivas.</p>
             </div>
             <div class="admin-news-editor__state" data-news-editor-state>Borrador nuevo</div>
           </div>
@@ -142,7 +142,7 @@
               </section>
 
               <section class="news-editor-section">
-                <div class="news-editor-section__heading"><span>02</span><div><h3>Foto de portada</h3><p>Subí la foto por separado del documento. Cargá un texto alternativo y un epígrafe si aporta contexto.</p></div></div>
+                <div class="news-editor-section__heading"><span>02</span><div><h3>Foto de portada</h3><p>La portada incluida en el HTML se carga automáticamente. Podés reemplazarla y ajustar su descripción.</p></div></div>
                 <div class="news-cover-editor">
                   <div class="news-cover-editor__preview" data-news-cover-preview><span>La portada se verá aquí</span></div>
                   <div class="news-cover-editor__fields">
@@ -154,7 +154,7 @@
               </section>
 
               <section class="news-editor-section">
-                <div class="news-editor-section__heading"><span>03</span><div><h3>Documento de la nota</h3><p>El contenido se convierte al diseño de Perspectivas. La foto de portada se carga arriba.</p></div></div>
+                <div class="news-editor-section__heading"><span>03</span><div><h3>Documento de la nota</h3><p>Arrastrá el HTML y usá los botones que aparecen debajo para guardar o publicar.</p></div></div>
                 <div class="news-file-dropzone" data-news-file-dropzone role="button" tabindex="0" aria-label="Arrastrar o seleccionar un archivo HTML">
                   <span class="news-file-dropzone__icon" aria-hidden="true">↑</span>
                   <strong>Arrastrá el archivo acá</strong>
@@ -380,7 +380,7 @@
     <script src="../assets/js/main.js?v=20261205-crm"></script>
     <script src="../assets/js/news-publications.js?v=20261205-crm"></script>
     <script src="../assets/js/news-admin.js?v=20261205-preserve-html-v2"></script>
-    <script src="../assets/js/news-file-import.js?v=20261205-preserve-html-v2"></script>
+    <script src="../assets/js/news-file-import.js?v=20261213-upload"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>
   <script src="../assets/js/mobile-ui.js?v=20261102" defer></script>
 </body>

@@ -73,13 +73,13 @@
     const deck = normalize(doc.querySelector('meta[name="description"]')?.content || root.querySelector(".news-article__header > p, .deck, .subtitulo")?.textContent || "");
     const body = root.querySelector(".article-body, .news-article__body") || root;
     const blocks = [];
-    const coverFigure = root.querySelector("figure.cover, figure.news-article__cover, .news-article__image, [data-news-cover]");
+    const coverFigure = root.querySelector("figure.cover, figure.portada, figure.news-article__cover, .news-article__image, [data-news-cover]");
     const coverImage = coverFigure?.querySelector("img") || (coverFigure?.tagName === "IMG" ? coverFigure : null);
     const cover = imageMetadata(coverImage, coverFigure, headline);
     const unresolvedImages = [];
     const visit = (parent) => {
       for (const child of parent.children) {
-        if (child.matches("header, .news-share-tools, .news-complete-report, .report-cta, .engagement, figure.cover, figure.news-article__cover, .news-article__image, [data-news-cover]")) continue;
+        if (child.matches("header, footer, .news-share-tools, .news-complete-report, .report-cta, .engagement, figure.cover, figure.portada, figure.news-article__cover, .news-article__image, [data-news-cover]")) continue;
         const tag = child.tagName;
         if (tag === "H1") continue;
         if (["H2", "H3", "H4"].includes(tag)) {
@@ -101,6 +101,7 @@
           if (items.length) blocks.push({ type: "list", ordered: tag === "OL", items });
         } else if (tag === "FIGURE" || tag === "IMG") {
           const image = tag === "IMG" ? child : child.querySelector("img");
+          if (!image && tag === "FIGURE") { visit(child); continue; }
           const metadata = imageMetadata(image, tag === "FIGURE" ? child : null, headline);
           if (metadata?.unresolved) unresolvedImages.push(metadata.unresolved);
           else if (metadata) blocks.push({ type: "image", ...metadata });
