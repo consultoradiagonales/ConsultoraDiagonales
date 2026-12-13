@@ -8,7 +8,7 @@
     <title>Admin | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
     <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20261205-crm" />
-    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261213-upload" />
+    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261213-original-html" />
     <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" referrerpolicy="no-referrer"></script>
@@ -120,7 +120,7 @@
             <div>
               <p class="admin-flow-step">Editor editorial</p>
               <h2>Cargar y publicar una nota</h2>
-              <p>Arrastrá el HTML: completamos el título, la bajada y la portada cuando está incluida. Después guardá el borrador o publicá en Perspectivas.</p>
+              <p>Arrastrá el HTML completo. Se conservan su diseño, imágenes, gráficos e interacciones, igual que en las radiografías.</p>
             </div>
             <div class="admin-news-editor__state" data-news-editor-state>Borrador nuevo</div>
           </div>
@@ -161,9 +161,9 @@
                   <span>Soltá el HTML listo para publicar o hacé clic para seleccionarlo</span>
                   <input type="file" accept=".html,.htm,text/html" data-news-file-input aria-label="Archivo HTML de la nota" />
                 </div>
-                <p class="news-file-import-status" data-news-file-status role="status">El documento se procesa en tu navegador. Podés revisar el resultado antes de publicarlo.</p>
+                <p class="news-file-import-status" data-news-file-status role="status">El HTML se conserva completo. Podés revisarlo antes de publicar.</p>
                 <details class="news-import-details" data-news-import-details>
-                  <summary>Revisar o ajustar el texto importado <span data-news-import-count></span></summary>
+                  <summary>Revisar el documento cargado <span data-news-import-count></span></summary>
                   <div class="news-block-toolbar" aria-label="Agregar bloque editorial">
                     <button type="button" class="secondary-link" data-news-add-block="paragraph">Agregar texto</button>
                     <button type="button" class="secondary-link" data-news-add-block="heading">Agregar subtítulo</button>
@@ -375,12 +375,12 @@
 
     <script src="../assets/js/supabase-config.js?v=20260528-admincrud8"></script>
     <script src="../assets/js/admin-audience.js?v=20261205-crm"></script>
-    <script src="../assets/js/report-html-view.js?v=20261203-brand"></script>
+    <script src="../assets/js/report-html-view.js?v=20261213-original-html"></script>
     <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
     <script src="../assets/js/main.js?v=20261205-crm"></script>
-    <script src="../assets/js/news-publications.js?v=20261205-crm"></script>
-    <script src="../assets/js/news-admin.js?v=20261205-preserve-html-v2"></script>
-    <script src="../assets/js/news-file-import.js?v=20261213-upload"></script>
+    <script src="../assets/js/news-publications.js?v=20261213-original-html"></script>
+    <script src="../assets/js/news-admin.js?v=20261213-original-html"></script>
+    <script src="../assets/js/news-file-import.js?v=20261213-original-html"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>
   <script src="../assets/js/mobile-ui.js?v=20261102" defer></script>
 </body>

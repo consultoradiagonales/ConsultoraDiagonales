@@ -71,10 +71,17 @@ function asRecord(value: unknown): JsonRecord {
 function normalizeContent(value: unknown, allowIncomplete = false) {
   if (!Array.isArray(value)) throw new Error("El contenido editorial debe ser una lista de bloques.");
   if (value.length > 80) throw new Error("La nota supera el máximo de 80 bloques.");
+  if (value.some((block) => asRecord(block).type === "html") && value.length !== 1) throw new Error("El HTML completo no se mezcla con bloques editoriales.");
 
   return value.map((raw, index) => {
     const block = asRecord(raw);
     const type = cleanText(block.type, 24).toLowerCase();
+    if (type === "html") {
+      const url = safeHttpsUrl(block.url);
+      const prefix = `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/radiografias/noticias-html/`;
+      if ((url && !url.startsWith(prefix)) || (!url && !allowIncomplete)) throw new Error("Cargá el archivo HTML completo antes de publicar.");
+      return { type, url, filename: cleanText(block.filename, 240), text: cleanText(block.text, 12_000) };
+    }
     if (type === "paragraph") {
       const text = cleanText(block.text, 16_000);
       if (!text && !allowIncomplete) throw new Error(`El bloque ${index + 1} no tiene texto.`);
@@ -135,7 +142,7 @@ function normalizeContent(value: unknown, allowIncomplete = false) {
 function plainTextFromContent(content: Array<JsonRecord>) {
   return content
     .map((block) => {
-      if (["paragraph", "heading", "quote"].includes(String(block.type))) return String(block.text || "");
+      if (["paragraph", "heading", "quote", "html"].includes(String(block.type))) return String(block.text || "");
       if (block.type === "list" && Array.isArray(block.items)) return block.items.map(String).join("\n");
       if (block.type === "table" && Array.isArray(block.headers) && Array.isArray(block.rows)) {
         return [block.headers, ...block.rows].map((row) => Array.isArray(row) ? row.map(String).join(" | ") : "").join("\n");

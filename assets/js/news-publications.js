@@ -115,7 +115,7 @@
     if (!Array.isArray(item?.contenido)) return String(item?.cuerpo || "").slice(0, 12_000);
     return item.contenido.map((block) => {
       const type = String(block?.type || "");
-      if (["paragraph", "heading", "quote"].includes(type)) return String(block?.text || "");
+      if (["paragraph", "heading", "quote", "html"].includes(type)) return String(block?.text || "");
       if (type === "list" && Array.isArray(block.items)) return block.items.map(String).join(" ");
       if (type === "table" && Array.isArray(block.headers) && Array.isArray(block.rows)) {
         return [block.headers, ...block.rows].map((row) => Array.isArray(row) ? row.map(String).join(" ") : "").join(" ");
@@ -545,6 +545,13 @@
   }
 
   function renderArticle(item, container, options = {}) {
+    const original = item?.contenido?.find((block) => block.type === "html");
+    if (!options.preview) document.body.classList.toggle("has-original-news", Boolean(original));
+    const existingFrame = container.querySelector(".news-original-document");
+    if (original && existingFrame?.dataset.source === original.url && existingFrame.src) {
+      if (!options.preview) updateArticleSeo(item);
+      return existingFrame.closest("article");
+    }
     if (!item) {
       if (!options.preview) document.body.classList.remove("has-news-article");
       container.innerHTML = '<div class="empty-state">Esta nota no está disponible.</div>';
@@ -558,6 +565,34 @@
     const coverUrl = options.preview && rawCoverUrl.startsWith("blob:") ? rawCoverUrl : safeHttpsUrl(rawCoverUrl);
     const adminBar = createAdminBar(item, options);
     if (adminBar) article.append(adminBar);
+    if (original) {
+      article.classList.add("news-article--original");
+      const message = document.createElement("p");
+      message.setAttribute("role", "status");
+      message.textContent = "Abriendo el HTML completo…";
+      const frame = document.createElement("iframe");
+      frame.className = "news-original-document";
+      frame.title = item.titulo || "Nota completa";
+      frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-downloads");
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.addEventListener("load", () => { if (frame.src) message.hidden = true; });
+      article.append(message, frame);
+      container.replaceChildren(article);
+      const source = String(original.url || "");
+      frame.dataset.source = source;
+      const storagePrefix = `${window.CD_SUPABASE?.url}/storage/v1/object/public/radiografias/noticias-html/`;
+      const validSource = source.startsWith(storagePrefix) || (options.preview && source.startsWith("blob:"));
+      if (validSource && window.CDReportHtml?.originalHtmlBlobUrl) {
+        window.CDReportHtml.originalHtmlBlobUrl(source).then((url) => {
+          if (article.isConnected) frame.src = url;
+        }).catch(() => { message.textContent = "No se pudo abrir el HTML. Volvé a cargar la página para reintentar."; });
+      } else message.textContent = "El archivo HTML todavía no está disponible. Guardá la nota para completar la carga.";
+      if (!options.preview) {
+        updateArticleSeo(item);
+        window.trackEvent?.("article_view", { news_id: item.id || null, news_slug: item.slug || null, title: item.titulo || "" });
+      }
+      return article;
+    }
     const header = document.createElement("header");
     header.className = "news-article__header";
     if (coverUrl) {

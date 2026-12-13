@@ -50,12 +50,13 @@ Deno.serve(async (req) => {
     const kind = String(form.get("kind") || "inline").trim();
     const file = form.get("image");
     if (!id || !(file instanceof File)) return Response.json({ error: "id e imagen requeridos" }, { status: 400, headers });
-    if (!["cover", "inline"].includes(kind)) return Response.json({ error: "tipo de imagen inválido" }, { status: 400, headers });
-    if (!imageTypes.has(file.type)) return Response.json({ error: "Usá una imagen JPG, PNG, WebP o AVIF." }, { status: 415, headers });
-    if (file.size < 32 || file.size > 10 * 1024 * 1024) return Response.json({ error: "La imagen debe pesar entre 32 bytes y 10 MB." }, { status: 413, headers });
+    if (!["cover", "inline", "html"].includes(kind)) return Response.json({ error: "tipo de archivo inválido" }, { status: 400, headers });
+    const isHtml = kind === "html";
+    if (isHtml ? !/\.html?$/i.test(file.name) : !imageTypes.has(file.type)) return Response.json({ error: "Formato de archivo no admitido." }, { status: 415, headers });
+    if (file.size < 32 || file.size > (isHtml ? 25 : 10) * 1024 * 1024) return Response.json({ error: "El archivo supera el tamaño admitido." }, { status: 413, headers });
 
     const body = await file.arrayBuffer();
-    if (!matchesImageSignature(new Uint8Array(body), file.type)) {
+    if (isHtml ? !/<(?:!doctype\s+html|html|head|body)[\s>]/i.test(new TextDecoder().decode(body)) : !matchesImageSignature(new Uint8Array(body), file.type)) {
       return Response.json({ error: "El archivo no coincide con el formato de imagen informado." }, { status: 415, headers });
     }
 
@@ -70,17 +71,19 @@ Deno.serve(async (req) => {
       .eq("id", id)
       .single();
     if (newsError) throw newsError;
-    if (news.estado !== "draft") return Response.json({ error: "Solo se pueden cargar imágenes en un borrador." }, { status: 409, headers });
+    if (!["draft", "featured", "archived"].includes(news.estado)) return Response.json({ error: "La nota no admite modificaciones." }, { status: 409, headers });
 
-    const extension = imageTypes.get(file.type) || "img";
-    const path = `news/${id}/${kind}-${crypto.randomUUID()}.${extension}`;
+    const extension = isHtml ? "html" : imageTypes.get(file.type) || "img";
+    const bucket = isHtml ? "radiografias" : "noticias-media";
+    const contentType = isHtml ? "text/html; charset=utf-8" : file.type;
+    const path = isHtml ? `noticias-html/${id}/${crypto.randomUUID()}.html` : `news/${id}/${kind}-${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await supabase.storage
-      .from("noticias-media")
-      .upload(path, body, { contentType: file.type, cacheControl: "31536000, immutable", upsert: false });
+      .from(bucket)
+      .upload(path, body, { contentType, cacheControl: "31536000, immutable", upsert: false });
     if (uploadError) throw uploadError;
 
-    const { data: publicUrl } = supabase.storage.from("noticias-media").getPublicUrl(path);
-    return Response.json({ media: { path, url: publicUrl.publicUrl, mime: file.type, kind } }, { headers });
+    const { data: publicUrl } = supabase.storage.from(bucket).getPublicUrl(path);
+    return Response.json({ media: { path, url: publicUrl.publicUrl, mime: contentType, kind } }, { headers });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500, headers });
   }

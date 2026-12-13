@@ -98,19 +98,20 @@
     }
   }
 
-  async function htmlBlobUrl(source, sourceHint = '') {
+  async function htmlBlobUrl(source, sourceHint = '', preserveOriginal = false) {
     const url = String(source || "");
     if (!url) throw new Error("sin origen");
-    if (cache.has(url)) return cache.get(url);
+    const cacheKey = `${preserveOriginal ? 'original:' : 'report:'}${url}`;
+    if (cache.has(cacheKey)) return cache.get(cacheKey);
     const response = await fetch(url, { credentials: "omit", redirect: "follow" });
     if (!response.ok) {
       const error = new Error(`No se pudo abrir el informe (${response.status}).`);
       error.status = response.status;
       throw error;
     }
-    const markup = await response.text();
-    const blobUrl = URL.createObjectURL(new Blob([prepareMarkup(markup, sourceHint || response.url || url)], { type: "text/html; charset=utf-8" }));
-    cache.set(url, blobUrl);
+    const content = preserveOriginal ? await response.arrayBuffer() : prepareMarkup(await response.text(), sourceHint || response.url || url);
+    const blobUrl = URL.createObjectURL(new Blob([content], { type: preserveOriginal ? "text/html" : "text/html; charset=utf-8" }));
+    cache.set(cacheKey, blobUrl);
     return blobUrl;
   }
 
@@ -118,6 +119,7 @@
     accessUrl,
     prepareMarkup,
     htmlBlobUrl,
+    originalHtmlBlobUrl: (source) => htmlBlobUrl(source, '', true),
     reportHtmlBlobUrl: (reportId, sourceHint) => htmlBlobUrl(accessUrl(reportId, "html", true), sourceHint),
   };
 })();

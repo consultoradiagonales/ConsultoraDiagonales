@@ -1,0 +1,48 @@
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const { stripTypeScriptTypes } = require('node:module');
+const root = require('node:path').resolve(__dirname, '..');
+const read = name => fs.readFileSync(require('node:path').join(root, name), 'utf8');
+const origin = 'https://fmtjbfufuprkfwneokuk.supabase.co';
+async function main() {
+  let handler, uploaded;
+  const database = { select() { return this; }, eq() { return this; }, async single() { return {data:{id:'note-id',estado:'draft'}}; } };
+  const mockClient = {from:()=>database,storage:{from(bucket){return {
+    async upload(path,bytes,options){uploaded={bucket,path,bytes:Buffer.from(bytes),options};return {};},
+    getPublicUrl(path){return {data:{publicUrl:`${origin}/storage/v1/object/public/${bucket}/${path}`}};}
+  };}}};
+  const context = {URL,Request,Response,File,FormData,TextDecoder,Uint8Array,crypto,
+    mockClient,Deno:{env:{get:name=>name==='ADMIN_UPLOAD_KEY'?'test-key':origin},serve:fn=>{handler=fn;}}};
+  vm.createContext(context);
+  const source=read('supabase/functions/admin-upload-news-media/index.ts').replace('await import("https://esm.sh/@supabase/supabase-js@2")','({createClient:()=>mockClient})');
+  vm.runInContext(stripTypeScriptTypes(source),context);
+  const fixture=Buffer.from('<!doctype html><html><head><style>svg{width:100%}</style></head><body><svg><path d="M0 0L20 20"/></svg><script>window.chart=true</script></body></html>');
+  function request(file,key='test-key',kind='html') {const form=new FormData();form.set('id','note-id');form.set('kind',kind);form.set('image',file);return new Request('https://test/upload',{method:'POST',headers:{'x-admin-key':key},body:form});}
+  let result=await handler(request(new File([fixture],'note.html',{type:'text/html'})));
+  assert.equal(result.status,200);assert.deepEqual(uploaded.bytes,fixture);assert.equal(uploaded.bucket,'radiografias');assert.match(uploaded.path,/^noticias-html\/note-id\/.+\.html$/);
+  assert.equal((await handler(request(new File([fixture],'note.html'),'wrong'))).status,401);
+  assert.equal((await handler(request(new File([fixture],'note.exe')))).status,415);
+  assert.equal((await handler(request(new File(['x'.repeat(100)],'note.html')))).status,415);
+  assert.equal((await handler(request(new File([new Uint8Array(26*1024*1024)],'note.html')))).status,413);
+  const png=Buffer.alloc(40);Buffer.from([137,80,78,71,13,10,26,10]).copy(png);
+  assert.equal((await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'))).status,200);
+  assert.equal(uploaded.bucket,'noticias-media');
+  const managed=read('supabase/functions/admin-manage-news/index.ts');
+  vm.runInContext(stripTypeScriptTypes(managed.slice(managed.indexOf('type JsonRecord'),managed.indexOf('Deno.serve'))),vm.createContext({URL,Deno:context.Deno}));
+  const norm={URL,Deno:context.Deno};vm.createContext(norm);vm.runInContext(stripTypeScriptTypes(managed.slice(0,managed.indexOf('Deno.serve'))),norm);
+  const html={type:'html',url:`${origin}/storage/v1/object/public/radiografias/noticias-html/id/note.html`,filename:'note.html',text:'Artículo completo'};
+  assert.equal(norm.normalizeContent([html])[0].url,html.url);
+  assert.equal(norm.plainTextFromContent([html]),html.text);
+  assert.throws(()=>norm.normalizeContent([{...html,url:'https://example.com/note.html'}]));
+  assert.throws(()=>norm.normalizeContent([{...html,url:''}]));
+  assert.throws(()=>norm.normalizeContent([html,{type:'paragraph',text:'extra'}]));
+  assert.equal(norm.normalizeContent([{...html,url:''}],true)[0].type,'html');
+  assert.equal(norm.normalizeContent([{type:'paragraph',text:'Anterior'}])[0].text,'Anterior');
+  const view={window:{location:{origin:'https://consultoradiagonales.com.ar'}},URL,Blob,fetch:async()=>new Response(fixture)};
+  vm.createContext(view);vm.runInContext(read('assets/js/report-html-view.js'),view);
+  const blob=await view.window.CDReportHtml.originalHtmlBlobUrl('https://example.com/note.html');
+  assert.deepEqual(Buffer.from(await (await fetch(blob)).arrayBuffer()),fixture);URL.revokeObjectURL(blob);
+  console.log('PASS: exact HTML bytes in upload and viewer; SVG/scripts preserved; auth, size, format, URL and publication validation; legacy images and paragraphs.');
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});
