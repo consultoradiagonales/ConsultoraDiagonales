@@ -63,6 +63,34 @@
       .sb.t { border-right-color: #1bbfcc !important; }
     `;
     doc.head.append(viewerStyle);
+    // A storage <base> is needed for assets, but must not take fragment links
+    // out of the blob document displayed by the reader.
+    const navigation = doc.createElement('script');
+    navigation.setAttribute('data-cd-fragment-navigation', '');
+    navigation.textContent = '(' + function () {
+      document.addEventListener('click', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest && event.target.closest('a[href]');
+        if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+        const raw = link.getAttribute('href');
+        const destination = new URL(raw, document.baseURI);
+        const source = new URL(document.baseURI);
+        if (!destination.hash || (raw.charAt(0) !== '#' &&
+          (destination.origin !== source.origin || destination.pathname !== source.pathname || destination.search !== source.search))) return;
+        let id;
+        try { id = decodeURIComponent(destination.hash.slice(1)); } catch (_) { return; }
+        const target = document.getElementById(id) || document.getElementsByName(id)[0];
+        if (!target) return;
+        event.preventDefault();
+        // location.hash resolves against this document, never the storage base.
+        window.location.hash = destination.hash;
+        target.scrollIntoView({ block: 'start' });
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+      });
+    }.toString() + ')();';
+    doc.querySelectorAll('script[data-cd-fragment-navigation]').forEach(node => node.remove());
+    doc.body.append(navigation);
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
 
