@@ -548,7 +548,7 @@
     const original = item?.contenido?.find((block) => block.type === "html");
     if (!options.preview) document.body.classList.toggle("has-original-news", Boolean(original));
     const existingFrame = container.querySelector(".news-original-document");
-    if (original && existingFrame?.dataset.source === original.url && existingFrame.src) {
+    if (original && existingFrame && existingFrame.dataset.source === original.url && existingFrame.src) {
       if (!options.preview) updateArticleSeo(item);
       return existingFrame.closest("article");
     }
@@ -583,8 +583,14 @@
       const storagePrefix = `${window.CD_SUPABASE?.url}/storage/v1/object/public/radiografias/noticias-html/`;
       const validSource = source.startsWith(storagePrefix) || (options.preview && source.startsWith("blob:"));
       if (validSource && window.CDReportHtml?.originalHtmlBlobUrl) {
-        window.CDReportHtml.originalHtmlBlobUrl(source).then((url) => {
+        const config = window.CD_SUPABASE || {};
+        const local = options.preview && source.startsWith("blob:");
+        const access = local ? source : `${config.url}/functions/v1/news-access?news=${encodeURIComponent(item.id)}&target=html`;
+        const headers = local ? {} : { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` };
+        if (!local && options.preview) headers["x-admin-key"] = sessionStorage.getItem("cd:admin_upload_key") || "";
+        window.CDReportHtml.originalHtmlBlobUrl(access, headers).then((url) => {
           if (article.isConnected) frame.src = url;
+          else URL.revokeObjectURL(url);
         }).catch(() => { message.textContent = "No se pudo abrir el HTML. Volvé a cargar la página para reintentar."; });
       } else message.textContent = "El archivo HTML todavía no está disponible. Guardá la nota para completar la carga.";
       if (!options.preview) {
