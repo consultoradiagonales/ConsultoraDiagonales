@@ -43,6 +43,21 @@ async function main() {
   vm.createContext(view);vm.runInContext(read('assets/js/report-html-view.js'),view);
   const blob=await view.window.CDReportHtml.originalHtmlBlobUrl('https://example.com/note.html');
   assert.deepEqual(Buffer.from(await (await fetch(blob)).arrayBuffer()),fixture);URL.revokeObjectURL(blob);
-  console.log('PASS: exact HTML bytes in upload and viewer; SVG/scripts preserved; auth, size, format, URL and publication validation; legacy images and paragraphs.');
+  let accessHandler;
+  let state='draft';
+  const accessClient={from(){return {select(){return this;},eq(){return this;},async maybeSingle(){return {data:{id:'note-id',estado:state,contenido:[html],pdf_storage_path:'legacy.pdf'}};}};},storage:{from(){return {async download(){return {data:new Blob([fixture])};}};}}};
+  const accessContext={URL,Response,Request,TextDecoder,Blob,mockClient:accessClient,Deno:{env:context.Deno.env,serve:fn=>{accessHandler=fn;}}};
+  vm.createContext(accessContext);
+  vm.runInContext(stripTypeScriptTypes(read('supabase/functions/news-access/index.ts').replace('await import("https://esm.sh/@supabase/supabase-js@2")','({createClient:()=>mockClient})')),accessContext);
+  const accessUrl='https://test/news-access?news=note-id&target=html';
+  assert.equal((await accessHandler(new Request(accessUrl))).status,404);
+  let response=await accessHandler(new Request(accessUrl,{headers:{'x-admin-key':'test-key'}}));
+  assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),fixture);
+  state='featured';response=await accessHandler(new Request(accessUrl));
+  assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),fixture);
+  assert.match(response.headers.get('Content-Security-Policy'),/sandbox/);
+  response=await accessHandler(new Request('https://test/news-access?news=note-id'));
+  assert.equal(response.headers.get('Content-Type'),'application/pdf');
+  console.log('PASS: original bytes, SVG/scripts, upload validation, draft access control, public HTML, legacy PDF/images/paragraphs.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
