@@ -20,11 +20,14 @@ const assert = require('node:assert/strict');
    await page.goto('http://site.test/contacto/index.html#planes');
    assert.equal(await page.locator('.annual-plans__grid .annual-plan').count(),4);
    assert.equal(await page.locator('.annual-plan__trial').count(),1);
+   assert((await page.locator('.annual-plan__trial').textContent()).includes('Sin tarjeta'));
+   assert((await page.locator('.annual-plans__intro').textContent()).includes('sin cobro automático'));
+   assert.equal(await page.locator('input[autocomplete^="cc-"]').count(),0);
    assert.equal(await page.locator('.annual-plan__anchor del').textContent(),'$411.250');
    for (const card of await page.locator('.annual-plans__grid .annual-plan').all()) {
     const box = await card.boundingBox(); assert(box.x>=0 && box.x+box.width<=width);
    }
-   for (const key of ['semanal','doble','estrategico','integral','prueba']) {
+   for (const key of ['prueba-semanal','doble','estrategico','integral','prueba']) {
     const link=page.locator(`[data-contact-plan="${key}"]`);await link.focus();await link.press('Enter');
     assert.equal(await page.locator('[name="service"] option:checked').getAttribute('data-plan'),key);
    }
