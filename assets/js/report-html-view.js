@@ -91,6 +91,13 @@
     }.toString() + ')();';
     doc.querySelectorAll('script[data-cd-fragment-navigation]').forEach(node => node.remove());
     doc.body.append(navigation);
+    if (!doc.querySelector('script[data-cd-report-consultation]')) {
+      const script = doc.createElement('script');
+      script.src = `${assetsOrigin}/assets/js/report-consultation.js?v=20261213-plans`;
+      script.defer = true;
+      script.setAttribute('data-cd-report-consultation', '');
+      doc.body.append(script);
+    }
     return '<!doctype html>\n' + doc.documentElement.outerHTML;
   }
 

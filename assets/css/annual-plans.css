@@ -1,0 +1,44 @@
+.annual-plans { width: min(100% - 2rem, 1240px); margin: 7.5rem auto 1rem; padding: 2rem 1.5rem; border-radius: 24px; background: #D0EEF2; }
+.annual-plans__intro { max-width: 58rem; margin: 0 auto 2rem; text-align: center; }
+.annual-plans__intro h1 { margin: .4rem 0 .8rem; color: #102d3e; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.08; }
+.annual-plans__intro > p:last-child { max-width: 68ch; margin: 0 auto; color: #466272; font-size: 1rem; line-height: 1.65; }
+.annual-plans__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+.annual-plan { display: flex; flex-direction: column; min-height: 360px; padding: 1.5rem; border: 1px solid rgba(18, 32, 64, .14); border-radius: 18px; color: #122040; background: #fff; box-shadow: 0 16px 36px rgba(18, 32, 64, .1); }
+.annual-plan:nth-child(-n+2) { color: #fff; border-color: #0D6068; background: #0D6068; }
+.annual-plan--featured { color: #fff; border-color: #122040; background: #122040; box-shadow: 0 20px 42px rgba(18, 32, 64, .2); }
+.annual-plan:nth-child(4) { background: #D0EEF2; }
+.annual-plan__eyebrow { margin: 0 0 .8rem; color: #0D6068; font-size: .78rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+.annual-plan:nth-child(-n+2) .annual-plan__eyebrow, .annual-plan--featured .annual-plan__eyebrow { color: #1BBFCC; }
+.annual-plan h2 { margin: 0 0 .7rem; color: inherit; font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+.annual-plan__description { min-height: 4.5rem; margin: 0 0 1rem; color: #40536f; line-height: 1.55; }
+.annual-plan:nth-child(-n+2) .annual-plan__description, .annual-plan--featured .annual-plan__description { color: #D0EEF2; }
+.annual-plan__anchor { margin: .1rem 0 .15rem; color: #64828a; font-size: .9rem; font-weight: 400; white-space: nowrap; }
+.annual-plan__anchor del { text-decoration-thickness: 1px; }
+.annual-plan__anchor span { font-size: .75rem; }
+.annual-plan--featured .annual-plan__anchor { color: #c6d5e8; }
+.annual-plan__price { margin: 0; color: inherit; font-size: clamp(1.7rem, 2.4vw, 2.1rem); font-weight: 850; letter-spacing: -.04em; white-space: nowrap; }
+.annual-plan__price span { font-size: .85rem; font-weight: 600; letter-spacing: 0; }
+.annual-plan__trial { margin: .8rem 0 1.1rem; color: #0D6068; font-size: .9rem; font-weight: 750; line-height: 1.4; }
+.annual-plan:nth-child(-n+2) .annual-plan__trial, .annual-plan--featured .annual-plan__trial { color: #1BBFCC; }
+.annual-plan__cta { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; margin-top: auto; padding: .65rem .85rem; border: 1px solid #0D6068; border-radius: 8px; color: #fff; background: #0D6068; font-weight: 750; text-align: center; text-decoration: none; }
+.annual-plan__cta:hover { background: #122040; }
+.annual-plan:nth-child(-n+2) .annual-plan__cta, .annual-plan--featured .annual-plan__cta { border-color: #1BBFCC; color: #122040; background: #1BBFCC; }
+.annual-plan:nth-child(-n+2) .annual-plan__cta:hover, .annual-plan--featured .annual-plan__cta:hover { background: #D0EEF2; }
+.annual-plan--diagnostic { min-height: 0; margin-top: 1rem; flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; border-color: rgba(13, 96, 104, .28); background: #fff; }
+.annual-plan--diagnostic .annual-plan__eyebrow { margin-bottom: .45rem; }
+.annual-plan--diagnostic h2 { margin-bottom: .4rem; }
+.annual-plan--diagnostic .annual-plan__description { max-width: 72ch; min-height: 0; margin: 0; }
+.annual-plan--diagnostic .annual-plan__cta { flex: 0 0 auto; margin-top: 0; }
+.annual-plans__note { margin: 1rem auto 0; color: #58747d; font-size: .85rem; line-height: 1.55; text-align: center; }
+@media (max-width: 1050px) { .annual-plans__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .annual-plans { width: min(100% - 2rem, 420px); margin-top: 6rem; } .annual-plans__grid { grid-template-columns: 1fr; } .annual-plan { min-height: 0; } .annual-plan__description { min-height: 0; } .annual-plan--diagnostic { flex-direction: column; align-items: stretch; gap: 1rem; } }
+.annual-plans { font-family: Inter, Montserrat, sans-serif; scroll-margin-top:100px; }
+#contacto-form { scroll-margin-top:100px; }
+.annual-plan__cta:focus-visible { outline:3px solid #0A1628; outline-offset:4px; }
+.annual-plans__intro h1 { font-size:24pt; }
+.annual-plan h2 { font-size:20pt; }
+.annual-plan__price { font-size:24pt; }
+.annual-plan__anchor { font-size:12pt; }
+.annual-plan--diagnostic { color:#0A1628; background:#fff; }
+.annual-plan--diagnostic .annual-plan__description { color:#3D4F63; }
+@media(max-width:640px) { .annual-plan { padding:20px; } .annual-plan__price { font-size:20pt; } }
