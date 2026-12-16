@@ -46,6 +46,7 @@
   }
 
   function safeHttpsUrl(value) {
+    if (!String(value || "").trim()) return "";
     try {
       const url = new URL(String(value || ""), window.location.origin);
       if (url.protocol === "http:" && ["consultoradiagonales.com.ar", "www.consultoradiagonales.com.ar"].includes(url.hostname)) {
