@@ -64,6 +64,9 @@ async function main() {
   assert.match(response.headers.get('Content-Security-Policy'),/sandbox/);
   response=await accessHandler(new Request('https://test/news-access?news=note-id'));
   assert.equal(response.headers.get('Content-Type'),'application/pdf');
+  const publications=read('assets/js/news-publications.js');
+  const resolver=publications.slice(publications.indexOf('async function resolveArticle'),publications.indexOf('function imageForItem'));
+  assert.doesNotMatch(resolver,/contenido\s*:/,'publishing must keep the uploaded HTML block, never flatten it to text');
   console.log('PASS: original bytes, SVG/scripts, upload validation, draft access control, public HTML, legacy PDF/images/paragraphs.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

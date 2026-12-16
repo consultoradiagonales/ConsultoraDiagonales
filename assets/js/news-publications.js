@@ -569,7 +569,7 @@
     const coverUrl = options.preview && rawCoverUrl.startsWith("blob:") ? rawCoverUrl : imageForItem(item);
     const adminBar = createAdminBar(item, options);
     if (adminBar) article.append(adminBar);
-    if (original && !item._htmlResolved) {
+    if (original) {
       article.classList.add("news-article--original");
       const message = document.createElement("p");
       message.setAttribute("role", "status");
@@ -766,8 +766,6 @@
       if (!item.imagen_url && coverUrl) {
         item = { ...item, imagen_url: coverUrl, imagen_alt: cover.getAttribute("alt") || item.imagen_alt || item.titulo };
       }
-      const text = documentHtml.body?.innerText?.trim() || item.contenido.find((entry) => entry.type === "html")?.text?.trim();
-      if (text) item = { ...item, contenido: [{ type: "paragraph", text }], _htmlResolved: true };
     } catch (_) {}
     return item;
   }
