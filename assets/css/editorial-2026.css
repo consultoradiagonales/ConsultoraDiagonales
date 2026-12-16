@@ -963,3 +963,10 @@ body.has-original-news > main.subpage { margin: 0; padding: 0; }
 body.has-original-news [data-news-article] { width: 100%; max-width: none; margin: 0; padding: 0; }
 .news-editor-preview__canvas:has(.news-original-document) { padding: 0; max-height: none; overflow: visible; }
 .news-editor-preview .news-original-document { height: 760px; }
+
+/* Barra de administrador en las notas: flota sin mover el documento. */
+.news-admin-bar { position: fixed; left: 12px; bottom: 12px; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; max-width: calc(100vw - 24px); padding: 10px 14px; border-radius: 12px; background: #04314a; color: #fff; font-size: 12pt; line-height: 1.4; box-shadow: 0 8px 24px rgba(4,49,74,.28); }
+.news-admin-bar span { font-weight: 700; color: #1bbfcc; }
+.news-admin-bar a, .news-admin-bar button { min-height: 36px; display: inline-flex; align-items: center; padding: 6px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; background: transparent; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+.news-admin-bar a:hover, .news-admin-bar button:hover { background: rgba(255,255,255,.12); }
+.news-admin-bar button:disabled { opacity: .5; cursor: wait; }
