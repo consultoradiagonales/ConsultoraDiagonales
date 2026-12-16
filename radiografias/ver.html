@@ -24,6 +24,9 @@
       html, body { height: 100%; }
       [hidden] { display: none !important; }
       body { margin: 0; background: #fff; overflow: hidden; }
+      body > header[data-header] > nav.desktop-nav,
+      body > header[data-header] > button[data-menu-toggle],
+      body > nav[data-mobile-menu] { display: none !important; }
       .report-view { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-top: 82px; }
       .report-view__frame { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #fff; }
       .report-view__state { display: grid; flex: 1 1 auto; place-items: center; padding: 2rem; color: #cfe9f3; text-align: center; line-height: 1.6; }
