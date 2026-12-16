@@ -407,6 +407,9 @@ verify_jwt = true
 [functions.report-access]
 verify_jwt = false
 
+[functions.admin-session]
+verify_jwt = false
+
 [functions.admin-manage-news]
 verify_jwt = true
 

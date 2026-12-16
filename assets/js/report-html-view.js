@@ -1,6 +1,55 @@
 (function () {
   const cache = new Map();
   const assetsOrigin = window.location.origin;
+  const sandbox = 'allow-scripts allow-modals allow-popups allow-forms allow-downloads';
+
+  // Runs inside the isolated document. Only an actual click can ask the host to
+  // open an ordinary URL; the host never accepts blob/data/javascript targets.
+  function navigationBridge(siteOrigin) {
+    document.addEventListener('click', function (event) {
+      if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest && event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download')) return;
+      let url;
+      try { url = new URL(link.href, document.baseURI); } catch (_) { return; }
+      if (!['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol)) return;
+      const raw = link.getAttribute('href') || '';
+      if (raw.startsWith('#')) return;
+      const target = (link.target || '').toLowerCase();
+      if (target !== '_top' && target !== '_parent' && target !== '_blank' && url.origin === siteOrigin) return;
+      event.preventDefault();
+      window.parent.postMessage({ type: 'cd:report-link', href: url.href, target: target === '_top' || target === '_parent' ? 'top' : 'blank' }, '*');
+    });
+  }
+
+  function navigationScript() {
+    return '<script data-cd-isolated-navigation>(' + navigationBridge.toString() + ')(' + JSON.stringify(assetsOrigin) + ');</script>';
+  }
+
+  function isolatedDocumentMarkup(content) {
+    // The only public blob is a trusted shell. Opening it in another tab still
+    // keeps uploaded scripts inside an opaque-origin iframe.
+    const encoded = String(content).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const relay = function (siteOrigin) {
+      const frame = document.querySelector('iframe');
+      window.addEventListener('message', function (event) {
+        const data = event.data;
+        if (event.source !== frame.contentWindow || event.origin !== 'null' || !data || typeof data !== 'object') return;
+        if (!['cd:report-link', 'cd:html-voice'].includes(data.type)) return;
+        if (window.parent !== window) {
+          window.parent.postMessage(data, siteOrigin);
+          return;
+        }
+        if (data.type !== 'cd:report-link' || !navigator.userActivation?.isActive || typeof data.href !== 'string' || data.href.length > 4096) return;
+        let url;
+        try { url = new URL(data.href); } catch (_) { return; }
+        if (!['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol) || url.username || url.password) return;
+        if (data.target === 'top' && url.origin === siteOrigin && /^\/contacto(?:\/|$)/.test(url.pathname)) window.location.assign(url.href);
+        else window.open(url.href, '_blank', 'noopener,noreferrer');
+      });
+    };
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><style>html,body{height:100%;margin:0}iframe{display:block;width:100%;height:100%;border:0}@media print{html,body,iframe{height:auto;min-height:100%}}</style></head><body><iframe title="Documento completo" sandbox="' + sandbox + '" srcdoc="' + encoded + '"></iframe><script>(' + relay.toString() + ')(' + JSON.stringify(assetsOrigin) + ');</script></body></html>';
+  }
 
   function prepareMarkup(markup, sourceUrl) {
     const doc = new DOMParser().parseFromString(String(markup || ''), 'text/html');
@@ -98,7 +147,7 @@
       script.setAttribute('data-cd-report-consultation', '');
       doc.body.append(script);
     }
-    return '<!doctype html>\n' + doc.documentElement.outerHTML;
+    return '<!doctype html>\n' + doc.documentElement.outerHTML + navigationScript();
   }
 
   function accessUrl(reportId, target, embed = false) {
@@ -144,8 +193,12 @@
       error.status = response.status;
       throw error;
     }
-    const content = preserveOriginal ? await response.arrayBuffer() : prepareMarkup(await response.text(), sourceHint || response.url || url);
-    const blobUrl = URL.createObjectURL(new Blob([content], { type: preserveOriginal ? "text/html" : "text/html; charset=utf-8" }));
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let decoded;
+    try { decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (_) { decoded = new TextDecoder('windows-1252').decode(bytes); }
+    const content = preserveOriginal ? decoded + navigationScript() : prepareMarkup(decoded, sourceHint || response.url || url);
+    const blobUrl = URL.createObjectURL(new Blob([isolatedDocumentMarkup(content)], { type: "text/html; charset=utf-8" }));
     if (!preserveOriginal) cache.set(cacheKey, blobUrl);
     return blobUrl;
   }
@@ -153,6 +206,8 @@
   window.CDReportHtml = {
     accessUrl,
     prepareMarkup,
+    isolatedDocumentMarkup,
+    sandbox,
     htmlBlobUrl,
     originalHtmlBlobUrl: (source, headers) => htmlBlobUrl(source, '', true, headers),
     reportHtmlBlobUrl: (reportId, sourceHint) => htmlBlobUrl(accessUrl(reportId, "html", true), sourceHint),

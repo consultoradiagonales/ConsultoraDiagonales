@@ -206,7 +206,7 @@ function parseClient(userAgent: string, req: Request) {
   };
 }
 
-Deno.serve(async (req) => {
+serveSecure("track-visitor-event", 180, async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") {
@@ -354,3 +354,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

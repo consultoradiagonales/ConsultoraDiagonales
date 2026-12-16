@@ -236,7 +236,7 @@ function payloadFrom(body: JsonRecord, allowIncomplete = false) {
 
 const newsFields = "id, slug, titulo, subtitulo, seccion, fecha, radiografia_id, estado, published_at, pdf_url, pdf_file_name, imagen_url, imagen_alt, imagen_epigrafe, contenido, cuerpo, seo_title, seo_description, seo_keywords, autor, lectura_minutos, created_at, updated_at";
 
-Deno.serve(async (req) => {
+serveSecure("admin-manage-news", 120, async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (!["GET", "POST"].includes(req.method)) return Response.json({ error: "method not allowed" }, { status: 405, headers });
@@ -383,3 +383,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error instanceof Error ? error.message : cleanText(asRecord(error).message) || String(error) }, { status: 500, headers });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

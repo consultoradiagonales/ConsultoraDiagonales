@@ -3,7 +3,10 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const { stripTypeScriptTypes } = require('node:module');
 const root = require('node:path').resolve(__dirname, '..');
-const read = name => fs.readFileSync(require('node:path').join(root, name), 'utf8');
+// Handler regression tests isolate the separately tested shared request perimeter.
+const read = name => fs.readFileSync(require('node:path').join(root, name), 'utf8')
+  .replace('import { serveSecure } from "../_shared/request-security.ts";', '')
+  .replace(/serveSecure\("[^"]+", \d+, /g, 'Deno.serve(');
 const origin = 'https://fmtjbfufuprkfwneokuk.supabase.co';
 async function main() {
   let handler, uploaded;

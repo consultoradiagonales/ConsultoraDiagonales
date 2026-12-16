@@ -172,7 +172,7 @@ async function uploadReportFile(supabase: Awaited<ReturnType<typeof getSupabaseC
   return { public_url: publicData.publicUrl, storage_path: path, ...fileKind };
 }
 
-Deno.serve(async (req) => {
+serveSecure("admin-upload-report", 30, async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -495,3 +495,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

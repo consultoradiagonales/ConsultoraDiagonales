@@ -81,7 +81,7 @@ async function fetchPagedRows(
   return { data: rows, error: null, truncated: true };
 }
 
-Deno.serve(async (req) => {
+serveSecure("admin-dashboard", 120, async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -1731,3 +1731,4 @@ function buildAudienceWorkbook(
   ], sessionRows, [18, 19, 20, 21, 22])}
 </Workbook>`;
 }
+import { serveSecure } from "../_shared/request-security.ts";

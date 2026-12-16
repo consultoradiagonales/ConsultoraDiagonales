@@ -577,7 +577,7 @@
       const frame = document.createElement("iframe");
       frame.className = "news-original-document";
       frame.title = item.titulo || "Nota completa";
-      frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-downloads");
+      frame.setAttribute("sandbox", "allow-scripts allow-modals allow-popups allow-forms allow-downloads");
       frame.referrerPolicy = "strict-origin-when-cross-origin";
       frame.addEventListener("load", () => { if (frame.src) message.hidden = true; });
       article.append(message, frame);

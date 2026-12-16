@@ -22,7 +22,7 @@ function storagePathFromUrl(value: unknown) {
   return index === -1 ? "" : decodeURIComponent(url.slice(index + marker.length));
 }
 
-Deno.serve(async (req) => {
+serveSecure("news-access", 240, async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405, headers });
@@ -79,3 +79,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500, headers });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

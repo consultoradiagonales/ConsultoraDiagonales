@@ -6,7 +6,9 @@ const vm = require('node:vm');
 const { stripTypeScriptTypes } = require('node:module');
 
 const sourcePath = path.join(__dirname, '..', 'supabase', 'functions', 'report-access', 'index.ts');
-const source = fs.readFileSync(sourcePath, 'utf8').replace(
+const source = fs.readFileSync(sourcePath, 'utf8')
+  .replace('import { serveSecure } from "../_shared/request-security.ts";', '')
+  .replace(/serveSecure\("[^"]+", \d+, /g, 'Deno.serve(').replace(
   'import { createClient } from "https://esm.sh/@supabase/supabase-js@2";',
   'const createClient = globalThis.mockCreateClient;',
 );

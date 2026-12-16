@@ -83,7 +83,7 @@ async function hasVerifiedEmail(supabase: any, req: Request) {
   return Boolean(user.email && user.email_confirmed_at && user.is_anonymous !== true);
 }
 
-Deno.serve(async (req) => {
+serveSecure("report-access", 120, async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -205,3 +205,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

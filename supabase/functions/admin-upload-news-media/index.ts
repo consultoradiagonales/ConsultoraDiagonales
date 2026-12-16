@@ -58,7 +58,7 @@ function matchesImageSignature(bytes: Uint8Array, mime: string) {
   return false;
 }
 
-Deno.serve(async (req) => {
+serveSecure("admin-upload-news-media", 30, async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405, headers });
@@ -117,3 +117,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 500, headers });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

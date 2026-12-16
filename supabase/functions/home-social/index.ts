@@ -39,7 +39,7 @@ async function storageClient() {
   );
 }
 
-Deno.serve(async (req) => {
+serveSecure("home-social", 120, async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (!["GET", "POST"].includes(req.method)) return Response.json({ error: "method not allowed" }, { status: 405, headers });
@@ -71,3 +71,4 @@ Deno.serve(async (req) => {
     return Response.json({ error: error instanceof Error ? error.message : String(error) }, { status: 400, headers });
   }
 });
+import { serveSecure } from "../_shared/request-security.ts";

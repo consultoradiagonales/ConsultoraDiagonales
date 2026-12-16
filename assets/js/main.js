@@ -54,6 +54,7 @@ initLeadForms();
 initWhatsappContactForms();
 initHtmlReportViewer();
 initHtmlVoiceBridgeMessages();
+initIsolatedReportLinks();
 initMotionSystem();
 initHomeReportSample();
 
@@ -1326,7 +1327,7 @@ function openUrlViewer(url, title, label = "Contenido") {
             <button type="button" data-url-viewer-close aria-label="Cerrar visor">Cerrar</button>
           </div>
         </div>
-        <iframe data-url-viewer-frame title="Vista previa" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-forms"></iframe>
+        <iframe data-url-viewer-frame title="Vista previa" loading="lazy" sandbox="allow-scripts allow-modals allow-popups allow-forms allow-downloads"></iframe>
       </div>
     `;
     document.body.appendChild(viewer);
@@ -1904,6 +1905,27 @@ function initHtmlVoiceBridgeMessages() {
   });
 }
 
+function initIsolatedReportLinks() {
+  window.addEventListener("message", (event) => {
+    const data = event.data;
+    if (!data || data.type !== "cd:report-link" || event.origin !== "null") return;
+    const frames = document.querySelectorAll("[data-html-viewer-frame], [data-report-frame], .news-original-document");
+    if (![...frames].some(frame => frame.contentWindow === event.source)) return;
+    if (!navigator.userActivation?.isActive || typeof data.href !== "string" || data.href.length > 4096) return;
+    let url;
+    try { url = new URL(data.href); } catch (_) { return; }
+    if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol) || url.username || url.password) return;
+    // No uploaded document may navigate this origin to another uploaded blob.
+    // The only in-place host navigation is the existing commercial contact flow.
+    if (data.target === "top" && url.origin === window.location.origin && /^\/contacto(?:\/|$)/.test(url.pathname)) {
+      trackEvent("ui_click", { click_type: "internal", element: "a", href: url.href, source: "report_consultation" }, true);
+      window.location.assign(url.href);
+    } else {
+      window.open(url.href, "_blank", "noopener,noreferrer");
+    }
+  });
+}
+
 function getReportFromLink(link) {
   const rawIndex = link?.dataset?.reportIndex;
   if (rawIndex === undefined || rawIndex === "") return null;
@@ -1936,7 +1958,7 @@ async function openHtmlReportViewer(url, title, sourceHint = "") {
             <button type="button" data-html-viewer-close aria-label="Cerrar visor">Cerrar</button>
           </div>
         </div>
-        <iframe data-html-viewer-frame title="Visor de graficos" loading="lazy" allow="autoplay; encrypted-media" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-forms"></iframe>
+        <iframe data-html-viewer-frame title="Visor de graficos" loading="lazy" allow="autoplay; encrypted-media" sandbox="allow-scripts allow-modals allow-popups allow-forms allow-downloads"></iframe>
       </div>
     `;
     document.body.appendChild(viewer);
@@ -2251,13 +2273,18 @@ function buildHtmlViewerExternalLinkBridge() {
   return `<script>
     (function () {
       document.addEventListener("click", function (event) {
+        if (!event.isTrusted || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-        if (!link) return;
+        if (!link || link.hasAttribute("download")) return;
         var href = link.getAttribute("href") || "";
-        var isExternalAction = /^(https?:\\/\\/(api\\.whatsapp\\.com|wa\\.me)\\/|tel:)/i.test(href);
-        if (!isExternalAction) return;
+        if (href.charAt(0) === "#") return;
+        var url;
+        try { url = new URL(link.href, document.baseURI); } catch (_) { return; }
+        if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return;
+        var target = (link.target || "").toLowerCase();
+        if (target !== "_top" && target !== "_parent" && target !== "_blank" && !/^(https?:\\/\\/(api\\.whatsapp\\.com|wa\\.me)\\/|tel:)/i.test(href)) return;
         event.preventDefault();
-        window.open(link.href, "_blank", "noopener");
+        window.parent.postMessage({ type: "cd:report-link", href: url.href, target: target === "_top" || target === "_parent" ? "top" : "blank" }, "*");
       });
     })();
   </scr` + `ipt>`;
@@ -2535,7 +2562,7 @@ function initAdmin() {
     try {
       await fetchAdminDashboard(normalizedKey);
       sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-      sessionStorage.setItem(ADMIN_UPLOAD_KEY, normalizedKey);
+      sessionStorage.setItem(ADMIN_UPLOAD_KEY, window.CDAdminSession?.current() || normalizedKey);
       login.reset();
       loginStatus.textContent = "";
       unlockAdmin();
