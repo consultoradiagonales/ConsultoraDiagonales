@@ -48,7 +48,7 @@
         return currentToken;
       })().finally(() => { exchange = null; });
       // Never fall back to sending a permanent key when the exchange fails.
-      if (!await exchange) return Response.json({ error: 'session_expired' }, { status: 401 });
+      if (!await exchange) return Response.json({ error: key && !key.startsWith('cdas1.') ? 'unauthorized' : 'session_expired' }, { status: 401 });
     }
     headers.set('x-admin-key', currentToken);
     const response = await nativeFetch(input, { ...init, headers });
