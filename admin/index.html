@@ -8,7 +8,7 @@
     <title>Admin | Consultora Diagonales</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=20261205-fixed-header" />
     <link rel="stylesheet" href="../assets/css/admin-audience.css?v=20261205-crm" />
-    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261213-original-html-v2" />
+    <link rel="stylesheet" href="../assets/css/news-editor.css?v=20261215-note-upload" />
     <link rel="stylesheet" href="../assets/css/admin-report-dropzone.css?v=20261204" />
     <script src="https://cdn.tailwindcss.com" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" referrerpolicy="no-referrer"></script>
@@ -156,10 +156,12 @@
               <section class="news-editor-section">
                 <div class="news-editor-section__heading"><span>03</span><div><h3>Documento de la nota</h3><p>Arrastrá el HTML y usá los botones que aparecen debajo para guardar o publicar.</p></div></div>
                 <div class="news-file-dropzone" data-news-file-dropzone role="button" tabindex="0" aria-label="Arrastrar o seleccionar un archivo HTML">
-                  <span class="news-file-dropzone__icon" aria-hidden="true">↑</span>
-                  <strong>Arrastrá el archivo acá</strong>
-                  <span>Soltá el HTML listo para publicar o hacé clic para seleccionarlo</span>
-                  <input type="file" accept=".html,.htm,text/html" data-news-file-input aria-label="Archivo HTML de la nota" />
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+                  <strong>Arrastrá aquí tu nota</strong>
+                  <span>o hacé clic para elegir el archivo</span>
+                  <small>HTML completo · hasta 25 MB</small>
+                  <input type="file" accept=".html,.htm,text/html" hidden data-news-file-input aria-label="Archivo HTML de la nota" />
+                  <div class="cd-report-dropzone__files" data-news-file-summary aria-live="polite"></div>
                 </div>
                 <p class="news-file-import-status" data-news-file-status role="status">El HTML se conserva completo. Podés revisarlo antes de publicar.</p>
                 <details class="news-import-details" data-news-import-details>
@@ -378,9 +380,9 @@
     <script src="../assets/js/report-html-view.js?v=20261213-original-html-v2"></script>
     <script src="../assets/js/admin-report-dropzone.js?v=20261204"></script>
     <script src="../assets/js/main.js?v=20261205-crm"></script>
-    <script src="../assets/js/news-publications.js?v=20261213-original-html-v2"></script>
-    <script src="../assets/js/news-admin.js?v=20261213-original-html-v2"></script>
-    <script src="../assets/js/news-file-import.js?v=20261213-original-html-v2"></script>
+    <script src="../assets/js/news-publications.js?v=20261215-note-upload"></script>
+    <script src="../assets/js/news-admin.js?v=20261215-note-upload"></script>
+    <script src="../assets/js/news-file-import.js?v=20261215-note-upload"></script>
     <script src="../assets/js/home-social-admin.js?v=20261128-admin"></script>
   <script src="../assets/js/mobile-ui.js?v=20261102" defer></script>
 </body>

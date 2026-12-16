@@ -5,6 +5,30 @@ const allowedOrigins = new Set([
 ]);
 
 type JsonRecord = Record<string, unknown>;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function clientIp(req: Request) {
+  return (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+}
+
+function checkRateLimit(key: string, limit: number, windowMs: number) {
+  const now = Date.now();
+  if (rateBuckets.size > 4_000) {
+    for (const [bucketKey, bucket] of rateBuckets) if (bucket.resetAt <= now) rateBuckets.delete(bucketKey);
+  }
+  if (rateBuckets.size >= 8_000) {
+    const oldest = rateBuckets.keys().next().value;
+    if (oldest !== undefined) rateBuckets.delete(oldest);
+  }
+  const current = rateBuckets.get(key);
+  if (!current || current.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return { ok: true, retryAfter: 0 };
+  }
+  if (current.count >= limit) return { ok: false, retryAfter: Math.ceil((current.resetAt - now) / 1000) };
+  current.count += 1;
+  return { ok: true, retryAfter: 0 };
+}
 
 function corsHeaders(req: Request) {
   const origin = req.headers.get("origin") || "";
@@ -215,11 +239,15 @@ const newsFields = "id, slug, titulo, subtitulo, seccion, fecha, radiografia_id,
 Deno.serve(async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (!["GET", "POST"].includes(req.method)) return Response.json({ error: "method not allowed" }, { status: 405, headers });
 
+  const adminKey = req.headers.get("x-admin-key") || "";
   const expectedKey = Deno.env.get("ADMIN_UPLOAD_KEY") || "";
-  if (!expectedKey || req.headers.get("x-admin-key") !== expectedKey) {
+  if (!expectedKey || adminKey !== expectedKey) {
     return Response.json({ error: "unauthorized" }, { status: 401, headers });
   }
+  const rate = checkRateLimit(`news-admin:${clientIp(req)}:${adminKey.slice(0, 8)}`, 60, 60_000);
+  if (!rate.ok) return Response.json({ error: "Demasiadas operaciones editoriales. Esperá un minuto e intentá nuevamente." }, { status: 429, headers: { ...headers, "Retry-After": String(rate.retryAfter) } });
 
   try {
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
@@ -239,7 +267,13 @@ Deno.serve(async (req) => {
       return Response.json({ news: data || [] }, { headers });
     }
 
-    const body = asRecord(await req.json().catch(() => ({})));
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 2 * 1024 * 1024) return Response.json({ error: "La solicitud supera el tamaño admitido." }, { status: 413, headers });
+    let parsedBody: unknown = {};
+    try { parsedBody = JSON.parse(rawBody); } catch (_) {
+      return Response.json({ error: "El cuerpo JSON no es válido." }, { status: 400, headers });
+    }
+    const body = asRecord(parsedBody);
     const action = cleanText(body.action, 30);
     const id = cleanText(body.id, 80);
 

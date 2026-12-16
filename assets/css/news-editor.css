@@ -220,8 +220,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  min-height: 190px;
-  padding: 1.5rem;
+  min-height: 220px;
+  padding: 30px 20px;
   border: 2px dashed rgba(128, 232, 245, 0.58);
   border-radius: 16px;
   color: #eafaff;
@@ -239,10 +239,10 @@
   outline: none;
 }
 
-.news-file-dropzone__icon { font-size: 2.5rem; line-height: 1; color: #80e8f5; }
-.news-file-dropzone strong { font-size: 1rem; }
-.news-file-dropzone > span:last-of-type { color: #b8d6e0; font-size: .85rem; line-height: 1.5; }
-.news-file-dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.news-file-dropzone svg { width: 38px; height: 38px; margin-bottom: 8px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.news-file-dropzone strong { font-size: clamp(18px, 2vw, 24px); line-height: 1.2; }
+.news-file-dropzone > span { color: #c6d7de; font-size: 16px; line-height: 1.45; }
+.news-file-dropzone > small { color: #aabfc8; font-size: 12px; line-height: 1.5; }
 .news-file-import-status { margin: .8rem 0 0; color: #b8d6e0; font-size: .85rem; line-height: 1.5; }
 .news-file-import-status[data-tone="error"] { color: #ffb5ab; }
 .news-file-import-status[data-tone="success"] { color: #9af1cf; }
@@ -459,7 +459,7 @@
 .admin-news-editor .news-editor-actions { order: -2; flex-wrap: wrap; }
 .admin-news-editor .news-editor-workspace > .form-status { order: -1; }
 .admin-news-editor .news-editor-preview { position: static; margin-top: 24px; }
-.admin-news-editor .news-file-dropzone { min-height: 280px; border-radius: 18px; }
+.admin-news-editor .news-file-dropzone { border-radius: 18px; }
 .admin-news-editor .news-file-import-status:empty { display: none; }
 
 /* El documento original conserva su CSS y su propio desplazamiento. */

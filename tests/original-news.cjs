@@ -7,7 +7,8 @@ const read = name => fs.readFileSync(require('node:path').join(root, name), 'utf
 const origin = 'https://fmtjbfufuprkfwneokuk.supabase.co';
 async function main() {
   let handler, uploaded;
-  const database = { select() { return this; }, eq() { return this; }, async single() { return {data:{id:'note-id',estado:'draft'}}; } };
+  const noteId='a15e5cd8-ec1e-40a2-be0e-dbe3b46655ad';
+  const database = { select() { return this; }, eq() { return this; }, async single() { return {data:{id:noteId,estado:'draft'}}; } };
   const mockClient = {from:()=>database,storage:{from(bucket){return {
     async upload(path,bytes,options){uploaded={bucket,path,bytes:Buffer.from(bytes),options};return {};},
     getPublicUrl(path){return {data:{publicUrl:`${origin}/storage/v1/object/public/${bucket}/${path}`}};}
@@ -18,9 +19,9 @@ async function main() {
   const source=read('supabase/functions/admin-upload-news-media/index.ts').replace('await import("https://esm.sh/@supabase/supabase-js@2")','({createClient:()=>mockClient})');
   vm.runInContext(stripTypeScriptTypes(source),context);
   const fixture=Buffer.from('<!doctype html><html><head><style>svg{width:100%}</style></head><body><svg><path d="M0 0L20 20"/></svg><script>window.chart=true</script></body></html>');
-  function request(file,key='test-key',kind='html') {const form=new FormData();form.set('id','note-id');form.set('kind',kind);form.set('image',file);return new Request('https://test/upload',{method:'POST',headers:{'x-admin-key':key},body:form});}
+  function request(file,key='test-key',kind='html') {const form=new FormData();form.set('id',noteId);form.set('kind',kind);form.set('image',file);return new Request('https://test/upload',{method:'POST',headers:{'x-admin-key':key},body:form});}
   let result=await handler(request(new File([fixture],'note.html',{type:'text/html'})));
-  assert.equal(result.status,200);assert.deepEqual(uploaded.bytes,fixture);assert.equal(uploaded.bucket,'radiografias');assert.match(uploaded.path,/^noticias-html\/note-id\/.+\.html$/);
+  assert.equal(result.status,200);assert.deepEqual(uploaded.bytes,fixture);assert.equal(uploaded.bucket,'radiografias');assert.match(uploaded.path,new RegExp(`^noticias-html/${noteId}/.+\\.html$`));
   assert.equal((await handler(request(new File([fixture],'note.html'),'wrong'))).status,401);
   assert.equal((await handler(request(new File([fixture],'note.exe')))).status,415);
   assert.equal((await handler(request(new File(['x'.repeat(100)],'note.html')))).status,415);
@@ -28,6 +29,11 @@ async function main() {
   const png=Buffer.alloc(40);Buffer.from([137,80,78,71,13,10,26,10]).copy(png);
   assert.equal((await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'))).status,200);
   assert.equal(uploaded.bucket,'noticias-media');
+  const invalidIdForm=new FormData();invalidIdForm.set('id','../unsafe');invalidIdForm.set('kind','html');invalidIdForm.set('image',new File([fixture],'note.html',{type:'text/html'}));
+  assert.equal((await handler(new Request('https://test/upload',{method:'POST',headers:{'x-admin-key':'test-key'},body:invalidIdForm}))).status,400);
+  for(let index=0;index<4;index++) assert.equal((await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'))).status,200);
+  const limited=await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'));
+  assert.equal(limited.status,429);assert.ok(Number(limited.headers.get('Retry-After'))>0);
   const managed=read('supabase/functions/admin-manage-news/index.ts');
   vm.runInContext(stripTypeScriptTypes(managed.slice(managed.indexOf('type JsonRecord'),managed.indexOf('Deno.serve'))),vm.createContext({URL,Deno:context.Deno}));
   const norm={URL,Deno:context.Deno};vm.createContext(norm);vm.runInContext(stripTypeScriptTypes(managed.slice(0,managed.indexOf('Deno.serve'))),norm);
