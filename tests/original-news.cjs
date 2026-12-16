@@ -48,10 +48,13 @@ async function main() {
   assert.throws(()=>norm.normalizeContent([html,{type:'paragraph',text:'extra'}]));
   assert.equal(norm.normalizeContent([{...html,url:''}],true)[0].type,'html');
   assert.equal(norm.normalizeContent([{type:'paragraph',text:'Anterior'}])[0].text,'Anterior');
-  const view={window:{location:{origin:'https://consultoradiagonales.com.ar'}},URL,Blob,fetch:async()=>new Response(fixture)};
+  const view={window:{location:{origin:'https://consultoradiagonales.com.ar'}},URL,Blob,TextDecoder,Uint8Array,fetch:async()=>new Response(fixture)};
   vm.createContext(view);vm.runInContext(read('assets/js/report-html-view.js'),view);
   const blob=await view.window.CDReportHtml.originalHtmlBlobUrl('https://example.com/note.html');
-  assert.deepEqual(Buffer.from(await (await fetch(blob)).arrayBuffer()),fixture);URL.revokeObjectURL(blob);
+  const shell=await (await fetch(blob)).text();URL.revokeObjectURL(blob);
+  assert.doesNotMatch(shell,/allow-same-origin/,'uploaded documents must stay in an opaque origin');
+  const inner=shell.match(/srcdoc="([^"]*)"/)[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+  assert.ok(inner.startsWith(fixture.toString()),'the uploaded document is preserved byte for byte');
   let accessHandler;
   let state='draft';
   const accessClient={from(){return {select(){return this;},eq(){return this;},async maybeSingle(){return {data:{id:'note-id',estado:state,contenido:[html],pdf_storage_path:'legacy.pdf'}};}};},storage:{from(){return {async download(){return {data:new Blob([fixture])};}};}}};
@@ -70,6 +73,6 @@ async function main() {
   const publications=read('assets/js/news-publications.js');
   const resolver=publications.slice(publications.indexOf('async function resolveArticle'),publications.indexOf('function imageForItem'));
   assert.doesNotMatch(resolver,/contenido\s*:/,'publishing must keep the uploaded HTML block, never flatten it to text');
-  console.log('PASS: original bytes, SVG/scripts, upload validation, draft access control, public HTML, legacy PDF/images/paragraphs.');
+  console.log('PASS: original bytes, SVG/scripts, upload validation, draft access control, public HTML, legacy PDF/images/paragraphs, isolated viewer.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -128,7 +128,8 @@
           (destination.origin !== source.origin || destination.pathname !== source.pathname || destination.search !== source.search))) return;
         let id;
         try { id = decodeURIComponent(destination.hash.slice(1)); } catch (_) { return; }
-        const target = document.getElementById(id) || document.getElementsByName(id)[0];
+        const target = document.getElementById(id) || document.getElementsByName(id)[0]
+          || (id.toLowerCase() === 'top' ? document.body : null);
         if (!target) return;
         event.preventDefault();
         // location.hash resolves against this document, never the storage base.
