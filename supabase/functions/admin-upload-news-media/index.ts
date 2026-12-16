@@ -68,7 +68,7 @@ serveSecure("admin-upload-news-media", 30, async (req) => {
   if (!expectedKey || adminKey !== expectedKey) {
     return Response.json({ error: "unauthorized" }, { status: 401, headers });
   }
-  const rate = checkRateLimit(`news-media:${clientIp(req)}:${adminKey.slice(0, 8)}`, 10, 60_000);
+  const rate = checkRateLimit(`news-media:${clientIp(req)}:${adminKey.slice(0, 8)}`, 30, 60_000);
   if (!rate.ok) return Response.json({ error: "Demasiadas cargas. Esperá un minuto e intentá nuevamente." }, { status: 429, headers: { ...headers, "Retry-After": String(rate.retryAfter) } });
   const contentLength = Number(req.headers.get("content-length") || 0);
   if (contentLength > 26 * 1024 * 1024) return Response.json({ error: "La carga supera el tamaño máximo admitido." }, { status: 413, headers });

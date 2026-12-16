@@ -34,7 +34,7 @@ async function main() {
   assert.equal(uploaded.bucket,'noticias-media');
   const invalidIdForm=new FormData();invalidIdForm.set('id','../unsafe');invalidIdForm.set('kind','html');invalidIdForm.set('image',new File([fixture],'note.html',{type:'text/html'}));
   assert.equal((await handler(new Request('https://test/upload',{method:'POST',headers:{'x-admin-key':'test-key'},body:invalidIdForm}))).status,400);
-  for(let index=0;index<4;index++) assert.equal((await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'))).status,200);
+  for(let index=0;index<24;index++) assert.equal((await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'))).status,200);
   const limited=await handler(request(new File([png],'image.png',{type:'image/png'}),'test-key','cover'));
   assert.equal(limited.status,429);assert.ok(Number(limited.headers.get('Retry-After'))>0);
   const managed=read('supabase/functions/admin-manage-news/index.ts');

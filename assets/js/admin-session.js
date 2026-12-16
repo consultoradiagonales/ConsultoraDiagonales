@@ -6,6 +6,7 @@
   const base = config.url && new URL('/functions/v1/', config.url);
   let currentToken = '';
   let exchange = null;
+  let hadSession = false;
   function clear() {
     currentToken = '';
     sessionStorage.removeItem(keyName);
@@ -19,7 +20,7 @@
     } catch (_) { return false; }
   }
   const stored = sessionStorage.getItem(keyName) || '';
-  if (unexpired(stored)) currentToken = stored;
+  if (unexpired(stored)) { currentToken = stored; hadSession = true; }
   else if (stored.startsWith('cdas1.')) clear();
 
   window.CDAdminSession = { current: () => currentToken, clear };
@@ -27,28 +28,32 @@
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
     const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
     const key = headers.get('x-admin-key');
-    if (!base || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) || !key) return nativeFetch(input, init);
-    if (!unexpired(currentToken) && !key.startsWith('cdas1.')) {
-      if (!exchange) exchange = nativeFetch(new URL('admin-session', base), {
-        method: 'POST', headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}`, 'x-admin-key': key },
-        credentials: 'omit', cache: 'no-store',
-      }).then(async response => {
+    if (!base || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) || key === null || (!key && !hadSession)) return nativeFetch(input, init);
+    if (!unexpired(currentToken)) {
+      if (!exchange) exchange = (async () => {
+        // An expired session is renewed in place so unsaved work is not lost.
+        let secret = key;
+        if (!secret || secret.startsWith('cdas1.')) secret = window.prompt('La sesión venció. Clave de administrador para continuar:') || '';
+        if (!secret) return null;
+        const response = await nativeFetch(new URL('admin-session', base), {
+          method: 'POST', headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}`, 'x-admin-key': secret },
+          credentials: 'omit', cache: 'no-store',
+        });
         if (!response.ok) return null;
         const data = await response.json();
         if (!unexpired(data.token || '')) return null;
         currentToken = data.token;
+        hadSession = true;
         sessionStorage.setItem(keyName, currentToken);
         return currentToken;
-      }).finally(() => { exchange = null; });
-      const token = await exchange;
-      // Do not fall back to sending a permanent key when the exchange fails.
-      if (!token) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      })().finally(() => { exchange = null; });
+      // Never fall back to sending a permanent key when the exchange fails.
+      if (!await exchange) return Response.json({ error: 'session_expired' }, { status: 401 });
     }
-    const token = unexpired(currentToken) ? currentToken : key;
-    if (!unexpired(token)) { clear(); return Response.json({ error: 'session_expired' }, { status: 401 }); }
-    headers.set('x-admin-key', token);
+    headers.set('x-admin-key', currentToken);
     const response = await nativeFetch(input, { ...init, headers });
-    if (response.status === 401) clear();
+    // Drop only the token: the panel stays open and the next action asks for the key.
+    if (response.status === 401) { currentToken = ''; sessionStorage.removeItem(keyName); }
     return response;
   };
   document.addEventListener('DOMContentLoaded', () => {
