@@ -48,6 +48,9 @@
   function safeHttpsUrl(value) {
     try {
       const url = new URL(String(value || ""), window.location.origin);
+      if (url.protocol === "http:" && ["consultoradiagonales.com.ar", "www.consultoradiagonales.com.ar"].includes(url.hostname)) {
+        url.protocol = "https:";
+      }
       if (url.pathname === '/assets/img/noticias/patricia-bullrich-senado.avif') url.pathname = '/assets/img/noticias/patricia-bullrich-senado.jpg';
       return ["https:", "http:"].includes(url.protocol) ? url.href : "";
     } catch (_) {
@@ -562,10 +565,10 @@
     article.className = "news-article";
     if (options.preview) article.classList.add("news-article--preview");
     const rawCoverUrl = String(item.imagen_url || "");
-    const coverUrl = options.preview && rawCoverUrl.startsWith("blob:") ? rawCoverUrl : safeHttpsUrl(rawCoverUrl);
+    const coverUrl = options.preview && rawCoverUrl.startsWith("blob:") ? rawCoverUrl : imageForItem(item);
     const adminBar = createAdminBar(item, options);
     if (adminBar) article.append(adminBar);
-    if (original) {
+    if (original && !item._htmlResolved) {
       article.classList.add("news-article--original");
       const message = document.createElement("p");
       message.setAttribute("role", "status");
@@ -738,6 +741,45 @@
     return data;
   }
 
+  async function resolveArticle(item) {
+    const block = item?.contenido?.find((entry) => entry.type === "html");
+    const source = String(block?.url || "");
+    const config = window.CD_SUPABASE || {};
+    const prefix = `${config.url}/storage/v1/object/public/radiografias/noticias-html/`;
+    if (!item || !source.startsWith(prefix)) return item;
+    try {
+      const response = await fetch(`${config.url}/functions/v1/news-access?news=${encodeURIComponent(item.id)}&target=html`, {
+        headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` },
+        cache: "no-store",
+      });
+      if (!response.ok) return item;
+      const html = await response.text();
+      if (!/<(?:!doctype\s+html|html|head|body)[\s>]/i.test(html)) return item;
+      const documentHtml = new DOMParser().parseFromString(html, "text/html");
+      const cover = documentHtml.querySelector("figure.portada img, figure.cover img, figure.news-article__cover img, .news-article__image img, [data-news-cover] img, meta[property='og:image'], meta[name='twitter:image']");
+      const coverSource = cover?.getAttribute("src") || cover?.getAttribute("content") || "";
+      const embeddedImage = coverSource.match(/^data:image\/(jpeg|png|webp);base64,([a-z0-9+/=]+)$/i);
+      const coverUrl = embeddedImage && item.slug === "buenos-aires-2027-el-voto-que-puede-cambiar-segun-la-escala"
+        ? new URL("/assets/img/noticias/buenos-aires-2027/portada.jpg", window.location.origin).href
+        : safeHttpsUrl(coverSource);
+      if (!item.imagen_url && coverUrl) {
+        item = { ...item, imagen_url: coverUrl, imagen_alt: cover.getAttribute("alt") || item.imagen_alt || item.titulo };
+      }
+      const text = documentHtml.body?.innerText?.trim() || item.contenido.find((entry) => entry.type === "html")?.text?.trim();
+      if (text) item = { ...item, contenido: [{ type: "paragraph", text }], _htmlResolved: true };
+    } catch (_) {}
+    return item;
+  }
+
+  function imageForItem(item) {
+    const direct = absoluteImageUrl(item);
+    if (direct) return direct;
+    const fallback = fileNotes.find((note) => note.slug === item?.slug);
+    return absoluteImageUrl(fallback) || (item?.slug === "buenos-aires-2027-el-voto-que-puede-cambiar-segun-la-escala"
+      ? new URL("/assets/img/noticias/buenos-aires-2027/portada.jpg", window.location.origin).href
+      : "");
+  }
+
   function renderFeatured(item, container) {
     if (!item) {
       if (container.querySelector("[data-static-news]")) {
@@ -749,8 +791,9 @@
       return;
     }
     container.hidden = false;
-    const image = item.imagen_url
-      ? `<img src="${escapeAttribute(absoluteImageUrl(item))}" alt="${escapeAttribute(item.imagen_alt || item.titulo)}" loading="eager" decoding="async" />`
+    const imageUrl = imageForItem(item) || container.querySelector("[data-static-news] img")?.src || "";
+    const image = imageUrl
+      ? `<img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(item.imagen_alt || item.titulo)}" loading="eager" decoding="async" />`
       : "";
     container.innerHTML = `
       <article class="featured-news-card__inner">
@@ -768,6 +811,7 @@
 
   function renderArchive(items, container) {
     const dynamicUrls = new Set(items.map((item) => new URL(articleUrl(item.slug), window.location.origin).href));
+    const isPerspectives = window.location.pathname === "/perspectivas/";
     const staticCards = [...container.querySelectorAll("[data-static-news]")]
       .filter((card) => !dynamicUrls.has(card.querySelector("a[href]")?.href))
       .map((card) => card.outerHTML).join("");
@@ -775,10 +819,13 @@
       container.innerHTML = staticCards || '<div class="empty-state">Las notas publicadas aparecerán aquí.</div>';
       return;
     }
-    container.innerHTML = staticCards + items.map((item) => `
+    const renderedItems = isPerspectives ? items.filter((item) => item.estado === "featured" || item.estado === "archived") : items;
+    container.innerHTML = (isPerspectives ? "" : staticCards) + renderedItems.map((item) => {
+      const imageUrl = imageForItem(item);
+      return `
       <article class="news-archive-card">
-        <a class="news-archive-card__image${item.imagen_url ? "" : " is-empty"}" href="${escapeAttribute(articleUrl(item.slug))}">
-          ${item.imagen_url ? `<img src="${escapeAttribute(absoluteImageUrl(item))}" alt="${escapeAttribute(item.imagen_alt || item.titulo)}" loading="lazy" decoding="async" />` : "<span>Diagonales</span>"}
+        <a class="news-archive-card__image${imageUrl ? "" : " is-empty"}" href="${escapeAttribute(articleUrl(item.slug))}">
+          ${imageUrl ? `<img src="${escapeAttribute(imageUrl)}" alt="${escapeAttribute(item.imagen_alt || item.titulo)}" loading="lazy" decoding="async" />` : "<span>Diagonales</span>"}
         </a>
         <div class="news-archive-card__copy">
           <div><span>${escapeHtml(item.seccion || "Actualidad")}</span><time>${escapeHtml(dateLabel(item.published_at || item.fecha))}</time></div>
@@ -786,7 +833,8 @@
           <p>${escapeHtml(item.subtitulo)}</p>
           <a class="news-archive-card__cta" href="${escapeAttribute(articleUrl(item.slug))}">Leer nota <i aria-hidden="true">→</i></a>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
   }
 
   window.CDNewsRenderer = { renderArticle, renderBlocks, articleUrl };
@@ -800,11 +848,12 @@
       if (featured) renderFeatured(await featuredNews(), featured);
       if (archive) renderArchive(await archivedNews(), archive);
       if (article) {
-        const item = await articleBySlug(currentSlug(article));
+        let item = await articleBySlug(currentSlug(article));
         if (item?.source_file && item.canonical_path && new URL(item.canonical_path, window.location.origin).pathname !== window.location.pathname) {
           window.location.replace(articleUrl(item.slug));
           return;
         }
+        item = await resolveArticle(item);
         renderArticle(item, article);
       }
     } catch (_) {
