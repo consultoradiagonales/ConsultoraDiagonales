@@ -1,10 +1,50 @@
 [
   {
+    "id": "editorial-elecciones-2027-licuadora-electoral-20261230",
+    "slug": "elecciones-2027-licuadora-electoral",
+    "canonical_path": "/perspectivas/elecciones-2027-licuadora-electoral.html",
+    "source_file": "/assets/data/editorial-notes.json",
+    "estado": "featured",
+    "titulo": "La licuadora electoral de 2027: el dato que cambia la pelea por Buenos Aires y abre el juego nacional",
+    "subtitulo": "El peronismo lidera por partido, pero Diego Santilli se impone en los cruces con candidatos. Las fórmulas, las PASO y el eventual balotaje ponen en juego dos elecciones abiertas.",
+    "seccion": "Política · Elecciones 2027",
+    "fecha": "2026-12-30",
+    "published_at": "2026-12-30T12:00:00-03:00",
+    "updated_at": "2026-12-30T12:00:00-03:00",
+    "autor": "Consultora Diagonales",
+    "lectura_minutos": 10,
+    "radiografia_id": "87bf2872-4421-47ee-af16-e6928ec38701",
+    "report_url": "https://consultoradiagonales.com.ar/radiografias/ver.html?report=87bf2872-4421-47ee-af16-e6928ec38701&title=Gobernación+bonaerense+2027%3A+las+fórmulas%2C+las+PASO+y+el+salto+al+balotaje",
+    "imagen_url": "/assets/img/institucional-consultora-diagonales-poster.jpg?v=20261229",
+    "imagen_alt": "Ilustración editorial de una licuadora con fotografías de dirigentes y sellos políticos, junto al logo de Consultora Diagonales.",
+    "imagen_epigrafe": "Ilustración editorial · Consultora Diagonales.",
+    "seo_title": "La licuadora electoral de 2027: el dato que cambia la pelea por Buenos Aires y abre el juego nacional",
+    "seo_description": "El peronismo lidera por partido, pero Diego Santilli se impone en los cruces con candidatos. Las fórmulas, las PASO y el eventual balotaje ponen en juego dos elecciones abiertas.",
+    "seo_keywords": [
+      "elecciones 2027",
+      "elecciones Argentina 2027",
+      "Gobernación Buenos Aires 2027",
+      "PASO bonaerenses",
+      "Diego Santilli",
+      "Gabriel Katopodis",
+      "Axel Kicillof",
+      "Javier Milei",
+      "Sebastián Pareja",
+      "fórmulas electorales",
+      "La Libertad Avanza",
+      "PRO",
+      "peronismo",
+      "balotaje 2027",
+      "encuestas políticas",
+      "Consultora Diagonales"
+    ]
+  },
+  {
     "id": "editorial-kicillof-interna-peronista-20261205",
     "slug": "kicillof-interna-peronista-2027",
     "canonical_path": "/perspectivas/kicillof-interna-peronista-2027.html",
     "source_file": "/assets/data/editorial-notes.json",
-    "estado": "featured",
+    "estado": "archived",
     "titulo": "Axel Kicillof lidera la interna peronista rumbo a 2027",
     "subtitulo": "El gobernador bonaerense obtuvo el 47,5% entre afines al peronismo. Qué muestran los balotajes frente a Milei y qué acuerdos pesan en la interna.",
     "seccion": "Política · Análisis",
@@ -20,8 +60,18 @@
     "imagen_epigrafe": "Imagen de portada de la nota sobre la interna peronista rumbo a 2027.",
     "seo_title": "Axel Kicillof lidera la interna peronista rumbo a 2027",
     "seo_description": "El gobernador bonaerense obtuvo el 47,5% entre afines al peronismo. Qué muestran los balotajes frente a Milei y qué acuerdos pesan en la interna.",
-    "seo_keywords": ["Axel Kicillof", "interna peronista 2027", "peronismo opositor", "elecciones presidenciales 2027", "Sergio Massa", "Cristina Kirchner", "encuestas Argentina", "Consultora Diagonales"]
-  },  {
+    "seo_keywords": [
+      "Axel Kicillof",
+      "interna peronista 2027",
+      "peronismo opositor",
+      "elecciones presidenciales 2027",
+      "Sergio Massa",
+      "Cristina Kirchner",
+      "encuestas Argentina",
+      "Consultora Diagonales"
+    ]
+  },
+  {
     "id": "editorial-bullrich-milei-votos-20261128",
     "slug": "milei-bullrich-votos-senado-paso-elecciones-2027",
     "canonical_path": "/perspectivas/milei-bullrich-votos-senado-paso-elecciones-2027.html",
